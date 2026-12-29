@@ -104,7 +104,22 @@ button:hover{filter:brightness(.96)}
  .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
 }
-#docTermsText { white-space: pre-line; }</style>
+#docTermsText { white-space: pre-line; }
+
+/* Readability refinements: customer details, product table and terms */
+.prepared{font-size:13px;line-height:1.55}
+.prepared-row{line-height:1.55}
+.qtable{font-size:12px}
+.qtable th{font-size:10.5px;padding:11px 8px}
+.qtable td{padding:11px 8px;line-height:1.5}
+.terms{font-size:12px;line-height:1.65}
+#docTermsText{line-height:1.65}
+@media(max-width:650px){
+ .prepared{font-size:12px;line-height:1.5}
+ .qtable{font-size:10px}
+ .qtable th,.qtable td{padding:7px 4px}
+ .terms{font-size:11px;line-height:1.6}
+}</style>
 </head>
 <body>
 <div class="app">
