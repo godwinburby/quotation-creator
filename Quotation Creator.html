@@ -998,7 +998,6 @@ async function openEditableQuotationFile(file,handle=null) {
     $('archiveStatus').textContent = 'Could not open this file. Select a valid quotation JSON file created by this app.';
   }
 }
-
 async function importArchiveFile(file) {
   try {
     const payload = JSON.parse(await file.text());
