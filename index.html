@@ -2585,9 +2585,9 @@ function quotationWhatsappMessage() {
   const alignedLines = items => {
     const width = Math.max(...items.map(item => item[0].length));
     const fence = String.fromCharCode(96).repeat(3);
-    return fence + '\\n' +
-      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\\n') +
-      '\\n' + fence;
+    return fence + '\n' +
+      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\n') +
+      '\n' + fence;
   };
 
   lines.push('*QUOTATION*');
@@ -2634,7 +2634,7 @@ function quotationWhatsappMessage() {
   if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
   if (data.phone.trim()) lines.push('Phone: ' + data.phone.trim());
   if (data.address.trim()) lines.push(data.address.trim());
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function whatsappShareUrl(message, phone) {
   const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
