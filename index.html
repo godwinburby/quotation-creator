@@ -257,6 +257,20 @@ button:hover {
   gap: 12px;
   padding: 5px 0;
 }
+.document .total-line[hidden] {
+  display: none !important;
+}
+.effective-percent {
+  display: block;
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #eaf2f8;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
 .final-line {
   border-top: 2px solid var(--navy);
   margin-top: 5px;
@@ -2183,7 +2197,7 @@ function renderProductEditors() {
         </div>
         <div class="field"><label class="discount-label" for="p${index}-discount">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
           <input id="p${index}-discount" data-field="discount" type="number" min="0" step="0.01" value="${p.discount ?? ''}">
-          <div class="effective-percent" style="display:${p.mode==='final'?'block':'none'};font-size:12px;color:var(--navy);font-weight:700;margin-top:5px">Discount percentage: 0.00%</div>
+          <div class="effective-percent">Effective discount: 0.00%</div>
         </div>
       </div>
       <div class="calc">
@@ -2243,9 +2257,8 @@ function renderDocument() {
       card.querySelector('.net-value').textContent = money(result.net);
       const percentageHint = card.querySelector('.effective-percent');
       if (percentageHint) {
-        percentageHint.style.display = p.mode === 'final' ? 'block' : 'none';
         const effectivePercent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
-        percentageHint.textContent = `Discount percentage: ${effectivePercent.toFixed(2)}%`;
+        percentageHint.textContent = `Effective discount: ${effectivePercent.toFixed(2)}%`;
       }
     }
     return `<tr>
