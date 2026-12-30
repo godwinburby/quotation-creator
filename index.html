@@ -851,9 +851,12 @@ async function findQuotationNumberConflict(number, excludeFileName = null) {
   return null;
 }
 async function generateUniqueQuotationNumber() {
+  const browserRecords = await browserQuoteRequest('readonly',store => store.getAll()).catch(() => []);
   for (let attempt = 0; attempt < 1000; attempt++) {
     const candidate = nextNumber();
-    if (!quotationFolderHandle || !(await findQuotationNumberConflict(candidate))) return candidate;
+    const browserConflict = browserRecords.some(record => String(record.number) === String(candidate));
+    const folderConflict = quotationFolderHandle ? await findQuotationNumberConflict(candidate) : null;
+    if (!browserConflict && !folderConflict) return candidate;
   }
   throw new Error('Could not generate a unique quotation number. Please enter one manually.');
 }
