@@ -2375,13 +2375,13 @@ function parseCsv(text) {
 async function importPriceFile(file) {
   try {
     const [head = [], ...rows] = parseCsv(await file.text());
-    const headings = head.map(h => h.trim().toLowerCase().replace(/[\\s-]+/g, '_'));
+    const headings = head.map(h => h.trim().toLowerCase().replace(/[\s-]+/g, '_'));
     const n = headings.indexOf('product_name'), p = headings.indexOf('unit_price');
     if (n < 0 || p < 0) throw new Error('The first row must contain the headings Product Name and Unit Price (or product_name and unit_price).');
     const good = [];
     rows.forEach(r => {
-      const raw = String(r[p] || '').trim().replace(/^(₹|rs\\.?|inr)\\s*/i,'').replace(/,/g,'');
-      if (String(r[n] || '').trim() && /^\\d+(\\.\\d+)?$/.test(raw)) good.push({name:r[n], price:Number(raw)});
+      const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
+      if (String(r[n] || '').trim() && /^\d+(\.\d+)?$/.test(raw)) good.push({name:r[n], price:Number(raw)});
     });
     if (!good.length) throw new Error('No valid products found in this file.');
     const result = mergePrices(good);
@@ -2676,7 +2676,7 @@ function updateDirtyState() {
   const status = $('quotationDirtyState');
   if (!status) return;
   const dirty = isDirty();
-  status.textContent = dirty ? 'Unsaved changes' : 'All changes saved';
+  status.textContent = dirty ? 'Unsaved quotation changes' : 'All quotation changes saved';
   status.dataset.state = dirty ? 'dirty' : 'clean';
 }
 function markClean() {
