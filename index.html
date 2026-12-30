@@ -127,6 +127,23 @@ button:hover{filter:brightness(.96)}
 
 @media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
 
+/* Quotation manager popup */
+#quotationManager{width:min(760px,calc(100vw - 28px));max-width:none;max-height:min(82vh,760px);padding:0;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)}
+#quotationManager::backdrop{background:#14283dcc;backdrop-filter:blur(2px)}
+.manager-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #e1e8ef;background:#f7fafc}
+.manager-head h2{margin:0;color:var(--navy);font-size:18px}
+.manager-body{padding:16px 18px}
+.manager-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin-bottom:12px}
+.manager-results{max-height:52vh;overflow:auto;border:1px solid #e0e6ed;border-radius:8px}
+.manager-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-bottom:1px solid #e8edf2}
+.manager-item:last-child{border-bottom:0}
+.manager-item-main{min-width:0}
+.manager-item-title{font-weight:700;color:#1e3550;overflow-wrap:anywhere}
+.manager-item-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.manager-item-actions{display:flex;gap:7px;flex:none}
+.manager-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.manager-foot{padding:10px 18px;border-top:1px solid #e1e8ef;background:#f8fafc}
+@media(max-width:560px){.manager-search-row{grid-template-columns:1fr}.manager-item{align-items:flex-start;flex-direction:column}.manager-item-actions{width:100%}.manager-item-actions button{flex:1}}
 /* Persistent workspace action bars */
 .editor-toolbar{display:block}
 .preview-toolbar{display:flex}
@@ -248,17 +265,19 @@ button:hover{filter:brightness(.96)}
     <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
     <button type="button" class="secondary" id="exportCurrentQuotation">Export JSON</button>
     <button type="button" class="secondary" id="importCurrentQuotation">Import JSON</button>
-    <button type="button" class="danger" id="deleteQuotation">Delete</button>
-  </div>
-  <div class="editor-toolbar-files">
-    <label for="quotationFiles">Saved quotation</label>
-    <select id="quotationFiles" aria-label="Saved quotation files"><option value="">Choose a saved quotation…</option></select>
-    <button type="button" id="openQuotation" class="secondary" aria-label="Open selected quotation">Open</button>
-    <button type="button" id="refreshQuotationFiles" class="secondary" aria-label="Refresh saved quotations" title="Refresh saved quotations">↻</button>
+    <button type="button" class="secondary" id="manageQuotations">Manage quotations</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations are stored in this browser. Export JSON backups regularly.</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
 </div>
+<dialog id="quotationManager" aria-labelledby="quotationManagerTitle">
+  <div class="manager-head"><h2 id="quotationManagerTitle">Manage quotations</h2><button type="button" class="secondary" id="closeQuotationManager" aria-label="Close quotation manager">Close</button></div>
+  <div class="manager-body">
+    <div class="manager-search-row"><input id="quotationSearch" type="search" placeholder="Search quotation number or customer name…" aria-label="Search quotations"><span class="muted" id="quotationCount" aria-live="polite"></span></div>
+    <div class="manager-results" id="quotationManagerResults" aria-live="polite"><div class="manager-empty">Loading saved quotations…</div></div>
+  </div>
+  <div class="manager-foot"><span class="muted">Saved quotations are stored locally in this browser. Export regular JSON backups.</span></div>
+</dialog>
 <section class="panel">
 <details class="business-profile-details">
 <summary><span class="business-profile-title">Business profile <span class="business-profile-hint">— Company details, logo, currency, terms &amp; signatory</span></span></summary>
@@ -462,12 +481,52 @@ async function saveBrowserQuotation(record) {
   return saved;
 }
 async function refreshBrowserQuotations() {
- const select=$('quotationFiles'); if(!select)return; const previous=activeQuotationId||select.value;
- try { const records=await browserQuoteRequest('readonly',store=>store.getAll()); records.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
- select.innerHTML='<option value="">Choose a saved quotation…</option>'; for(const record of records){const option=document.createElement('option');option.value=record.id;option.textContent=(record.number||'Untitled')+' — '+(record.customer||'No customer');select.appendChild(option);}
- if(records.some(r=>r.id===previous))select.value=previous; $('folderStatus').textContent='Browser storage active · '+records.length+' saved quotation(s).';
- } catch(error){$('folderStatus').textContent='Could not refresh saved quotations: '+(error.message||error)+'.';}
+ try {
+  const records=await browserQuoteRequest('readonly',store=>store.getAll());
+  records.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
+  renderQuotationManager(records);
+  $('folderStatus').textContent='Browser storage active · '+records.length+' saved quotation(s).';
+ } catch(error) {
+  $('folderStatus').textContent='Could not refresh saved quotations: '+(error.message||error)+'.';
+  $('quotationManagerResults').innerHTML='<div class="manager-empty">Could not load quotations.</div>';
+ }
 }
+function renderQuotationManager(records) {
+ const query=String($('quotationSearch')?.value||'').trim().toLocaleLowerCase();
+ const filtered=records.filter(record=>[record.number,record.customer].some(value=>String(value||'').toLocaleLowerCase().includes(query)));
+ $('quotationCount').textContent=filtered.length+' of '+records.length;
+ const host=$('quotationManagerResults');
+ if(!filtered.length){host.innerHTML='<div class="manager-empty">'+(records.length?'No quotations match your search.':'No saved quotations yet.')+'</div>';return;}
+ host.innerHTML=filtered.map(record=>{
+  const id=String(record.id||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const number=escapeManagerText(record.number||'Untitled quotation');
+  const customer=escapeManagerText(record.customer||'No customer name');
+  const date=escapeManagerText(record.date||'Date not set');
+  return '<div class="manager-item" data-quotation-id="'+id+'"><div class="manager-item-main"><div class="manager-item-title">'+number+' — '+customer+'</div><div class="manager-item-meta">Quotation date: '+date+'</div></div><div class="manager-item-actions"><button type="button" class="primary" data-manager-action="open">Open</button><button type="button" class="danger" data-manager-action="delete">Delete</button></div></div>';
+ }).join('');
+}
+function escapeManagerText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+async function openBrowserQuotation(id) {
+ try {
+  const record=await browserQuoteRequest('readonly',store=>store.get(id));
+  if(!record)throw new Error('Saved quotation not found.');
+  if(!confirm(`Open ${record.number||'this quotation'}? Unsaved changes currently on screen will be replaced.`))return;
+  loadQuotation(record);activeQuotationId=record.id;$('archiveStatus').textContent='Quotation opened from browser storage.';
+  $('quotationManager').close();
+ } catch(error) {$('archiveStatus').textContent='Could not open quotation: '+(error.message||error);}
+}
+
+async function openBrowserQuotation(id) {
+ try {
+  const record=await browserQuoteRequest('readonly',store=>store.get(id));
+  if(!record)throw new Error('Saved quotation not found.');
+  if(!confirm(`Open ${record.number||'this quotation'}? Unsaved changes currently on screen will be replaced.`))return;
+  loadQuotation(record);activeQuotationId=record.id;$('archiveStatus').textContent='Quotation opened from browser storage.';
+  $('quotationManager').close();
+ } catch(error) {$('archiveStatus').textContent='Could not open quotation: '+(error.message||error);}
+}
+
 async function openBrowserQuotation() {
  const id=$('quotationFiles').value;if(!id){$('archiveStatus').textContent='Choose a saved quotation first.';return;}
  try{const record=await browserQuoteRequest('readonly',store=>store.get(id));if(!record)throw new Error('Saved quotation not found.');
@@ -832,12 +891,19 @@ async function saveQuotationAs(){
  $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;await saveBrowserQuotation(record);renderDocument();$('archiveStatus').textContent='Saved as a new quotation in browser storage.';}
  catch(error){$('archiveStatus').textContent=`Save As failed: ${error.message||error}`;}
 }
-async function deleteQuotation(){
- const id=activeQuotationId||$('quotationFiles').value;if(!id){$('archiveStatus').textContent='Select or open a saved quotation before deleting.';return;}
- if(!confirm('Permanently delete this saved quotation from this browser? Exported JSON files are not affected.'))return;
- try{const record=await browserQuoteRequest('readonly',store=>store.get(id));await browserQuoteRequest('readwrite',store=>store.delete(id));activeQuotationId=null;await refreshBrowserQuotations();newQuotation();$('archiveStatus').textContent=`Deleted ${record?.number||'quotation'} from browser storage. Any exported JSON copy remains unchanged.`;}
- catch(error){$('archiveStatus').textContent=`Delete failed: ${error.message||error}`;}
+async function deleteQuotation(id){
+ if(!id)return;
+ try {
+  const record=await browserQuoteRequest('readonly',store=>store.get(id));
+  if(!record)return;
+  if(!confirm(`Permanently delete quotation ${record.number||''} for ${record.customer||'this customer'} from this browser? Exported JSON files are not affected.`))return;
+  await browserQuoteRequest('readwrite',store=>store.delete(id));
+  if(activeQuotationId===id){activeQuotationId=null;newQuotation();}
+  await refreshBrowserQuotations();
+  $('archiveStatus').textContent='Deleted '+(record.number||'quotation')+' from browser storage. Any exported JSON copy remains unchanged.';
+ } catch(error) {$('archiveStatus').textContent='Delete failed: '+(error.message||error);}
 }
+
 async function exportQuotationBackup() {
   try {
     const quotations = await browserQuoteRequest('readonly',store => store.getAll());
@@ -982,8 +1048,17 @@ $('showQtyPrice').addEventListener('change', () => {
 });
 
 
-$('openQuotation').addEventListener('click', openBrowserQuotation);
-$('quotationFiles').addEventListener('change', () => { if ($('quotationFiles').value) openBrowserQuotation(); });
+$('manageQuotations').addEventListener('click', async () => { $('quotationSearch').value=''; $('quotationManager').showModal(); await refreshBrowserQuotations(); $('quotationSearch').focus(); });
+$('closeQuotationManager').addEventListener('click', () => $('quotationManager').close());
+$('quotationSearch').addEventListener('input', async () => { const records=await browserQuoteRequest('readonly',store=>store.getAll()); renderQuotationManager(records); });
+$('quotationManagerResults').addEventListener('click', event => {
+ const button=event.target.closest('[data-manager-action]');
+ const item=event.target.closest('[data-quotation-id]');
+ if(!button||!item)return;
+ const id=item.dataset.quotationId;
+ if(button.dataset.managerAction==='open')openBrowserQuotation(id);
+ if(button.dataset.managerAction==='delete')deleteQuotation(id);
+});
 $('saveQuotation').addEventListener('click', saveQuotation);
 $('saveQuotationAs').addEventListener('click', saveQuotationAs);
 $('exportCurrentQuotation').addEventListener('click', () => {
@@ -993,7 +1068,6 @@ $('exportCurrentQuotation').addEventListener('click', () => {
   $('archiveStatus').textContent = `Quotation JSON exported: ${filename}`;
 });
 $('importCurrentQuotation').addEventListener('click', () => $('quotationFile').click());
-$('deleteQuotation').addEventListener('click', deleteQuotation);
 $('backupQuotations').addEventListener('click', exportQuotationBackup);
 $('restoreQuotations').addEventListener('click', () => $('backupFile').click());
 $('backupFile').addEventListener('change', event => {
@@ -1001,7 +1075,6 @@ $('backupFile').addEventListener('change', event => {
   if (file) restoreQuotationBackup(file);
   event.target.value = '';
 });
-$('refreshQuotationFiles').addEventListener('click', refreshBrowserQuotations);
 $('quotationFile').addEventListener('change', event => {
   const file = event.target.files && event.target.files[0];
   if (file) openEditableQuotationFile(file,null);
