@@ -285,8 +285,14 @@ button:hover{filter:brightness(.96)}
    #document.print-single-page .terms,
    #document.print-single-page .thanks,
    #document.print-single-page .signature-row,
-   #document.print-single-page .customer-acceptance,
-   #document.print-single-page .doc-footer{margin-top:0!important}
+   #document.print-single-page .customer-acceptance{margin-top:0!important}
+   /* Anchor the final footer to the bottom of the printable A4 area.
+      This prevents a short quotation from leaving unused space below it. */
+   #document.print-single-page .doc-footer{
+     margin-top:auto!important;
+     margin-bottom:0!important;
+     padding-bottom:0!important;
+   }
  }
  #docTermsText{white-space:pre-line}
 </style>
