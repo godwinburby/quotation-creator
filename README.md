@@ -8,8 +8,8 @@ No installer, application server, framework, package manager, or third-party run
 
 1. Download or clone this repository.
 2. Open `index.html` in a modern browser.
-3. Select **Open saved folder** and choose a folder for your quotation JSON files.
-4. Create a new quotation or open an existing one.
+3. Create a quotation. Browser storage is the default and does not require folder permission.
+4. Export individual quotations or a complete backup as JSON when you need a portable copy.
 
 The app is designed to work locally. An internet connection is not required for normal quotation creation and file handling once you have the HTML file.
 
@@ -32,11 +32,12 @@ The app is designed to work locally. An internet connection is not required for 
 - Save the profile in the current browser, or export/import it as a portable Business Profile JSON file.
 
 ### Quotation files and backups
-- Save each quotation as an individual JSON file in a user-selected folder.
-- Open, refresh, and select saved quotations from the in-app list.
+- Save quotations in browser storage (IndexedDB), available in Firefox, Chrome, and Edge.
+- Open and manage saved quotations from the in-app list without granting folder access.
+- Export an individual quotation as a plain JSON file and import a previously exported quotation. No synchronisation metadata is added to the quotation file.
 - Save changes to the current quotation or use **Save as new** to create a separate quotation.
-- Delete a selected quotation after confirmation.
-- Export and restore quotation backups.
+- Delete a selected quotation from browser storage after confirmation. Previously exported JSON files are not changed.
+- Export and restore quotation backups through standard browser downloads and file selection.
 - Each quotation JSON stores a snapshot of its business details, terms, signatory, and logo along with its customer and product information. Previously saved quotations therefore retain their own document details when the current business profile is changed.
 - Logo image data is embedded in the JSON quotation; the original logo image file is not needed to reopen it.
 
@@ -55,20 +56,20 @@ The app is designed to work locally. An internet connection is not required for 
 
 ## Data storage and privacy
 
-Quotation files and backups are JSON. The HTML file is the application itself; it does not require a separate database or server.
+Quotation data is stored locally. The HTML file is the application itself; it does not require an application server or remote database.
 
-- **Quotation JSON files:** Saved in the folder selected by the user.
+- **Browser quotation storage:** Saved quotations are stored in IndexedDB by default. This works in Firefox, Chrome, and Edge and does not require folder permissions.
+- **Portable JSON:** Export individual quotations or a complete backup to files. Import them on another browser or computer.
 - **Business Profile:** Saved in browser storage and can also be exported/imported as JSON.
-- **Folder access:** The app can remember a folder handle in browser storage. Browsers may require the user to grant access again, and permission behaviour can vary.
 - **No cloud account or remote database:** The app does not send quotation data to a hosted service as part of its normal local workflow.
 
-Keep your own backups of important quotation files and Business Profile JSON exports.
+Browser storage is specific to the browser profile and device. It can be cleared by browser settings and may be unavailable in private browsing. Export regular JSON backups for portability and protection against data loss.
 
 ## Browser compatibility
 
-The full folder-based workflow uses the File System Access API and works best in a current version of **Google Chrome or Microsoft Edge** on desktop.
+**Firefox, Chrome, and Edge** can create, save, reopen, and manage quotations using browser storage. Individual quotation JSON export/import and backup/restore use standard browser downloads and file selection.
 
-Browsers that do not support this API may use file download and file selection fallbacks, so the workflow may be less integrated. Browser storage and file permissions are controlled by the browser and may be cleared or revoked by the user.
+The app uses browser storage for live quotations. JSON export and import provide portability between browsers and computers. Browser storage can be cleared by the user or browser, so keep portable JSON backups.
 
 ## Project structure
 
