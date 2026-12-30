@@ -328,25 +328,12 @@ button:hover {
 .qtable col:nth-child(7) {
   width: 17%;
 }
-.qtable.hide-qty-price col:nth-child(1) {
-  width: 7%;
-}
-.qtable.hide-qty-price col:nth-child(2) {
-  width: 37%;
-}
-.qtable.hide-qty-price col:nth-child(5) {
-  width: 18%;
-}
-.qtable.hide-qty-price col:nth-child(6),
-.qtable.hide-qty-price col:nth-child(7) {
-  width: 19%;
-}
-.qtable.hide-qty-price col:nth-child(3),
-.qtable.hide-qty-price col:nth-child(4),
-.qtable.hide-qty-price th:nth-child(3),
-.qtable.hide-qty-price td:nth-child(3),
-.qtable.hide-qty-price th:nth-child(4),
-.qtable.hide-qty-price td:nth-child(4) {
+.qtable.hide-qty col:nth-child(3),
+.qtable.hide-qty th:nth-child(3),
+.qtable.hide-qty td:nth-child(3),
+.qtable.hide-unit-price col:nth-child(4),
+.qtable.hide-unit-price th:nth-child(4),
+.qtable.hide-unit-price td:nth-child(4) {
   display: none;
 }
 .qtable .num {
@@ -1569,11 +1556,21 @@ button:hover {
 <div class="workspace-section-content">
 <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="secondary" id="browsePriceList">Browse price list</button><button class="primary" id="addProduct">+ Add blank product</button></div>
 <div style="margin-top:12px">
+<div style="display:flex;gap:14px;flex-wrap:wrap">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-<input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
-Show quantity, unit price and discount percentage in customer quotation
+<input id="showQty" type="checkbox" checked style="width:auto;margin:0">
+Show quantity
 </label>
-<p class="muted" style="margin:5px 0 0">When unchecked, quantity, unit price and discount percentage are hidden. The discount amount and net amount remain visible. Calculations are unchanged.</p>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600">
+<input id="showUnitPrice" type="checkbox" checked style="width:auto;margin:0">
+Show unit price
+</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600">
+<input id="showDiscountPercent" type="checkbox" checked style="width:auto;margin:0">
+Show discount percentage
+</label>
+</div>
+<p class="muted" style="margin:5px 0 0">These settings affect only the customer-facing quotation. Discount amount, gross amount and net amount are always shown. Calculations and the WhatsApp message are unchanged.</p>
 </div>
 <div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
@@ -2199,10 +2196,13 @@ function renderProductEditors() {
     </div>`).join('');
 }
 function renderDocument() {
-  const showQtyPrice = $('showQtyPrice').checked;
-  $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
+  const showQty = $('showQty').checked;
+  const showUnitPrice = $('showUnitPrice').checked;
+  const showDiscountPercent = $('showDiscountPercent').checked;
+  $('quotationTable').classList.toggle('hide-qty', !showQty);
+  $('quotationTable').classList.toggle('hide-unit-price', !showUnitPrice);
   const currencyCode=$('currency').value || 'INR';
-  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount',showQtyPrice?'Discount (%) / Amount':'Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount',showDiscountPercent?'Discount (%) / Amount':'Discount Amount','Net'][index-3]+' ('+currencyCode+')';});
   $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
@@ -2252,7 +2252,7 @@ function renderDocument() {
       <td class="num">${p.qty}</td>
       <td class="num">${money(p.price)}</td>
       <td class="num">${money(result.gross)}</td>
-      <td class="num">${showQtyPrice ? ((result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) : "0.00") + "% / ") : ""}${money(result.discount)}</td>
+      <td class="num">${showDiscountPercent ? ((result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) : "0.00") + "% / ") : ""}${money(result.discount)}</td>
       <td class="num">${money(result.net)}</td>
     </tr>`;
   }).join('');
@@ -2395,7 +2395,9 @@ function currentQuotationData() {
     author: $('author').value,
     role: $('role').value,
     terms: $('termsText').value,
-    showQtyPrice: $('showQtyPrice').checked,
+    showQty: $('showQty').checked,
+    showUnitPrice: $('showUnitPrice').checked,
+    showDiscountPercent: $('showDiscountPercent').checked,
     currency: $('currency').value || 'INR',
     products: products.map(p => ({
       description: String(p.description || ''),
@@ -2438,7 +2440,10 @@ function loadQuotation(record) {
   $('author').value = record.author || '';
   $('role').value = record.role || '';
   if (typeof record.terms === 'string') $('termsText').value = record.terms;
-  $('showQtyPrice').checked = record.showQtyPrice !== false;
+  const legacyPricingVisibility = record.showQtyPrice !== false;
+  $('showQty').checked = typeof record.showQty === 'boolean' ? record.showQty : legacyPricingVisibility;
+  $('showUnitPrice').checked = typeof record.showUnitPrice === 'boolean' ? record.showUnitPrice : legacyPricingVisibility;
+  $('showDiscountPercent').checked = typeof record.showDiscountPercent === 'boolean' ? record.showDiscountPercent : legacyPricingVisibility;
   products = Array.isArray(record.products) && record.products.length
     ? record.products.map(p => ({
         description: String(p.description || ''),
@@ -2702,13 +2707,16 @@ $('productEditors').addEventListener('click', event => {
     renderDocument();
   });
 });
-$('showQtyPrice').checked = localStorage.getItem('quotationShowQtyPriceV1') !== 'false';
+const legacyPricingVisibility = localStorage.getItem('quotationShowQtyPriceV1') !== 'false';
+$('showQty').checked = localStorage.getItem('quotationShowQuantityV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowQuantityV1') !== 'false';
+$('showUnitPrice').checked = localStorage.getItem('quotationShowUnitPriceV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowUnitPriceV1') !== 'false';
+$('showDiscountPercent').checked = localStorage.getItem('quotationShowDiscountPercentV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowDiscountPercentV1') !== 'false';
 $('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
-$('showQtyPrice').addEventListener('change', () => {
-  try {
-    localStorage.setItem('quotationShowQtyPriceV1', String($('showQtyPrice').checked));
-  } catch (_) {}
-  renderDocument();
+[['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1']].forEach(([id,key]) => {
+  $(id).addEventListener('change', () => {
+    try { localStorage.setItem(key, String($(id).checked)); } catch (_) {}
+    renderDocument();
+  });
 });
 
 
