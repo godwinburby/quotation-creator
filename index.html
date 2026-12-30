@@ -95,7 +95,7 @@ button:hover{filter:brightness(.96)}
 @media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
 
 
-@media (min-width:1100px){.preview-actions{grid-column:2;grid-row:3;align-self:start;margin-top:-4px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
+@media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
 /* Desktop workspace: clear two-column editor and persistent quotation preview. */
 @media (min-width: 1100px) {
   html, body { height:100%; }
@@ -335,8 +335,8 @@ Show quantity and unit price in customer quotation
 </div>
 </div>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
-</section>
 <div class="preview-actions"><button class="primary" id="printQuote">Print / Save as PDF</button><p class="muted">Save the PDF alongside your quotation JSON if you wish.</p></div>
+</section>
 </div>
 
 <script>
@@ -1143,7 +1143,7 @@ $('productEditors').addEventListener('change', event => {
   if (field === 'mode') {
     card.querySelector('.discount-label').textContent =
       product.mode === 'percent' ? 'Discount (%)' :
-      product.mode === 'final' ? 'Final amount (₹)' : 'Discount (₹)';
+      product.mode === 'final' ? 'Final amount (' + $('currency').value + ')' : 'Discount (' + $('currency').value + ')';
   }
   renderDocument();
 });
