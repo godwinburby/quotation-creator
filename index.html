@@ -254,7 +254,7 @@ Show quantity and unit price in customer quotation
 <section class="panel" id="archivePanel">
 <h2>File management</h2>
 <div class="action-buttons">
-<button type="button" class="secondary" id="chooseSaveFolder">Choose quotation folder</button>
+<button type="button" class="secondary" id="chooseSaveFolder">Choose / change folder</button>
 <button type="button" class="primary" id="openQuotation">Open quotation</button>
 <button type="button" class="success" id="saveQuotation">Save quotation</button>
 <button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
@@ -796,46 +796,27 @@ async function chooseQuotationFolder() {
   }
 
   try {
-    // If a folder was previously saved, reconnect to that exact folder first.
-    // Open the folder picker only when no remembered folder handle exists.
-    let handle = null;
-    try { handle = await getStoredQuotationFolderHandle(); } catch (_) {}
+    // This button must always open the picker so the user can choose a
+    // different folder, not silently reconnect to the previously saved one.
+    const previousHandle = quotationFolderHandle;
+    const options = {mode:'readwrite'};
+    if (previousHandle) options.startIn = previousHandle;
 
-    if (handle) {
-      let permission = await handle.queryPermission({mode:'readwrite'});
-      if (permission !== 'granted') {
-        permission = await handle.requestPermission({mode:'readwrite'});
-      }
-
-      if (permission === 'granted') {
-        quotationFolderHandle = handle;
-        activeQuotationFileHandle = null;
-        $('folderStatus').textContent = `Last selected quotation folder reconnected: ${handle.name}.`;
-        await refreshQuotationFiles();
-        return;
-      }
-
-      // Do not unexpectedly open the folder picker and ask the user to locate
-      // a folder that the app has already remembered.
-      quotationFolderHandle = handle;
-      $('folderStatus').textContent =
-        `The last selected folder (${handle.name}) is remembered, but Chrome/Edge has not granted write access. Allow the browser permission request and click Choose quotation folder again.`;
-      return;
-    }
-
-    // First-time setup: ask the user to choose a folder and remember it.
-    handle = await window.showDirectoryPicker({mode:'readwrite'});
+    const handle = await window.showDirectoryPicker(options);
     const permission = await handle.requestPermission({mode:'readwrite'});
     if (permission !== 'granted') {
-      $('folderStatus').textContent = 'Write permission was not granted. Click Choose quotation folder and allow access.';
+      $('folderStatus').textContent = 'Write permission was not granted. Choose the folder again and allow access.';
       return;
     }
 
     quotationFolderHandle = handle;
     activeQuotationFileHandle = null;
+    activeQuotationFileName = null;
+    activeQuotationId = null;
+
     try {
       await storeQuotationFolderHandle(handle);
-      $('folderStatus').textContent = `Quotation folder ready: ${handle.name}. It will be remembered by this browser.`;
+      $('folderStatus').textContent = `Quotation folder ready: ${handle.name}. This folder will be remembered by this browser.`;
     } catch (storageError) {
       $('folderStatus').textContent = `Folder ready: ${handle.name}, but the browser could not remember it (${storageError.message || 'storage unavailable'}).`;
     }
