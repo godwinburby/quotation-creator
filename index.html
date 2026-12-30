@@ -495,14 +495,13 @@ function managerSearchMatches(value, query) {
  const text=String(value||'').toLocaleLowerCase();
  const term=String(query||'').trim().toLocaleLowerCase();
  if(!term)return true;
- // Plain text is a substring search; * matches any characters and ? matches one.
  if(!/[*?]/.test(term))return text.includes(term);
  let pattern='';
- const special='\\\\^$.*+?()[]{}|';
+ const special='\\^$.*+?()[]{}|';
  for(const char of term){
   if(char==='*')pattern+='.*';
   else if(char==='?')pattern+='.';
-  else {if(special.includes(char))pattern+='\\\\';pattern+=char;}
+  else {if(special.includes(char))pattern+='\\';pattern+=char;}
  }
  return new RegExp('.*'+pattern+'.*','u').test(text);
 }
