@@ -9,7 +9,7 @@ No installer, application server, framework, package manager, or third-party run
 1. Download or clone this repository.
 2. Open `index.html` in a modern browser.
 3. Create a quotation. Browser storage is the default and does not require folder permission.
-4. Optionally export individual quotations as JSON, or use direct folder access in Chrome or Edge.
+4. Export individual quotations or a complete backup as JSON when you need a portable copy.
 
 The app is designed to work locally. An internet connection is not required for normal quotation creation and file handling once you have the HTML file.
 
@@ -34,10 +34,9 @@ The app is designed to work locally. An internet connection is not required for 
 ### Quotation files and backups
 - Save quotations in browser storage (IndexedDB), available in Firefox, Chrome, and Edge.
 - Open and manage saved quotations from the in-app list without granting folder access.
-- Export an individual quotation as a portable JSON file and import a previously exported quotation.
-- Optionally use direct folder access in supported Chrome and Edge browsers to write quotation files into a chosen folder.
+- Export an individual quotation as a plain JSON file and import a previously exported quotation. No synchronisation metadata is added to the quotation file.
 - Save changes to the current quotation or use **Save as new** to create a separate quotation.
-- Delete a selected quotation after confirmation.
+- Delete a selected quotation from browser storage after confirmation. Previously exported JSON files are not changed.
 - Export and restore quotation backups through standard browser downloads and file selection.
 - Each quotation JSON stores a snapshot of its business details, terms, signatory, and logo along with its customer and product information. Previously saved quotations therefore retain their own document details when the current business profile is changed.
 - Logo image data is embedded in the JSON quotation; the original logo image file is not needed to reopen it.
@@ -61,7 +60,6 @@ Quotation data is stored locally. The HTML file is the application itself; it do
 
 - **Browser quotation storage:** Saved quotations are stored in IndexedDB by default. This works in Firefox, Chrome, and Edge and does not require folder permissions.
 - **Portable JSON:** Export individual quotations or a complete backup to files. Import them on another browser or computer.
-- **Direct folder access:** An optional convenience in supported Chrome and Edge browsers. The app can remember a folder handle, but browsers may require permission to be granted again.
 - **Business Profile:** Saved in browser storage and can also be exported/imported as JSON.
 - **No cloud account or remote database:** The app does not send quotation data to a hosted service as part of its normal local workflow.
 
@@ -71,7 +69,7 @@ Browser storage is specific to the browser profile and device. It can be cleared
 
 **Firefox, Chrome, and Edge** can create, save, reopen, and manage quotations using browser storage. Individual quotation JSON export/import and backup/restore use standard browser downloads and file selection.
 
-The optional direct folder workflow uses the File System Access API and is intended for current desktop **Google Chrome and Microsoft Edge**. Firefox does not need this API to use the app. Browser storage can be cleared by the user or browser, so keep portable JSON backups.
+The app uses browser storage for live quotations. JSON export and import provide portability between browsers and computers. Browser storage can be cleared by the user or browser, so keep portable JSON backups.
 
 ## Project structure
 
