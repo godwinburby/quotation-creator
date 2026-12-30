@@ -1481,20 +1481,28 @@ button:hover {
     gap: 7px;
   }
   .preview-share-actions button {
-    display: block;
-    width: 100%;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
     min-width: 0;
+    height: 42px;
     margin: 0;
     padding: 9px 12px;
     font-size: 13px;
   }
+  #shareHelp,
   #shareStatus {
-    display: block;
-    margin: 7px 12px 12px !important;
+    display: block !important;
+    margin: 7px 12px 4px !important;
     padding: 0 2px;
     font-size: 11px;
     line-height: 1.4;
     color: #607080;
+  }
+  #shareStatus:empty { display: none !important; }
+  #printQuoteTop {
+    position: fixed !important;
+    display: flex !important;
   }
   body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
   body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
@@ -1691,9 +1699,10 @@ Show discount percentage
   <div class="action-buttons preview-share-actions">
     <button type="button" class="success" id="shareWhatsapp">Share via WhatsApp</button>
     <button type="button" class="secondary" id="copyQuotationMessage">Copy message</button>
-    <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
   </div>
+  <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
 </div>
+<p class="muted" id="shareHelp" style="margin:7px 28px 4px">Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <header class="doc-header">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
