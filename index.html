@@ -1774,7 +1774,7 @@ Show discount percentage
 </div>
 <p class="muted" id="shareHelp" style="margin:7px 28px 4px">Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
-<header class="doc-header">
+<header class="doc-header" id="docHeader">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
 <div class="doc-phone" id="docPhone"></div>
@@ -2362,6 +2362,11 @@ function renderDocument() {
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
   $('productEditors').querySelectorAll('.discount-label').forEach(el=>{const mode=el.closest('.product-card')?.querySelector('[data-field="mode"]')?.value;el.textContent=mode==='percent'?'Discount (%)':mode==='final'?'Final amount ('+currencyCode+')':'Discount ('+currencyCode+')';});
+  const hasBusinessHeader = Boolean(
+    $('company').value.trim() || $('address').value.trim() ||
+    $('phone').value.trim() || companyLogoData
+  );
+  $('docHeader').hidden = !hasBusinessHeader;
   $('docLogo').src = companyLogoData || '';
   $('docLogo').hidden = !companyLogoData;
   $('docCompany').textContent = $('company').value;
