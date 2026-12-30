@@ -1498,8 +1498,63 @@ button:hover {
   #printQuoteTop { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px; font-size: 15px; box-shadow: 0 4px 16px #0004; }
 }
 
-/* Phone layout: switch between the form and the preview */
+/* Phone layout: compact context-aware action bar */
+#mobileActionBar { display: none; }
 #viewToggle { display: none; }
+@media screen and (max-width:650px) {
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  #mobileActionBar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 7px;
+    border: 1px solid #d7e0e9;
+    border-radius: 12px 12px 0 0;
+    background: #ffffff;
+    box-shadow: 0 -5px 22px #102a4320;
+  }
+  #mobileActionBar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  #mobileActionBar #viewToggle {
+    display: flex;
+    position: static;
+    width: auto;
+    height: auto;
+    background: #123b66;
+    border-color: #123b66;
+    color: #fff;
+    box-shadow: none;
+  }
+  #mobileActionBar #mobilePrimaryAction {
+    background: #18794e;
+    border-color: #18794e;
+    color: #fff;
+  }
+  #mobileActionBar #mobilePrintAction {
+    background: #123b66;
+    border-color: #123b66;
+    color: #fff;
+  }
+  #document #printQuoteTop { display: none !important; }
+  .app-toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}
 @media screen and (max-width:650px) {
   .editor-toolbar {
     display: block;
@@ -1906,7 +1961,11 @@ Show discount percentage
 </section>
 </div>
 
-<button type="button" id="viewToggle">Preview</button>
+<nav id="mobileActionBar" aria-label="Quotation actions">
+  <button type="button" id="viewToggle">Preview</button>
+  <button type="button" class="success" id="mobilePrimaryAction">Save</button>
+  <button type="button" class="primary" id="mobilePrintAction">Print</button>
+</nav>
 
 <script>
 (() => {
@@ -3163,14 +3222,26 @@ window.addEventListener('beforeunload', event => {
   if (isDirty()) { event.preventDefault(); event.returnValue = ''; }
 });
 
+function updateMobileActionBar() {
+  const preview = document.body.classList.contains('show-preview');
+  $('viewToggle').textContent = preview ? 'Edit' : 'Preview';
+  $('mobilePrimaryAction').textContent = preview ? 'Share' : 'Save';
+  $('mobilePrimaryAction').setAttribute('aria-label', preview ? 'Share quotation via WhatsApp' : 'Save quotation');
+}
 let otherViewScroll = 0;
 $('viewToggle').addEventListener('click', () => {
   const leaving = window.scrollY;
   const preview = document.body.classList.toggle('show-preview');
-  $('viewToggle').textContent = preview ? 'Edit' : 'Preview';
+  updateMobileActionBar();
   window.scrollTo(0, otherViewScroll);
   otherViewScroll = leaving;
 });
+$('mobilePrimaryAction').addEventListener('click', () => {
+  if (document.body.classList.contains('show-preview')) $('shareWhatsapp').click();
+  else $('saveQuotation').click();
+});
+$('mobilePrintAction').addEventListener('click', () => $('printQuoteTop').click());
+updateMobileActionBar();
 
 function addPriceItemsToQuotation(indices) {
   const list=loadPrices();
