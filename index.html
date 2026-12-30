@@ -461,22 +461,21 @@ function loadCompany() {
   } catch (_) {}
 }
 function loadTerms() {
-  const previousBuiltInTerms = 'This quotation is valid until the date specified above. Product availability and final purchase terms are subject to confirmation at the time of order.';
-  // Recognise older built-in defaults so they are replaced, while preserving user-written terms.
-  const previousOdsTerms = '1. Hearing aids Warranty period – 3 years\\n2. This offer price is valid only for 10 days';
-  const previousUpdatedTerms = '1. Hearing aids warranty period – 2 years.\\n2. Charger and accessories warranty period – 1 year.\\n3. Quotation validity – 15 days from the quotation date.';
-  const previousSingleLineTerms = '1. Hearing aids warranty: 2 years. 2. Charger and accessories warranty: 1 year. 3. Quotation validity: 15 days from the quotation date. Prices and availability are subject to confirmation thereafter.';
   const defaultTerms = getDefaultTerms();
   try {
+    const savedProfile = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
+    // The consolidated Business Profile is authoritative when it contains terms.
+    if (savedProfile && typeof savedProfile.terms === 'string') {
+      $('termsText').value = savedProfile.terms;
+      return;
+    }
+    // Migrate terms saved by older versions of the app.
     const savedTerms = localStorage.getItem(TERMS_KEY);
-    $('termsText').value = savedTerms === null || savedTerms === previousBuiltInTerms || savedTerms === previousOdsTerms || savedTerms === previousUpdatedTerms || savedTerms === previousSingleLineTerms
-      ? defaultTerms
-      : savedTerms;
+    $('termsText').value = savedTerms === null ? defaultTerms : savedTerms;
   } catch (_) {
     $('termsText').value = defaultTerms;
   }
 }
-
 
 function getDefaultTerms() {
   return [
@@ -640,7 +639,7 @@ function newQuotation() {
   activeQuotationFileName = null;
   quotationNumber = nextNumber();
   $('number').value = quotationNumber;
-  $('currency').value = localStorage.getItem('quotationCurrencyV1') || 'INR';
+  $('currency').value = $('currency').value || localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('date').value = localDate();
   $('valid').value = addDays($('date').value, 15);
 
