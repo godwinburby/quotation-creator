@@ -1475,6 +1475,7 @@ button:hover {
   <div class="manager-head"><h2 id="pricePickerTitle">Product price list</h2><button type="button" class="secondary" id="closePricePicker">Close</button></div>
   <div class="manager-body">
     <div class="manager-search-row"><input id="pricePickerSearch" type="search" placeholder="Search products (* and ? supported)…" aria-label="Search product price list"><span class="muted" id="pricePickerCount" aria-live="polite"></span></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin:8px 0"><button type="button" class="secondary" id="selectFilteredPrices">Select all filtered</button><button type="button" class="secondary" id="clearPriceSelection">Clear selection</button></div>
     <div class="price-picker-list" id="pricePickerResults" aria-live="polite"></div>
     <div class="price-picker-actions"><span class="muted">Select products to add to the quotation or delete from the price list.</span><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="danger" id="deleteSelectedPrices">Delete selected (0)</button><button type="button" class="primary" id="addSelectedPrices">Add selected (0)</button></div></div>
   </div>
@@ -1996,20 +1997,20 @@ function renderPrices() {
   if (status && !list.length && !status.textContent) status.textContent = 'No saved products yet. Import a CSV price list to begin.';
   if ($('pricePicker').open) renderPricePicker();
 }
+const selectedPriceIndices = new Set();
 function renderPricePicker() {
   const list = loadPrices();
   const query = $('pricePickerSearch').value.trim();
   const matches = list.map((item,index)=>({...item,index}))
     .filter(item=>managerSearchMatches(item.name,query));
   $('pricePickerCount').textContent = matches.length+' of '+list.length;
-  const selected = new Set([...$('pricePickerResults').querySelectorAll('[data-price-select]:checked')].map(el=>Number(el.value)));
   $('pricePickerResults').innerHTML = matches.length ? matches.map(item =>
-    '<div class="price-picker-row"><input type="checkbox" data-price-select value="'+item.index+'" id="price-pick-'+item.index+'" '+(selected.has(item.index)?'checked':'')+' aria-label="Select '+escapeHtml(item.name)+'"><label for="price-pick-'+item.index+'">'+escapeHtml(item.name)+'</label><strong>'+escapeHtml(money(item.price))+'</strong><div class="price-row-actions"><button type="button" class="secondary" data-add-one="'+item.index+'">Add</button><button type="button" class="secondary" data-edit-price="'+item.index+'">Edit</button><button type="button" class="danger" data-delete-price="'+item.index+'">Delete</button></div></div>'
+    '<div class="price-picker-row"><input type="checkbox" data-price-select value="'+item.index+'" id="price-pick-'+item.index+'" '+(selectedPriceIndices.has(item.index)?'checked':'')+' aria-label="Select '+escapeHtml(item.name)+'"><label for="price-pick-'+item.index+'">'+escapeHtml(item.name)+'</label><strong>'+escapeHtml(money(item.price))+'</strong><div class="price-row-actions"><button type="button" class="secondary" data-add-one="'+item.index+'">Add</button><button type="button" class="secondary" data-edit-price="'+item.index+'">Edit</button><button type="button" class="danger" data-delete-price="'+item.index+'">Delete</button></div></div>'
   ).join('') : '<div class="manager-empty">'+(list.length?'No products match this search.':'Your price list is empty. Import a CSV price list below.')+'</div>';
   updatePricePickerSelectionCount();
 }
 function updatePricePickerSelectionCount() {
-  const count=$('pricePickerResults').querySelectorAll('[data-price-select]:checked').length;
+  const count=selectedPriceIndices.size;
   $('addSelectedPrices').textContent='Add selected ('+count+')';
   $('deleteSelectedPrices').textContent='Delete selected ('+count+')';
 }
@@ -2033,6 +2034,7 @@ function deletePriceItems(indices) {
     ? 'Delete "'+names[0]+'" from the price list? Existing quotations will not be changed.'
     : 'Delete '+unique.length+' selected products from the price list? Existing quotations will not be changed.';
   if(!confirm(promptText))return;
+  selectedPriceIndices.clear();
   const remove=new Set(unique);
   storePrices(list.filter((_,index)=>!remove.has(index)));
   $('priceStatus').textContent=unique.length+' product(s) deleted from the price list. Existing quotations were not changed.';
@@ -2673,7 +2675,18 @@ $('browsePriceList').addEventListener('click',openPricePicker);
 $('browsePriceListFromPriceList').addEventListener('click',openPricePicker);
 $('closePricePicker').addEventListener('click',()=>$('pricePicker').close());
 $('pricePickerSearch').addEventListener('input',renderPricePicker);
-$('pricePickerResults').addEventListener('change',event=>{if(event.target.matches('[data-price-select]'))updatePricePickerSelectionCount();});
+$('pricePickerResults').addEventListener('change',event=>{
+  if(event.target.matches('[data-price-select]')){
+    const index=Number(event.target.value);
+    if(event.target.checked)selectedPriceIndices.add(index);else selectedPriceIndices.delete(index);
+    updatePricePickerSelectionCount();
+  }
+});
+$('selectFilteredPrices').addEventListener('click',()=>{
+  $('pricePickerResults').querySelectorAll('[data-price-select]').forEach(el=>selectedPriceIndices.add(Number(el.value)));
+  renderPricePicker();
+});
+$('clearPriceSelection').addEventListener('click',()=>{selectedPriceIndices.clear();renderPricePicker();});
 $('pricePickerResults').addEventListener('click',event=>{const button=event.target.closest('[data-add-one]');if(button)addPriceItemsToQuotation([Number(button.dataset.addOne)]);});
 $('pricePickerResults').addEventListener('click',event=>{
   const edit=event.target.closest('[data-edit-price]');
@@ -2681,7 +2694,7 @@ $('pricePickerResults').addEventListener('click',event=>{
   if(edit)openPriceEdit(Number(edit.dataset.editPrice));
   if(remove)deletePriceItems([Number(remove.dataset.deletePrice)]);
 });
-$('deleteSelectedPrices').addEventListener('click',()=>deletePriceItems([...$('pricePickerResults').querySelectorAll('[data-price-select]:checked')].map(el=>Number(el.value))));
+$('deleteSelectedPrices').addEventListener('click',()=>deletePriceItems([...selectedPriceIndices]));
 $('cancelPriceEdit').addEventListener('click',()=>$('editPriceDialog').close());
 $('cancelPriceEditBottom').addEventListener('click',()=>$('editPriceDialog').close());
 $('editPriceForm').addEventListener('submit',event=>{
@@ -2695,13 +2708,13 @@ $('editPriceForm').addEventListener('submit',event=>{
   if(duplicate!==-1){$('editPriceError').textContent='A product with this name already exists. Choose a different name.';return;}
   list[editingPriceIndex]={...list[editingPriceIndex],name,price};
   storePrices(list);
-  $('pricePicker').querySelectorAll('[data-price-select]').forEach(el=>el.checked=false);
+  selectedPriceIndices.clear();
   updatePricePickerSelectionCount();
   $('editPriceDialog').close();
   $('priceStatus').textContent='Product updated. Existing quotations were not changed.';
 });
 
-$('addSelectedPrices').addEventListener('click',()=>addPriceItemsToQuotation([...$('pricePickerResults').querySelectorAll('[data-price-select]:checked')].map(el=>Number(el.value))));
+$('addSelectedPrices').addEventListener('click',()=>addPriceItemsToQuotation([...selectedPriceIndices]));
 $('importPrices').addEventListener('click', () => $('priceFile').click());
 $('priceFile').addEventListener('change', event => {
   const file = event.target.files && event.target.files[0];
