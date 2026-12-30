@@ -275,10 +275,13 @@ button:hover{filter:brightness(.96)}
     Longer quotations retain normal block flow and paginate naturally. */
  @media print{
    #document.print-single-page{
-     min-height:calc(297mm - 16mm)!important;
+     height:281mm!important;
+     min-height:281mm!important;
+     max-height:281mm!important;
+     box-sizing:border-box!important;
      display:flex!important;
      flex-direction:column!important;
-     justify-content:space-between!important;
+     justify-content:flex-start!important;
    }
    #document.print-single-page .qtable{margin-top:0!important;margin-bottom:0!important}
    #document.print-single-page>.totals{margin-top:0!important;margin-bottom:0!important}
@@ -1129,8 +1132,22 @@ $('quotationFile').addEventListener('change', event => {
 
 $('printQuoteTop').addEventListener('click', () => {
   const doc = $('document');
-  const onePageHeight = (297 - 16) * 96 / 25.4;
-  doc.classList.toggle('print-single-page', doc.scrollHeight <= onePageHeight);
+  // Measure the natural content height, not the desktop preview's fixed
+  // scroll viewport. This decides whether the quotation truly fits on A4.
+  const previous = {
+    height: doc.style.height,
+    minHeight: doc.style.minHeight,
+    maxHeight: doc.style.maxHeight,
+    overflow: doc.style.overflow
+  };
+  doc.style.height = 'auto';
+  doc.style.minHeight = '0';
+  doc.style.maxHeight = 'none';
+  doc.style.overflow = 'visible';
+  const naturalHeight = doc.scrollHeight;
+  Object.assign(doc.style, previous);
+  const printableHeight = (297 - 16) * 96 / 25.4;
+  doc.classList.toggle('print-single-page', naturalHeight <= printableHeight);
   window.print();
 });
 
