@@ -1568,7 +1568,7 @@ Show quantity and unit price in customer quotation
 <summary><span class="workspace-section-title">Product price list <span class="workspace-section-hint">— Import products and prices from CSV</span></span></summary>
 <div class="workspace-section-content">
 <p class="muted">CSV headings: <strong>Product Name,Unit Price</strong>. You can also use <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
-<div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="exportPrices">Download price list (CSV)</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
+<div class="action-buttons" style="margin-top:8px"><button type="button" class="secondary" id="browsePriceListFromPriceList">Browse price list</button><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="exportPrices">Download price list (CSV)</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
 <input type="file" id="priceFile" accept=".csv,text/csv" style="display:none">
 <p class="muted" id="priceStatus" aria-live="polite" style="margin-top:8px"></p>
 
@@ -2624,7 +2624,9 @@ function addPriceItemsToQuotation(indices) {
   const cards=$('productEditors').querySelectorAll('.product-card');
   cards[cards.length-items.length]?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-$('browsePriceList').addEventListener('click',()=>{$('pricePickerSearch').value='';$('pricePicker').showModal();renderPricePicker();$('pricePickerSearch').focus();});
+function openPricePicker(){$('pricePickerSearch').value='';$('pricePicker').showModal();renderPricePicker();$('pricePickerSearch').focus();}
+$('browsePriceList').addEventListener('click',openPricePicker);
+$('browsePriceListFromPriceList').addEventListener('click',openPricePicker);
 $('closePricePicker').addEventListener('click',()=>$('pricePicker').close());
 $('pricePickerSearch').addEventListener('input',renderPricePicker);
 $('pricePickerResults').addEventListener('change',event=>{if(event.target.matches('[data-price-select]'))updatePricePickerSelectionCount();});
