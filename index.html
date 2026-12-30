@@ -486,6 +486,16 @@ async function saveBrowserQuotation(record) {
 const SYNC_META_KEY = 'quotationCreatorSyncMetaV2';
 function readSyncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"baselines":{},"tombstones":{}}'); } catch (_) { return {baselines:{},tombstones:{}}; } }
 function writeSyncMeta(meta) { localStorage.setItem(SYNC_META_KEY,JSON.stringify(meta)); }
+const FOLDER_MANIFEST_NAME = '.quotation-creator-sync.json';
+async function readFolderManifest() {
+  try { const h=await quotationFolderHandle.getFileHandle(FOLDER_MANIFEST_NAME);return JSON.parse(await(await h.getFile()).text()); }
+  catch(error) { if(error.name==='NotFoundError')return {format:'QuotationCreatorSyncManifest',version:1,tombstones:{}};throw error; }
+}
+async function writeFolderManifest(manifest) {
+  const h=await quotationFolderHandle.getFileHandle(FOLDER_MANIFEST_NAME,{create:true});
+  const w=await h.createWritable();await w.write(JSON.stringify(manifest,null,2));await w.close();
+}
+
 function rememberCommon(record) {
   const meta=readSyncMeta(); meta.baselines[record.id]={contentHash:quotationFingerprint(record),revision:Number(record.revision||1),record:JSON.parse(JSON.stringify(record)),syncedAt:new Date().toISOString()};
   delete meta.tombstones[record.id]; writeSyncMeta(meta);
@@ -522,8 +532,11 @@ async function mirrorManagerDelete(id) {
   const meta=readSyncMeta();
   meta.tombstones[id]={id,number:record.number,deletedAt:new Date().toISOString(),revision:Number(record.revision||1)+1,source:'browser'};
   writeSyncMeta(meta);
-  await browserQuoteRequest('readwrite',store=>store.delete(id));
   let folderRemoved=false, pending=false;
+  if(quotationFolderHandle){
+    try{if(await quotationFolderHandle.queryPermission({mode:'readwrite'})==='granted'){const manifest=await readFolderManifest();manifest.tombstones={...(manifest.tombstones||{}),[id]:meta.tombstones[id]};await writeFolderManifest(manifest);}else pending=true;}catch(_){pending=true;}
+  }
+  await browserQuoteRequest('readwrite',store=>store.delete(id));
   if(quotationFolderHandle) {
     try {
       if(await quotationFolderHandle.queryPermission({mode:'readwrite'})!=='granted') pending=true;
@@ -582,7 +595,9 @@ async function syncQuotationFolder() {
     }
     const backup={format:'QuotationCreatorPreSyncBackup',version:2,createdAt:new Date().toISOString(),browserRecords,folderRecords,syncMeta:readSyncMeta()};
     downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'Quotation-Creator-PreSync-'+localDate()+'.json');
-    const meta=readSyncMeta(), bm=new Map(browserRecords.map(r=>[r.id,r])), fm=new Map(folderRecords.map(r=>[r.id,r]));
+    const meta=readSyncMeta(), manifest=await readFolderManifest();
+    meta.tombstones={...(manifest.tombstones||{}),...(meta.tombstones||{})};
+    const bm=new Map(browserRecords.map(r=>[r.id,r])), fm=new Map(folderRecords.map(r=>[r.id,r]));
     let toFolder=0,toBrowser=0,deleted=0,conflicts=0,unchanged=0;
     for(const [id,tomb] of Object.entries(meta.tombstones||{})){
       const f=fm.get(id); if(f){const name=f.sourceFileName;await quotationFolderHandle.removeEntry(name);deleted++;} 
@@ -603,6 +618,9 @@ async function syncQuotationFolder() {
         else {const wr=await writeFolderRecord(b,f.sourceFileName);if(wr.mirrored){rememberCommon(b);toFolder++;}}
       }
     }
+    manifest.tombstones={...(meta.tombstones||{})};
+    await writeFolderManifest(manifest);
+    writeSyncMeta(meta);
     await refreshBrowserQuotations();
     $('folderStatus').textContent='Sync finished. Browser → folder: '+toFolder+'; folder → browser: '+toBrowser+'; tombstones applied: '+deleted+'; conflicts reviewed: '+conflicts+'; unchanged: '+unchanged+'. Pre-sync backup downloaded.';
   }catch(error){$('folderStatus').textContent='Synchronisation incomplete: '+(error.message||error)+'. No browser records were intentionally discarded.';}
