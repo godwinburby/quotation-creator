@@ -273,7 +273,7 @@ button:hover{filter:brightness(.96)}
 <dialog id="quotationManager" aria-labelledby="quotationManagerTitle">
   <div class="manager-head"><h2 id="quotationManagerTitle">Manage quotations</h2><button type="button" class="secondary" id="closeQuotationManager" aria-label="Close quotation manager">Close</button></div>
   <div class="manager-body">
-    <div class="manager-search-row"><input id="quotationSearch" type="search" placeholder="Search quotation number or customer name…" aria-label="Search quotations"><span class="muted" id="quotationCount" aria-live="polite"></span></div>
+    <div class="manager-search-row"><input id="quotationSearch" type="search" placeholder="Search number or customer name (* and ? supported)…" aria-label="Search quotations"><span class="muted" id="quotationCount" aria-live="polite"></span></div>
     <div class="manager-results" id="quotationManagerResults" aria-live="polite"><div class="manager-empty">Loading saved quotations…</div></div>
   </div>
   <div class="manager-foot"><span class="muted">Saved quotations are stored locally in this browser. Export regular JSON backups.</span></div>
@@ -491,9 +491,23 @@ async function refreshBrowserQuotations() {
   $('quotationManagerResults').innerHTML='<div class="manager-empty">Could not load quotations.</div>';
  }
 }
+function managerSearchMatches(value, query) {
+ const text=String(value||'').toLocaleLowerCase();
+ const term=String(query||'').trim().toLocaleLowerCase();
+ if(!term)return true;
+ if(!/[*?]/.test(term))return text.includes(term);
+ let pattern='';
+ const special='\\^$.*+?()[]{}|';
+ for(const char of term){
+  if(char==='*')pattern+='.*';
+  else if(char==='?')pattern+='.';
+  else {if(special.includes(char))pattern+='\\';pattern+=char;}
+ }
+ return new RegExp('.*'+pattern+'.*','u').test(text);
+}
 function renderQuotationManager(records) {
- const query=String($('quotationSearch')?.value||'').trim().toLocaleLowerCase();
- const filtered=records.filter(record=>[record.number,record.customer].some(value=>String(value||'').toLocaleLowerCase().includes(query)));
+ const query=String($('quotationSearch')?.value||'').trim();
+ const filtered=records.filter(record=>[record.number,record.customer].some(value=>managerSearchMatches(value,query)));
  $('quotationCount').textContent=filtered.length+' of '+records.length;
  const host=$('quotationManagerResults');
  if(!filtered.length){host.innerHTML='<div class="manager-empty">'+(records.length?'No quotations match your search.':'No saved quotations yet.')+'</div>';return;}
