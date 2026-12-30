@@ -270,6 +270,23 @@ button:hover{filter:brightness(.96)}
  .qtable th,.document .final-line,.doc-title div,.thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
 }
+
+ /* When the quotation fits on one sheet, distribute its sections vertically
+    so the page is used naturally instead of leaving a large blank footer area. */
+ @page{size:A4;margin:8mm}
+ #document{
+   min-height:calc(297mm - 16mm)!important;
+   display:flex!important;
+   flex-direction:column!important;
+   justify-content:space-between!important;
+ }
+ #document .qtable{margin-top:0!important;margin-bottom:0!important}
+ #document>.totals{margin-top:0!important;margin-bottom:0!important}
+ #document .terms{margin-top:0!important}
+ #document .thanks{margin-top:0!important}
+ #document .signature-row{margin-top:0!important}
+ #document .customer-acceptance{margin-top:0!important}
+ #document .doc-footer{margin-top:0!important}
 </style>
 </head>
 <body>
