@@ -87,6 +87,57 @@ textarea {
 .field {
   min-width: 0;
 }
+.price-field {
+  position: relative;
+}
+.price-suggestions {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #cbd7e3;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 8px 22px #172b4d24;
+}
+.price-suggestions[hidden] {
+  display: none;
+}
+.price-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-bottom: 1px solid #edf1f5;
+  border-radius: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 400;
+}
+.price-suggestion:last-child {
+  border-bottom: 0;
+}
+.price-suggestion strong {
+  flex: none;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+.price-suggestion:hover,
+.price-suggestion:focus-visible,
+.price-suggestion[aria-selected="true"] {
+  background: #e5f0fa;
+}
+.price-suggestion-empty {
+  padding: 9px 11px;
+  color: var(--muted);
+  font-size: 12px;
+}
 button {
   border: 1px solid #c5ced9;
   border-radius: 7px;
@@ -1489,14 +1540,14 @@ Show quantity and unit price in customer quotation
 <details class="workspace-section">
 <summary><span class="workspace-section-title">Product price list <span class="workspace-section-hint">— Import products and prices from CSV</span></span></summary>
 <div class="workspace-section-content">
-<p class="muted">CSV headings: <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
+<p class="muted">CSV headings: <strong>Product Name,Unit Price</strong>. You can also use <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
 <div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="priceTemplate">Download template</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
 <input type="file" id="priceFile" accept=".csv,text/csv" style="display:none">
 <p class="muted" id="priceStatus" aria-live="polite" style="margin-top:8px"></p>
 <div id="priceItems" style="max-height:220px;overflow:auto"></div>
 </div>
 </details>
-<datalist id="priceOptions"></datalist>
+
 </section>
 
 <section class="panel" id="archivePanel">
@@ -1897,8 +1948,67 @@ function storePrices(list) {
 }
 function renderPrices() {
   const list = loadPrices();
-  $('priceOptions').innerHTML = list.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(money(i.price))}</option>`).join('');
   $('priceItems').innerHTML = list.map((i,n) => `<div class="row" style="padding:5px 0;border-bottom:1px solid #e8edf2;font-size:13px;flex-wrap:nowrap"><span style="flex:1;overflow-wrap:anywhere">${escapeHtml(i.name)}</span><strong>${escapeHtml(money(i.price))}</strong><button type="button" data-price="${n}" aria-label="Delete ${escapeHtml(i.name)}">✕</button></div>`).join('') || '<p class="muted">No products yet.</p>';
+}
+function hidePriceSuggestions(card) {
+  const input = card.querySelector('[data-field="description"]');
+  const popup = card.querySelector('.price-suggestions');
+  if (popup) {
+    popup.hidden = true;
+    popup.innerHTML = '';
+  }
+  if (input) input.setAttribute('aria-expanded','false');
+}
+function showPriceSuggestions(card, query) {
+  const input = card.querySelector('[data-field="description"]');
+  const popup = card.querySelector('.price-suggestions');
+  if (!input || !popup) return;
+  const term = nameKey(query);
+  if (!term) {
+    hidePriceSuggestions(card);
+    return;
+  }
+  const matches = loadPrices()
+    .map((item,index) => ({...item,index}))
+    .filter(item => nameKey(item.name).includes(term))
+    .slice(0,8);
+  popup.innerHTML = matches.length
+    ? matches.map(item => `<button type="button" class="price-suggestion" id="price-option-${card.dataset.index}-${item.index}" role="option" aria-selected="false" data-select-price="${item.index}"><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(money(item.price))}</strong></button>`).join('')
+    : '<div class="price-suggestion-empty">No matching saved products. You can enter a new product.</div>';
+  popup.dataset.activeIndex = '-1';
+  popup.hidden = false;
+  input.removeAttribute('aria-activedescendant');
+  input.setAttribute('aria-expanded','true');
+}
+function setPriceSuggestionActive(card, nextIndex) {
+  const input = card.querySelector('[data-field="description"]');
+  const popup = card.querySelector('.price-suggestions');
+  const options = popup ? [...popup.querySelectorAll('[data-select-price]')] : [];
+  if (!options.length) return;
+  const active = Math.max(0, Math.min(options.length - 1, nextIndex));
+  popup.dataset.activeIndex = String(active);
+  options.forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+  if (input) input.setAttribute('aria-activedescendant', options[active].id || '');
+  options[active].scrollIntoView({block:'nearest'});
+}
+function clearProduct(card) {
+  const index = Number(card.dataset.index);
+  if (!products[index]) return;
+  products[index] = {description:'', qty:1, price:0, mode:'amount', discount:0};
+  renderProductEditors();
+  renderDocument();
+}
+function selectPriceSuggestion(card, index) {
+  const item = loadPrices()[index];
+  if (!item) return;
+  const product = products[Number(card.dataset.index)];
+  if (!product) return;
+  product.description = item.name;
+  product.price = item.price;
+  card.querySelector('[data-field="description"]').value = item.name;
+  card.querySelector('[data-field="price"]').value = item.price;
+  hidePriceSuggestions(card);
+  renderDocument();
 }
 function mergePrices(incoming) {
   const map = new Map(loadPrices().map(i => [nameKey(i.name), i]));
@@ -1939,9 +2049,9 @@ function parseCsv(text) {
 async function importPriceFile(file) {
   try {
     const [head = [], ...rows] = parseCsv(await file.text());
-    const headings = head.map(h => h.trim().toLowerCase());
+    const headings = head.map(h => h.trim().toLowerCase().replace(/[\s-]+/g, '_'));
     const n = headings.indexOf('product_name'), p = headings.indexOf('unit_price');
-    if (n < 0 || p < 0) throw new Error('The first row must have the headings product_name and unit_price.');
+    if (n < 0 || p < 0) throw new Error('The first row must contain the headings Product Name and Unit Price (or product_name and unit_price).');
     const good = [];
     rows.forEach(r => {
       const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
@@ -1956,9 +2066,12 @@ function renderProductEditors() {
   $('productEditors').innerHTML = products.map((p, index) => `
     <div class="product-card" data-index="${index}">
       <div class="row"><strong>Product ${index+1}</strong>
-        ${products.length > 1 ? `<button type="button" data-remove="${index}">Remove</button>` : ''}
+        <div class="action-buttons">
+          <button type="button" data-clear-product="${index}">Clear product</button>
+          ${products.length > 1 ? `<button type="button" data-remove="${index}">Remove</button>` : ''}
+        </div>
       </div>
-      <div class="field" style="margin-top:9px"><label for="p${index}-description">Product description</label><input id="p${index}-description" data-field="description" list="priceOptions" autocomplete="off" value="${escapeHtml(p.description)}" placeholder="Product description"></div>
+      <div class="field price-field" style="margin-top:9px"><label for="p${index}-description">Product description</label><input id="p${index}-description" data-field="description" autocomplete="off" aria-autocomplete="list" aria-controls="price-suggestions-${index}" aria-expanded="false" value="${escapeHtml(p.description)}" placeholder="Product description"><div class="price-suggestions" id="price-suggestions-${index}" role="listbox" hidden></div></div>
       <div class="grid2" style="margin-top:9px">
         <div class="field"><label for="p${index}-qty">Quantity</label><input id="p${index}-qty" data-field="qty" type="number" min="1" step="1" value="${p.qty}"></div>
         <div class="field"><label class="unit-price-label" for="p${index}-price">Unit price</label><input id="p${index}-price" data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
@@ -2313,7 +2426,52 @@ $('productEditors').addEventListener('input', event => {
   const product = products[Number(card.dataset.index)];
   blockNegative(event.target);
   product[field] = fieldValue(field, event.target.value);
+  if (field === 'description') showPriceSuggestions(card, event.target.value);
   renderDocument(); // Updates values only; does not rebuild the input controls.
+});
+$('productEditors').addEventListener('pointerdown', event => {
+  const option = event.target.closest('[data-select-price]');
+  if (option) event.preventDefault(); // Keep focus on the description input until selection is applied.
+});
+$('productEditors').addEventListener('click', event => {
+  const option = event.target.closest('[data-select-price]');
+  if (option) {
+    const card = option.closest('[data-index]');
+    if (card) selectPriceSuggestion(card, Number(option.dataset.selectPrice));
+  }
+});
+$('productEditors').addEventListener('keydown', event => {
+  if (event.target.dataset.field !== 'description') return;
+  const card = event.target.closest('[data-index]');
+  const popup = card && card.querySelector('.price-suggestions');
+  if (!card || !popup || popup.hidden) {
+    if (event.key === 'Escape' && card) hidePriceSuggestions(card);
+    return;
+  }
+  const options = popup.querySelectorAll('[data-select-price]');
+  if (event.key === 'Escape') {
+    hidePriceSuggestions(card);
+    return;
+  }
+  if (!options.length) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const current = Number(popup.dataset.activeIndex ?? -1);
+    const next = current < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1)
+      : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+    setPriceSuggestionActive(card, next);
+  } else if (event.key === 'Enter' && Number(popup.dataset.activeIndex) >= 0) {
+    event.preventDefault();
+    selectPriceSuggestion(card, Number(options[Number(popup.dataset.activeIndex)].dataset.selectPrice));
+  }
+});
+$('productEditors').addEventListener('focusout', event => {
+  const card = event.target.closest('[data-index]');
+  if (card && event.target.dataset.field === 'description') {
+    setTimeout(() => {
+      if (!card.contains(document.activeElement)) hidePriceSuggestions(card);
+    }, 120);
+  }
 });
 $('productEditors').addEventListener('change', event => {
   const card = event.target.closest('[data-index]');
@@ -2336,6 +2494,11 @@ $('productEditors').addEventListener('change', event => {
   renderDocument();
 });
 $('productEditors').addEventListener('click', event => {
+  const clearButton = event.target.closest('[data-clear-product]');
+  if (clearButton) {
+    clearProduct(clearButton.closest('[data-index]'));
+    return;
+  }
   if (event.target.dataset.remove !== undefined) {
     products.splice(Number(event.target.dataset.remove), 1);
     renderProductEditors();
@@ -2411,7 +2574,7 @@ $('priceFile').addEventListener('change', event => {
   if (file) importPriceFile(file);
   event.target.value = '';
 });
-$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['product_name,unit_price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
+$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['Product Name,Unit Price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
 $('clearPrices').addEventListener('click', () => {
   if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
 });
