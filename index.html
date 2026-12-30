@@ -1210,6 +1210,9 @@ button:hover {
   #document .preview-toolbar {
     display: none !important;
   }
+  #document #shareStatus {
+    display: none !important;
+  }
   #document .doc-title div {
     font-size: 9px !important;
     padding: 5px 8px !important;
@@ -2831,7 +2834,8 @@ $('shareWhatsapp').addEventListener('click', () => {
   const data = currentQuotationData();
   const message = quotationWhatsappMessage();
   const url = whatsappShareUrl(message, data.custPhone);
-  const popup = window.open(url, '_blank', 'noopener,noreferrer');
+  const popup = window.open(url, '_blank');
+  if (popup) popup.opener = null;
   $('shareStatus').textContent = popup
     ? (url.includes('wa.me/?') ? 'WhatsApp opened. Choose the customer or chat to send the quotation.' : 'WhatsApp opened with the customer chat and quotation message ready.')
     : 'The browser blocked the WhatsApp window. Allow pop-ups for this app and try again.';
