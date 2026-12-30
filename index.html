@@ -1564,7 +1564,14 @@ Show discount percentage
 </div>
 <div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
-<strong style="color:var(--navy)">Quotation totals</strong>
+<strong style="color:var(--navy)">Quotation summary display</strong>
+<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:9px">
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showGrossAmount" type="checkbox" checked style="width:auto;margin:0">Show gross amount</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showTotalDiscountPercent" type="checkbox" checked style="width:auto;margin:0">Show total discount percentage</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showTotalDiscountValue" type="checkbox" checked style="width:auto;margin:0">Show total discount value</label>
+</div>
+<p class="muted" style="margin:5px 0 10px">These options affect the customer-facing quotation only. Net quotation value is always displayed.</p>
+<strong style="color:var(--navy)">Quotation totals (editor)</strong>
 <div class="totals">
 <div class="total-line"><span>Gross amount</span><strong id="editGross">₹0.00</strong></div>
 <div class="total-line"><span>Total discounts</span><strong id="editDiscount">₹0.00</strong></div>
@@ -1644,8 +1651,9 @@ Show discount percentage
 </table>
 <div class="table-fill" aria-hidden="true"></div>
 <div class="totals">
-<div class="total-line"><span>Gross amount</span><strong id="docGross"></strong></div>
-<div class="total-line"><span>Product discounts</span><strong id="docDiscount"></strong></div>
+<div class="total-line" id="docGrossRow"><span>Gross amount</span><strong id="docGross"></strong></div>
+<div class="total-line" id="docDiscountPercentRow"><span>Total discount percentage</span><strong id="docDiscountPercent"></strong></div>
+<div class="total-line" id="docDiscountRow"><span>Total discount value</span><strong id="docDiscount"></strong></div>
 <div class="total-line final-line"><strong>NET QUOTATION VALUE</strong><strong id="docTotal"></strong></div>
 </div>
 <section class="terms"><strong>TERMS &amp; CONDITIONS</strong><p id="docTermsText"></p></section>
@@ -2189,6 +2197,9 @@ function renderDocument() {
   const showQty = $('showQty').checked;
   const showUnitPrice = $('showUnitPrice').checked;
   const showDiscountPercent = $('showDiscountPercent').checked;
+  const showGrossAmount = $('showGrossAmount').checked;
+  const showTotalDiscountPercent = $('showTotalDiscountPercent').checked;
+  const showTotalDiscountValue = $('showTotalDiscountValue').checked;
   $('quotationTable').classList.toggle('hide-qty', !showQty);
   $('quotationTable').classList.toggle('hide-unit-price', !showUnitPrice);
   $('quotationTable').classList.toggle('hide-discount-percent', !showDiscountPercent);
@@ -2248,7 +2259,11 @@ function renderDocument() {
       <td class="num">${money(result.net)}</td>
     </tr>`;
   }).join('');
+  $('docGrossRow').hidden = !showGrossAmount;
+  $('docDiscountPercentRow').hidden = !showTotalDiscountPercent;
+  $('docDiscountRow').hidden = !showTotalDiscountValue;
   $('docGross').textContent = money(grossTotal);
+  $('docDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('docDiscount').textContent = money(discountTotal);
   $('docTotal').textContent = money(netTotal);
   $('editGross').textContent = money(grossTotal);
@@ -2390,6 +2405,9 @@ function currentQuotationData() {
     showQty: $('showQty').checked,
     showUnitPrice: $('showUnitPrice').checked,
     showDiscountPercent: $('showDiscountPercent').checked,
+    showGrossAmount: $('showGrossAmount').checked,
+    showTotalDiscountPercent: $('showTotalDiscountPercent').checked,
+    showTotalDiscountValue: $('showTotalDiscountValue').checked,
     currency: $('currency').value || 'INR',
     products: products.map(p => ({
       description: String(p.description || ''),
@@ -2436,6 +2454,9 @@ function loadQuotation(record) {
   $('showQty').checked = typeof record.showQty === 'boolean' ? record.showQty : legacyPricingVisibility;
   $('showUnitPrice').checked = typeof record.showUnitPrice === 'boolean' ? record.showUnitPrice : legacyPricingVisibility;
   $('showDiscountPercent').checked = typeof record.showDiscountPercent === 'boolean' ? record.showDiscountPercent : legacyPricingVisibility;
+  $('showGrossAmount').checked = record.showGrossAmount !== false;
+  $('showTotalDiscountPercent').checked = record.showTotalDiscountPercent !== false;
+  $('showTotalDiscountValue').checked = record.showTotalDiscountValue !== false;
   products = Array.isArray(record.products) && record.products.length
     ? record.products.map(p => ({
         description: String(p.description || ''),
@@ -2704,7 +2725,7 @@ $('showQty').checked = localStorage.getItem('quotationShowQuantityV1') === null 
 $('showUnitPrice').checked = localStorage.getItem('quotationShowUnitPriceV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowUnitPriceV1') !== 'false';
 $('showDiscountPercent').checked = localStorage.getItem('quotationShowDiscountPercentV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowDiscountPercentV1') !== 'false';
 $('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
-[['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1']].forEach(([id,key]) => {
+[['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1'],['showGrossAmount','quotationShowGrossAmountV1'],['showTotalDiscountPercent','quotationShowTotalDiscountPercentV1'],['showTotalDiscountValue','quotationShowTotalDiscountValueV1']].forEach(([id,key]) => {
   $(id).addEventListener('change', () => {
     try { localStorage.setItem(key, String($(id).checked)); } catch (_) {}
     renderDocument();
