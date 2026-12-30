@@ -806,6 +806,35 @@ button:hover {
   border-top: 1px solid #e1e8ef;
   background: #f8fafc;
 }
+.app-toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 10000; display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(460px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 13px 16px; border: 1px solid #cbd5e1; border-radius: 11px;
+  background: #fff; color: #1e293b; box-shadow: 0 8px 28px #102a4330;
+  font-size: 13px; font-weight: 650; line-height: 1.4;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.app-toast[hidden] { display: none !important; }
+.app-toast:not([hidden]) { opacity: 1; transform: translate(-50%, 0); }
+.app-toast::before {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px;
+  border-radius: 50%; font-size: 14px; font-weight: 800; content: "✓";
+  background: #dcfce7; color: #166534;
+}
+.app-toast.error { border-color: #fecaca; }
+.app-toast.error::before { content: "!"; background: #fee2e2; color: #b91c1c; }
+.app-toast.info::before { content: "i"; background: #dbeafe; color: #1d4ed8; }
+.dirty-state {
+  display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 4px;
+  font-size: 11px; font-weight: 700; color: #166534;
+}
+.dirty-state[data-state="dirty"] { color: #a16207; }
+.dirty-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media(max-width:650px) {
+  .app-toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
 .editor-toolbar {
   display: block;
 }
@@ -1591,6 +1620,7 @@ button:hover {
 </head>
 <body>
 <div class="app">
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 <h1>Quotation Creator</h1>
 
 <div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
@@ -1603,6 +1633,7 @@ button:hover {
     <button type="button" class="secondary" id="manageQuotations">Manage quotes (0)</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations stay in this browser. Download individual quotations or back up the full collection below.</p>
+<p class="dirty-state" id="quotationDirtyState" data-state="clean" aria-live="polite">All changes saved</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
 </div>
 <dialog id="pricePicker" aria-labelledby="pricePickerTitle">
@@ -1833,6 +1864,36 @@ Show discount percentage
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+let toastTimer = 0;
+function notify(message, type = 'success', duration) {
+  const toast = $('appToast');
+  if (!toast) return;
+  const activeDialog = document.querySelector('dialog[open]');
+  const destination = activeDialog || document.querySelector('.app') || document.body;
+  if (toast.parentElement !== destination) destination.appendChild(toast);
+  toast.className = 'app-toast ' + (type === 'error' ? 'error' : type === 'info' ? 'info' : 'success');
+  toast.textContent = String(message || '');
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    const app = document.querySelector('.app');
+    if (app && toast.parentElement !== app) app.appendChild(toast);
+  }, duration || (type === 'error' ? 5200 : 3400));
+}
+function flashButton(button, label, duration = 1400) {
+  if (!button) return;
+  const original = button.dataset.feedbackOriginal || button.textContent;
+  button.dataset.feedbackOriginal = original;
+  button.textContent = label;
+  clearTimeout(Number(button.dataset.feedbackTimer) || 0);
+  const timer = setTimeout(() => {
+    button.textContent = original;
+    delete button.dataset.feedbackTimer;
+  }, duration);
+  button.dataset.feedbackTimer = String(timer);
+}
 const defaults = {
   name: 'Your Company Name',
   address: 'Your Business Address\nCity, State – PIN Code',
@@ -2016,10 +2077,13 @@ function saveCompany() {
     localStorage.setItem('quotationCurrencyV1', details.currency);
     $('companyStatus').textContent = 'Business Profile saved in this browser.';
     $('termsStatus').textContent = 'Terms & conditions saved with the Business Profile.';
-  } catch (_) {
+    renderDocument();
+    return true;
+  } catch (error) {
     $('companyStatus').textContent = 'Unable to save the Business Profile in this browser.';
+    notify('Business Profile could not be saved: ' + (error.message || error), 'error');
+    return false;
   }
-  renderDocument();
 }
 function loadCompany() {
   try {
@@ -2057,10 +2121,13 @@ function saveProfileLogo() {
   try {
     const stored = JSON.parse(localStorage.getItem(COMPANY_KEY) || '{}');
     localStorage.setItem(COMPANY_KEY, JSON.stringify({...stored, logo:companyLogoData}));
-  } catch (_) {
+    renderDocument();
+    return true;
+  } catch (error) {
     $('companyStatus').textContent = 'Unable to save the logo in this browser.';
+    notify('Unable to save the logo: ' + (error.message || error), 'error');
+    return false;
   }
-  renderDocument();
 }
 function loadTerms() {
   const defaultTerms = getDefaultTerms();
@@ -2091,6 +2158,7 @@ function restoreDefaultTerms() {
   $('termsText').value = getDefaultTerms();
   $('termsStatus').textContent = 'Default terms restored in the editor. Save the Business Profile to keep this change.';
   renderDocument();
+  notify('Default terms restored. Save the Business Profile to keep this change.', 'info');
 }
 
 function exportBusinessSettings() {
@@ -2114,6 +2182,7 @@ function exportBusinessSettings() {
   link.remove();
   URL.revokeObjectURL(url);
   $('businessSettingsStatus').textContent = 'Business settings file created. Keep it somewhere safe; it contains your business contact details.';
+  notify('Business Profile export started. Keep the JSON file somewhere safe.');
 }
 
 async function importBusinessSettings(file) {
@@ -2132,11 +2201,17 @@ async function importBusinessSettings(file) {
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
-    saveCompany();
+    if (!saveCompany()) {
+      $('businessSettingsStatus').textContent = 'Business Profile could not be saved in this browser.';
+      return;
+    }
     fieldsNotFromProfile = false;
+    updateDirtyState();
     $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
+    notify('Business Profile imported successfully.');
   } catch (error) {
     $('businessSettingsStatus').textContent = error.message || 'Could not load this business settings file.';
+    notify('Business Profile import failed: ' + (error.message || error), 'error');
   }
 }
 
@@ -2193,13 +2268,18 @@ function deletePriceItems(indices) {
     ? 'Delete "'+names[0]+'" from the price list? Existing quotations will not be changed.'
     : 'Delete '+unique.length+' selected products from the price list? Existing quotations will not be changed.';
   if(!confirm(promptText))return;
-  selectedPriceIndices.clear();
-  const remove=new Set(unique);
-  storePrices(list.filter((_,index)=>!remove.has(index)));
-  $('priceStatus').textContent=unique.length+' product(s) deleted from the price list. Existing quotations were not changed.';
-  if($('pricePicker').open)renderPricePicker();
+  try {
+    selectedPriceIndices.clear();
+    const remove=new Set(unique);
+    storePrices(list.filter((_,index)=>!remove.has(index)));
+    $('priceStatus').textContent=unique.length+' product(s) deleted from the price list. Existing quotations were not changed.';
+    notify(unique.length + ' product(s) deleted from the price list.');
+    if($('pricePicker').open)renderPricePicker();
+  } catch(error) {
+    $('priceStatus').textContent='Could not delete products: ' + (error.message || error);
+    notify('Could not delete products: ' + (error.message || error), 'error');
+  }
 }
-
 function hidePriceSuggestions(card) {
   const input = card.querySelector('[data-field="description"]');
   const popup = card.querySelector('.price-suggestions');
@@ -2309,8 +2389,16 @@ async function importPriceFile(file) {
     });
     if (!good.length) throw new Error('No valid products found in this file.');
     const result = mergePrices(good);
-    $('priceStatus').textContent = result ? `${result.added} added, ${result.updated} updated, ${rows.length-good.length} row(s) skipped.` : 'Import cancelled.';
-  } catch (error) { $('priceStatus').textContent = 'Import failed: ' + (error.message || error); }
+    if (result) {
+      $('priceStatus').textContent = `${result.added} added, ${result.updated} updated, ${rows.length-good.length} row(s) skipped.`;
+      notify('Price list imported: ' + result.added + ' added, ' + result.updated + ' updated, ' + (rows.length-good.length) + ' skipped.');
+    } else {
+      $('priceStatus').textContent = 'Import cancelled.';
+    }
+  } catch (error) {
+    $('priceStatus').textContent = 'Import failed: ' + (error.message || error);
+    notify('Price list import failed: ' + (error.message || error), 'error');
+  }
 }
 function renderProductEditors() {
   $('productEditors').innerHTML = products.map((p, index) => `
@@ -2538,8 +2626,10 @@ async function copyQuotationMessage() {
       if (!copied) throw new Error('Clipboard unavailable');
     }
     $('shareStatus').textContent = 'Quotation message copied. You can paste it into WhatsApp or another app.';
+    notify('Quotation message copied. Ready to paste.');
   } catch (_) {
     $('shareStatus').textContent = 'Could not copy automatically. Use Share via WhatsApp instead.';
+    notify('Could not copy the quotation message. Try Share via WhatsApp.', 'error');
   }
 }
 
@@ -2586,7 +2676,17 @@ function snapshot() {
   delete data.number;
   return JSON.stringify(data);
 }
-function markClean() { cleanSnapshot = snapshot(); }
+function updateDirtyState() {
+  const status = $('quotationDirtyState');
+  if (!status) return;
+  const dirty = isDirty();
+  status.textContent = dirty ? 'Unsaved quotation changes' : 'All quotation changes saved';
+  status.dataset.state = dirty ? 'dirty' : 'clean';
+}
+function markClean() {
+  cleanSnapshot = snapshot();
+  updateDirtyState();
+}
 function isDirty() { return cleanSnapshot !== '' && snapshot() !== cleanSnapshot; }
 function loadQuotation(record) {
   fieldsNotFromProfile = true;
@@ -2649,29 +2749,55 @@ function hasCustomer() {
   return false;
 }
 async function saveQuotation(){
- if(!hasCustomer())return;
- try{const record=currentQuotationData();if(!record.id)record.id=`quotation-${Date.now()}`;await saveBrowserQuotation(record);markClean();$('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';}
- catch(error){$('archiveStatus').textContent=`Save failed: ${error.message||error}`;}
+ if(!hasCustomer()){notify('Enter the customer name before saving.','error');return;}
+ try{
+  const record=currentQuotationData();
+  if(!record.id)record.id=`quotation-${Date.now()}`;
+  await saveBrowserQuotation(record);
+  markClean();
+  $('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';
+  flashButton($('saveQuotation'),'Saved ✓');
+  notify('Quotation ' + (record.number || '') + ' saved successfully.');
+ } catch(error){
+  $('archiveStatus').textContent=`Save failed: ${error.message||error}`;
+  notify('Quotation could not be saved: ' + (error.message || error), 'error');
+ }
 }
 async function saveQuotationAs(){
- if(!hasCustomer())return;
- try{const record=currentQuotationData();record.id=`quotation-${Date.now()}`;record.number=await peekNumber();record.date=localDate();record.valid=addDays(record.date,15);
- $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;await saveBrowserQuotation(record);renderDocument();markClean();$('archiveStatus').textContent='Saved as a new quotation in browser storage.';}
- catch(error){$('archiveStatus').textContent=`Save As failed: ${error.message||error}`;}
+ if(!hasCustomer()){notify('Enter the customer name before saving.','error');return;}
+ try{
+  const record=currentQuotationData();
+  record.id=`quotation-${Date.now()}`;
+  record.number=await peekNumber();
+  record.date=localDate();
+  record.valid=addDays(record.date,15);
+  $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;
+  await saveBrowserQuotation(record);
+  renderDocument();markClean();
+  $('archiveStatus').textContent='Saved as a new quotation in browser storage.';
+  flashButton($('saveQuotationAs'),'Created ✓');
+  notify('New quotation ' + record.number + ' created and saved.');
+ } catch(error){
+  $('archiveStatus').textContent=`Save As failed: ${error.message||error}`;
+  notify('Could not create quotation: ' + (error.message || error), 'error');
+ }
 }
 async function deleteQuotation(id){
  if(!id)return;
  try {
   const record=await browserQuoteRequest('readonly',store=>store.get(id));
-  if(!record)return;
+  if(!record)throw new Error('Saved quotation not found.');
   if(!confirm(`Permanently delete quotation ${record.number||''} for ${record.customer||'this customer'} from this browser? Exported JSON files are not affected.`))return;
   await browserQuoteRequest('readwrite',store=>store.delete(id));
   if(activeQuotationId===id){activeQuotationId=null;newQuotation();}
   await refreshBrowserQuotations();
   $('archiveStatus').textContent='Deleted '+(record.number||'quotation')+' from browser storage. Any exported JSON copy remains unchanged.';
- } catch(error) {$('archiveStatus').textContent='Delete failed: '+(error.message||error);}
+  notify('Quotation ' + (record.number || '') + ' deleted successfully.');
+ } catch(error) {
+  $('archiveStatus').textContent='Delete failed: '+(error.message||error);
+  notify('Could not delete quotation: ' + (error.message || error), 'error');
+ }
 }
-
 async function exportQuotationBackup() {
   try {
     const quotations = await browserQuoteRequest('readonly',store => store.getAll());
@@ -2684,39 +2810,71 @@ async function exportQuotationBackup() {
     const filename = `Quotation-Creator-Backup-${localDate()}.json`;
     downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),filename);
     $('archiveStatus').textContent = `Backup created with ${quotations.length} quotation(s): ${filename}`;
-  } catch (error) { $('archiveStatus').textContent = `Backup failed: ${error.message || error}`; }
+    notify('Backup created with ' + quotations.length + ' quotation(s).');
+  } catch (error) {
+    $('archiveStatus').textContent = `Backup failed: ${error.message || error}`;
+    notify('Backup failed: ' + (error.message || error), 'error');
+  }
 }
 async function restoreQuotationBackup(file){
- try{const payload=JSON.parse(await file.text()),incoming=payload&&payload.format==='QuotationCreatorBackup'?payload.quotations:(Array.isArray(payload)?payload:payload.quotations);
- if(!Array.isArray(incoming))throw new Error('This is not a recognised quotation backup.');
- const existing=await browserQuoteRequest('readonly',store=>store.getAll()),byId=new Map(existing.map(x=>[x.id,x]));let imported=0,skipped=0;
- for(const record of incoming){if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
- const id=record.id||`restore-${Date.now()}-${imported}`;if(byId.has(id)&&!confirm(`Quotation ${record.number} already exists. Replace it with the backup copy?`)){skipped++;continue;}
- const clean={...record,id};delete clean.browserSavedAt;delete clean.sourceFileName;await browserQuoteRequest('readwrite',store=>store.put(clean));imported++;}
- if(payload.profile&&typeof payload.profile==='object'&&confirm('This backup includes a business profile. Replace the current profile with it?')){
- localStorage.setItem(COMPANY_KEY,JSON.stringify(payload.profile));
- if(payload.profile.currency)localStorage.setItem('quotationCurrencyV1',payload.profile.currency);
- if(!activeQuotationId&&!isDirty()){applyProfile();renderDocument();markClean();}
- else fieldsNotFromProfile=true;}
- if(Array.isArray(payload.priceList)&&payload.priceList.length)mergePrices(payload.priceList);
- await refreshBrowserQuotations();$('archiveStatus').textContent=`Restore complete: ${imported} quotation(s) imported or replaced; ${skipped} skipped.`;
- }catch(error){$('archiveStatus').textContent=`Restore failed: ${error.message||error}`;}
+ try {
+  const payload=JSON.parse(await file.text());
+  const incoming=payload&&payload.format==='QuotationCreatorBackup'?payload.quotations:(Array.isArray(payload)?payload:payload.quotations);
+  if(!Array.isArray(incoming))throw new Error('This is not a recognised quotation backup.');
+  const existing=await browserQuoteRequest('readonly',store=>store.getAll());
+  const byId=new Map(existing.map(x=>[x.id,x]));
+  let imported=0,skipped=0;
+  for(const record of incoming){
+    if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
+    const id=record.id||`restore-${Date.now()}-${imported}`;
+    if(byId.has(id)&&!confirm(`Quotation ${record.number} already exists. Replace it with the backup copy?`)){skipped++;continue;}
+    const clean={...record,id};delete clean.browserSavedAt;delete clean.sourceFileName;
+    await browserQuoteRequest('readwrite',store=>store.put(clean));imported++;
+  }
+  if(payload.profile&&typeof payload.profile==='object'&&confirm('This backup includes a business profile. Replace the current profile with it?')){
+    localStorage.setItem(COMPANY_KEY,JSON.stringify(payload.profile));
+    if(payload.profile.currency)localStorage.setItem('quotationCurrencyV1',payload.profile.currency);
+    if(!activeQuotationId&&!isDirty()){applyProfile();renderDocument();markClean();}
+    else fieldsNotFromProfile=true;
+  }
+  if(Array.isArray(payload.priceList)&&payload.priceList.length)mergePrices(payload.priceList);
+  await refreshBrowserQuotations();
+  $('archiveStatus').textContent=`Restore complete: ${imported} quotation(s) imported or replaced; ${skipped} skipped.`;
+  notify('Backup restored: ' + imported + ' quotation(s) imported or replaced; ' + skipped + ' skipped.');
+ } catch(error){
+  $('archiveStatus').textContent=`Restore failed: ${error.message||error}`;
+  notify('Backup restore failed: ' + (error.message || error), 'error');
+ }
 }
 async function openEditableQuotationFile(file){
- try{const payload=JSON.parse(await file.text()),record=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;
- if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products))throw new Error('Invalid quotation file');
- const existing=await browserQuoteRequest('readonly',store=>store.getAll()),match=existing.find(x=>x.id===record.id||String(x.number)===String(record.number)),item={...record};
- if(match){if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;else{item.id=`quotation-${Date.now()}`;item.number=await peekNumber();}}
- else item.id=item.id||`quotation-${Date.now()}`;
- if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
- delete item.browserSavedAt;delete item.sourceFileName;await saveBrowserQuotation(item);loadQuotation(item);activeQuotationId=item.id;
- }catch(error){$('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;}
+ try {
+  const payload=JSON.parse(await file.text());
+  const record=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;
+  if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products))throw new Error('Invalid quotation file');
+  const existing=await browserQuoteRequest('readonly',store=>store.getAll());
+  const match=existing.find(x=>x.id===record.id||String(x.number)===String(record.number));
+  const item={...record};
+  if(match){
+    if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;
+    else{item.id=`quotation-${Date.now()}`;item.number=await peekNumber();}
+  } else item.id=item.id||`quotation-${Date.now()}`;
+  if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
+  delete item.browserSavedAt;delete item.sourceFileName;
+  await saveBrowserQuotation(item);
+  loadQuotation(item);activeQuotationId=item.id;
+  $('archiveStatus').textContent='Quotation imported and opened.';
+  notify('Quotation ' + (item.number || '') + ' imported successfully.');
+ } catch(error){
+  $('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;
+  notify('Quotation import failed: ' + (error.message || error), 'error');
+ }
 }
-
 $('saveCompany').addEventListener('click', () => {
   if (fieldsNotFromProfile && !confirm('These fields may show the details saved with an earlier quotation. Replace your Business Profile with them?')) return;
-  saveCompany();
-  fieldsNotFromProfile = false;
+  if (saveCompany()) {
+    fieldsNotFromProfile = false;
+    notify('Business Profile saved successfully.');
+  }
 });
 $('restoreTerms').addEventListener('click', restoreDefaultTerms);
 $('exportBusinessSettings').addEventListener('click', exportBusinessSettings);
@@ -2747,11 +2905,23 @@ $('companyLogoFile').addEventListener('change', async event => {
     } else {
       companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
     }
-    saveProfileLogo(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
-  } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
+    if (saveProfileLogo()) {
+      $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
+      notify('Business logo saved successfully.');
+    }
+  } catch(error) {
+    $('logoStatus').textContent=error.message||'Could not load this logo.';
+    notify('Could not load the logo: ' + (error.message || error), 'error');
+  }
   event.target.value='';
 });
-$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveProfileLogo();$('logoStatus').textContent='Logo removed from the Business Profile.';});
+$('removeCompanyLogo').addEventListener('click',()=>{
+  companyLogoData='';
+  if (saveProfileLogo()) {
+    $('logoStatus').textContent='Logo removed from the Business Profile.';
+    notify('Business logo removed.','info');
+  }
+});
 $('restoreCompany').addEventListener('click', () => {
   $('company').value = defaults.name;
   $('address').value = defaults.address;
@@ -2764,11 +2934,13 @@ $('restoreCompany').addEventListener('click', () => {
   $('logoStatus').textContent = 'No logo selected.';
   $('companyStatus').textContent = 'Defaults restored in the fields. Select Save Business Profile to save them.';
   renderDocument();
+  notify('Default business details restored. Save the Business Profile to keep them.', 'info');
 });
 $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
   newQuotation();
   $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation is ready.';
+  notify('Quotation cleared. A fresh quotation is ready.', 'info');
 });
 $('newQuote').addEventListener('click', () => {
   if (isDirty() && !confirm('Start a new quotation? Unsaved changes will be lost.')) return;
@@ -2776,9 +2948,11 @@ $('newQuote').addEventListener('click', () => {
     newQuotation();
     const status = $('archiveStatus');
     if (status) status.textContent = 'New quotation started. Previous quotation has not been changed in its saved JSON file.';
+    notify('New quotation started.', 'info');
   } catch (error) {
     const status = $('archiveStatus');
     if (status) status.textContent = `Could not create a new quotation: ${error.message || error}`;
+    notify('Could not start a new quotation: ' + (error.message || error), 'error');
   }
 });
 $('addProduct').addEventListener('click', () => {
@@ -2882,7 +3056,7 @@ const legacyPricingVisibility = localStorage.getItem('quotationShowQtyPriceV1') 
 $('showQty').checked = localStorage.getItem('quotationShowQuantityV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowQuantityV1') !== 'false';
 $('showUnitPrice').checked = localStorage.getItem('quotationShowUnitPriceV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowUnitPriceV1') !== 'false';
 $('showDiscountPercent').checked = localStorage.getItem('quotationShowDiscountPercentV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowDiscountPercentV1') !== 'false';
-$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
+$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); updateDirtyState(); });
 [['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1'],['showGrossAmount','quotationShowGrossAmountV1'],['showTotalDiscountPercent','quotationShowTotalDiscountPercentV1'],['showTotalDiscountValue','quotationShowTotalDiscountValueV1']].forEach(([id,key]) => {
   $(id).addEventListener('change', () => {
     try { localStorage.setItem(key, String($(id).checked)); } catch (_) {}
@@ -2925,6 +3099,15 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
+document.addEventListener('input', event => {
+  if (event.target.closest('.editor-workspace')) updateDirtyState();
+});
+document.addEventListener('change', event => {
+  if (event.target.closest('.editor-workspace')) updateDirtyState();
+});
+document.addEventListener('click', event => {
+  if (event.target.closest('.editor-workspace')) setTimeout(updateDirtyState, 0);
+});
 window.addEventListener('beforeunload', event => {
   if (isDirty()) { event.preventDefault(); event.returnValue = ''; }
 });
@@ -2946,6 +3129,7 @@ function addPriceItemsToQuotation(indices) {
   renderProductEditors();renderDocument();
   $('pricePicker').close();
   $('archiveStatus').textContent=items.length+' product(s) added from the price list.';
+  notify(items.length + ' product(s) added to the quotation.');
   const cards=$('productEditors').querySelectorAll('.product-card');
   cards[cards.length-items.length]?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -2991,6 +3175,7 @@ $('editPriceForm').addEventListener('submit',event=>{
   updatePricePickerSelectionCount();
   $('editPriceDialog').close();
   $('priceStatus').textContent='Product updated. Existing quotations were not changed.';
+  notify('Product price list entry updated.');
 });
 
 $('addSelectedPrices').addEventListener('click',()=>addPriceItemsToQuotation([...selectedPriceIndices]));
@@ -3004,6 +3189,7 @@ $('exportPrices').addEventListener('click', () => {
   const list = loadPrices();
   if (!list.length) {
     $('priceStatus').textContent = 'The price list is empty. Import products before downloading it.';
+    notify('The price list is empty. Import products before downloading it.', 'error');
     return;
   }
   const csvCell = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
@@ -3011,9 +3197,19 @@ $('exportPrices').addEventListener('click', () => {
     .map(row=>row.map(csvCell).join(',')).join('\r\n');
   downloadBlob(new Blob(['\uFEFF'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}), 'Product-Price-List-'+localDate()+'.csv');
   $('priceStatus').textContent = 'Downloaded '+list.length+' product(s) as CSV.';
+  notify('Price list CSV download started (' + list.length + ' products).');
 });
 $('clearPrices').addEventListener('click', () => {
-  if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
+  if (confirm('Remove every product from the price list?')) {
+    try {
+      storePrices([]);
+      $('priceStatus').textContent = 'Price list cleared.';
+      notify('Product price list cleared.', 'info');
+    } catch (error) {
+      $('priceStatus').textContent = 'Could not clear the price list: ' + (error.message || error);
+      notify('Could not clear the price list: ' + (error.message || error), 'error');
+    }
+  }
 });
 $('currency').addEventListener('change', renderPrices);
 
@@ -3026,11 +3222,14 @@ $('shareWhatsapp').addEventListener('click', () => {
   $('shareStatus').textContent = popup
     ? (url.includes('wa.me/?') ? 'WhatsApp opened. Choose the customer or chat to send the quotation.' : 'WhatsApp opened with the customer chat and quotation message ready.')
     : 'The browser blocked the WhatsApp window. Allow pop-ups for this app and try again.';
+  if (popup) notify('WhatsApp opened. Review the quotation message before sending.');
+  else notify('The browser blocked WhatsApp. Allow pop-ups and try again.', 'error');
 });
 $('copyQuotationMessage').addEventListener('click', copyQuotationMessage);
 
 $('printQuoteTop').addEventListener('click', () => {
   commitNumber($('number').value);
+  notify('Opening print dialog…', 'info', 1800);
   window.print();
 });
 window.addEventListener('beforeprint', () => commitNumber($('number').value));
