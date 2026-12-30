@@ -1973,7 +1973,7 @@ function showPriceSuggestions(card, query) {
     .filter(item => nameKey(item.name).includes(term))
     .slice(0,8);
   popup.innerHTML = matches.length
-    ? matches.map(item => `<button type="button" class="price-suggestion" role="option" aria-selected="false" data-select-price="${item.index}"><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(money(item.price))}</strong></button>`).join('')
+    ? matches.map(item => `<button type="button" class="price-suggestion" id="price-option-${card.dataset.index}-${item.index}" role="option" aria-selected="false" data-select-price="${item.index}"><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(money(item.price))}</strong></button>`).join('')
     : '<div class="price-suggestion-empty">No matching saved products. You can enter a new product.</div>';
   popup.dataset.activeIndex = '-1';
   popup.hidden = false;
