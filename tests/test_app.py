@@ -1,0 +1,97 @@
+"""Regression tests. Add one test for every bug you fix."""
+import io, os, pathlib
+import pytest
+from playwright.sync_api import sync_playwright
+from pypdf import PdfReader
+
+APP = pathlib.Path(os.environ.get("APP", pathlib.Path(__file__).parent.parent / "index.html")).resolve()
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
+
+@pytest.fixture
+def page(browser):
+    context = browser.new_context(viewport={"width": 1400, "height": 900})
+    pg = context.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("dialog", lambda d: d.accept())
+    pg.goto(APP.as_uri())
+    pg.wait_for_timeout(300)
+    yield pg
+    context.close()
+    assert not errors
+
+def click(pg, element_id):
+    pg.evaluate("id => document.getElementById(id).click()", element_id)
+    pg.wait_for_timeout(300)
+
+def fill_item(pg, price="1000"):
+    pg.fill("#customer", "Test Customer")
+    pg.fill("[data-field=description]", "Test product")
+    pg.fill("[data-field=price]", price)
+
+def import_csv(pg, rows):
+    data = ("product_name,unit_price\n" + rows).encode()
+    pg.set_input_files("#priceFile", files=[{"name": "p.csv", "mimeType": "text/csv", "buffer": data}])
+    pg.wait_for_timeout(300)
+
+def test_discount_method_change_keeps_total(page):
+    fill_item(page, "50000")
+    page.fill("[data-field=discount]", "500")
+    for mode in ("percent", "final"):
+        page.select_option("[data-field=mode]", mode)
+        assert page.inner_text("#docTotal") == "₹50,000.00"
+
+def test_reload_does_not_use_up_numbers(page):
+    first = page.input_value("#number")
+    page.reload(); page.wait_for_timeout(300)
+    assert page.input_value("#number") == first
+
+@pytest.mark.parametrize("button", ["saveQuotation", "shareWhatsapp", "copyQuotationMessage"])
+def test_used_number_is_reserved(page, button):
+    fill_item(page)
+    first = page.input_value("#number")
+    page.evaluate("window.open = () => ({}); navigator.clipboard.writeText = async () => {}")
+    click(page, button)
+    page.reload(); page.wait_for_timeout(300)
+    assert page.input_value("#number") != first
+
+def test_negative_quantity_becomes_zero(page):
+    page.fill("[data-field=qty]", "-2")
+    assert page.input_value("[data-field=qty]") == "0"
+
+def test_import_clears_ticked_products(page):
+    import_csv(page, "Mango,100\nZebra,200\n")
+    click(page, "browsePriceList")
+    page.check("#price-pick-0")
+    click(page, "closePricePicker")
+    import_csv(page, "Apple,999\n")
+    click(page, "browsePriceList")
+    assert page.locator("[data-price-select]:checked").count() == 0
+
+def test_phone_labels_match_columns(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    labels = page.eval_on_selector_all("#quotationLines tr:first-child td",
+        "cells => cells.slice(2).map(c => getComputedStyle(c, '::before').content.replaceAll('\"', ''))")
+    assert labels == ["Qty", "Unit price", "Amount", "Discount %", "Discount", "Net"]
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+@pytest.mark.parametrize("items", [1, 5])
+def test_print_fits_one_page_without_app_text(page, items):
+    fill_item(page)
+    page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+    page.fill("#company", "Sample Clinic")
+    page.fill("#address", "12 Sample Road\nKochi 682000")
+    page.fill("#phone", "+91 90000 00000")
+    page.fill("#custAddress", "1 Sample Lane\nKochi 682000")
+    for i in range(1, items):
+        click(page, "addProduct")
+        page.locator("[data-field=description]").nth(i).fill(f"Product {i}")
+    pdf = PdfReader(io.BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
+    assert len(pdf.pages) == 1
+    assert "Share opens" not in pdf.pages[0].extract_text()
