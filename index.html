@@ -1439,7 +1439,10 @@ button:hover {
 #viewToggle { display: none; }
 @media screen and (max-width:650px) {
   #viewToggle { display: block; position: fixed; left: 10px; width: calc(40% - 15px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 6px; font-size: 15px; background: #123b66; border-color: #123b66; color: #fff; box-shadow: 0 4px 16px #0004; }
-  #printQuoteTop { left: calc(40% + 5px); }
+  #printQuoteTop { position: fixed; left: calc(40% + 5px); right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 8px; font-size: 13px; }
+  .preview-toolbar { flex-wrap: wrap; }
+  .preview-share-actions { gap: 6px; }
+  .preview-share-actions button { min-width: 0; padding: 7px 9px; font-size: 12px; }
   body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
   body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
   body:not(.show-preview) #document .preview-toolbar strong { display: none; }
@@ -1614,8 +1617,13 @@ Show quantity and unit price in customer quotation
 <section id="document" class="document">
 <div class="preview-toolbar">
   <strong>Quotation preview</strong>
-  <button type="button" class="success" id="printQuoteTop">Print / Save as PDF</button>
+  <div class="action-buttons preview-share-actions">
+    <button type="button" class="success" id="shareWhatsapp">Share via WhatsApp</button>
+    <button type="button" class="secondary" id="copyQuotationMessage">Copy message</button>
+    <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
+  </div>
 </div>
+<p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <header class="doc-header">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
@@ -2278,6 +2286,87 @@ async function newQuotation() {
 
 
 
+function quotationWhatsappMessage() {
+  const data = currentQuotationData();
+  const visibleProducts = data.products.filter(p => String(p.description || '').trim());
+  let grossTotal = 0, discountTotal = 0, netTotal = 0;
+  const lines = [];
+  lines.push('*QUOTATION*');
+  if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
+  lines.push('');
+  if (data.customer.trim()) lines.push('Dear ' + data.customer.trim() + ',');
+  else lines.push('Dear Customer,');
+  lines.push('Please find the quotation details below.');
+  lines.push('');
+  if (data.number) lines.push('*Quotation No:* ' + data.number);
+  if (data.date) lines.push('*Date:* ' + formatQuotationDate(data.date));
+  if (data.valid) lines.push('*Valid Until:* ' + formatQuotationDate(data.valid));
+  lines.push('');
+  lines.push('*PRODUCT DETAILS*');
+  visibleProducts.forEach((p, index) => {
+    const result = calculate(p);
+    grossTotal += result.gross;
+    discountTotal += result.discount;
+    netTotal += result.net;
+    lines.push('');
+    lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
+    if (data.showQtyPrice) {
+      lines.push('  Quantity: ' + p.qty);
+      lines.push('  Unit Price: ' + money(p.price));
+      lines.push('  Gross Amount: ' + money(result.gross));
+      if (result.discount > 0) {
+        const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
+        lines.push('  Discount: ' + money(result.discount) + ' (' + percent.toFixed(2) + '%)');
+      } else {
+        lines.push('  Discount: ' + money(0));
+      }
+    }
+    lines.push('  *Net Amount: ' + money(result.net) + '*');
+  });
+  lines.push('');
+  if (data.showQtyPrice) {
+    lines.push('*Gross Amount:* ' + money(grossTotal));
+    lines.push('*Total Discount:* ' + money(discountTotal));
+  }
+  lines.push('*NET QUOTATION VALUE: ' + money(netTotal) + '*');
+  lines.push('');
+  lines.push('Thank you for the opportunity. Please contact us if you have any questions.');
+  if (data.company.trim()) {
+    lines.push('');
+    lines.push('*' + data.company.trim() + '*');
+  }
+  return lines.join('\n');
+}
+function whatsappShareUrl(message, phone) {
+  const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
+  const international = /^\+[1-9]\d{7,14}$/.test(digits) ? digits.slice(1) : '';
+  return international
+    ? 'https://wa.me/' + international + '?text=' + encodeURIComponent(message)
+    : 'https://wa.me/?text=' + encodeURIComponent(message);
+}
+async function copyQuotationMessage() {
+  const message = quotationWhatsappMessage();
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(message);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = message;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Clipboard unavailable');
+    }
+    $('shareStatus').textContent = 'Quotation message copied. You can paste it into WhatsApp or another app.';
+  } catch (_) {
+    $('shareStatus').textContent = 'Could not copy automatically. Use Share via WhatsApp instead.';
+  }
+}
+
 function currentQuotationData() {
   return {
     id: activeQuotationId || `quotation-${Date.now()}`,
@@ -2737,6 +2826,17 @@ $('clearPrices').addEventListener('click', () => {
   if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
 });
 $('currency').addEventListener('change', renderPrices);
+
+$('shareWhatsapp').addEventListener('click', () => {
+  const data = currentQuotationData();
+  const message = quotationWhatsappMessage();
+  const url = whatsappShareUrl(message, data.custPhone);
+  const popup = window.open(url, '_blank', 'noopener,noreferrer');
+  $('shareStatus').textContent = popup
+    ? (url.includes('wa.me/?') ? 'WhatsApp opened. Choose the customer or chat to send the quotation.' : 'WhatsApp opened with the customer chat and quotation message ready.')
+    : 'The browser blocked the WhatsApp window. Allow pop-ups for this app and try again.';
+});
+$('copyQuotationMessage').addEventListener('click', copyQuotationMessage);
 
 $('printQuoteTop').addEventListener('click', () => {
   commitNumber($('number').value);
