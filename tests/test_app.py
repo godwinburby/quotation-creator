@@ -101,6 +101,29 @@ def test_mobile_primary_action_uses_existing_save_and_share_handlers(page):
     click(page, "mobilePrimaryAction")
     assert page.locator("#shareStatus").inner_text().startswith("WhatsApp opened")
 
+def test_mobile_product_suggestions_flow_without_covering_next_field(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    description = page.locator('[data-field="description"]').first
+    description.fill("Nexia charger")
+    popup = page.locator(".price-suggestions").first
+    assert popup.is_visible()
+    assert popup.inner_text() == "No matching saved products. You can enter a new product."
+    assert popup.evaluate("(el) => getComputedStyle(el).position") == "static"
+    popup_bottom = popup.bounding_box()["y"] + popup.bounding_box()["height"]
+    price_top = page.locator('[data-field="price"]').first.bounding_box()["y"]
+    assert popup_bottom <= price_top
+
+def test_product_suggestions_dismiss_when_focus_moves_to_price_field(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    description = page.locator('[data-field="description"]').first
+    description.fill("Nexia charger")
+    popup = page.locator(".price-suggestions").first
+    assert popup.is_visible()
+    page.locator('[data-field="price"]').first.focus()
+    page.wait_for_timeout(180)
+    assert popup.is_hidden()
+    assert description.get_attribute("aria-expanded") == "false"
+
 def test_phone_labels_match_columns(page):
     page.set_viewport_size({"width": 390, "height": 844})
     labels = page.eval_on_selector_all("#quotationLines tr:first-child td",
