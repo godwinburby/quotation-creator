@@ -243,7 +243,8 @@ button:hover{filter:brightness(.96)}
 
 <div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
   <div class="editor-toolbar-main">
-    <button type="button" class="primary" id="newQuote">＋ New</button>
+    <button type="button" class="primary" id="chooseSaveFolder">Open saved folder</button>
+    <button type="button" class="secondary" id="newQuote">＋ New quotation</button>
     <button type="button" class="success" id="saveQuotation">Save quotation</button>
     <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
     <button type="button" class="danger" id="deleteQuotation">Delete</button>
@@ -253,7 +254,6 @@ button:hover{filter:brightness(.96)}
     <select id="quotationFiles" aria-label="Saved quotation files"><option value="">Choose a saved quotation…</option></select>
     <button type="button" id="openQuotation" class="secondary" aria-label="Open selected quotation">Open</button>
     <button type="button" id="refreshQuotationFiles" class="secondary" aria-label="Refresh saved quotations" title="Refresh saved quotations">↻</button>
-    <button type="button" class="secondary" id="chooseSaveFolder">Open folder</button>
     <button type="button" class="secondary" id="changeSaveFolder">Change folder</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
