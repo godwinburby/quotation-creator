@@ -1046,35 +1046,23 @@ async function saveQuotationAs() {
     record.id = `quotation-${Date.now()}`;
     record.number = await generateUniqueQuotationNumber();
     record.date = localDate();
-    record.valid = addDays(record.date, 15);
-    $('number').value = record.number;
-    $('date').value = record.date;
-    $('valid').value = record.valid;
-    activeQuotationId = null;
-    activeQuotationFileHandle = null;
-    activeQuotationFileName = null;
-    const filename = `${safeFilePart(record.number)} - ${safeFilePart(record.customer)}.json`;
-    const contents = quotationPayload(record);
+    record.valid = addDays(record.date,15);
+    $('number').value = record.number; $('date').value = record.date; $('valid').value = record.valid;
+    activeQuotationFileHandle = null; activeQuotationFileName = null;
+    const saved = await saveBrowserQuotation(record);
+    const filename = `${safeFilePart(saved.number)} - ${safeFilePart(saved.customer)}.json`;
     if (quotationFolderHandle) {
-      const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
-      if (permission !== 'granted') throw new Error('Folder write permission has expired. Click Choose quotation folder again and grant access.');
-      const handle = await quotationFolderHandle.getFileHandle(filename,{create:true});
-      const writable = await handle.createWritable();
-      await writable.write(contents);
-      await writable.close();
-      activeQuotationFileHandle = handle;
-      activeQuotationFileName = handle.name || filename;
-      activeQuotationId = record.id;
-      $('archiveStatus').textContent = `Saved as a new quotation: ${activeQuotationFileName}.`;
-      await refreshQuotationFiles();
-    } else {
-      downloadBlob(new Blob([contents],{type:'application/json'}),filename);
-      $('archiveStatus').textContent = `New quotation JSON download started: ${filename}.`;
+      try {
+        if (await quotationFolderHandle.queryPermission({mode:'readwrite'}) === 'granted') {
+          const handle = await quotationFolderHandle.getFileHandle(filename,{create:true});
+          const writable = await handle.createWritable(); await writable.write(quotationPayload(saved)); await writable.close();
+          activeQuotationFileHandle = handle; activeQuotationFileName = handle.name || filename;
+        }
+      } catch (_) {}
     }
     renderDocument();
-  } catch (error) {
-    $('archiveStatus').textContent = `Save As failed: ${error.message || error.name || 'Unknown error'}`;
-  }
+    $('archiveStatus').textContent = 'Saved as a new quotation in browser storage. Export JSON for a portable copy.';
+  } catch (error) { $('archiveStatus').textContent = `Save As failed: ${error.message || error}`; }
 }
 async function deleteQuotation() {
   const id = activeQuotationId || $('quotationFiles').value;
@@ -1093,77 +1081,30 @@ async function deleteQuotation() {
   } catch (error) { $('archiveStatus').textContent = `Delete failed: ${error.message || error}`; }
 }
 async function exportQuotationBackup() {
-  if (!quotationFolderHandle) {
-    $('archiveStatus').textContent = 'Choose your quotation folder first so the app can collect all saved quotation files.';
-    return;
-  }
   try {
-    const permission = await quotationFolderHandle.queryPermission({mode:'read'});
-    if (permission !== 'granted') throw new Error('Folder read permission has expired. Choose the quotation folder again.');
-    const quotations = [];
-    for await (const [name, handle] of quotationFolderHandle.entries()) {
-      if (handle.kind !== 'file' || !name.toLowerCase().endsWith('.json')) continue;
-      try {
-        const payload = JSON.parse(await (await handle.getFile()).text());
-        const record = payload && payload.format === 'AmplifonEditableQuotation' ? payload.quotation : payload;
-        if (record && typeof record === 'object' && record.number && Array.isArray(record.products)) {
-          quotations.push(record);
-        }
-      } catch (_) { /* Ignore unrelated or invalid JSON files. */ }
-    }
-    if (!quotations.length) throw new Error('No valid quotation files were found in the selected folder.');
-    const backup = {
-      format:'QuotationCreatorBackup',
-      version:1,
-      exportedAt:new Date().toISOString(),
-      quotations
-    };
+    const quotations = await browserQuoteRequest('readonly',store => store.getAll());
+    if (!quotations.length) throw new Error('There are no saved quotations to back up.');
+    const backup = {format:'QuotationCreatorBackup',version:1,exportedAt:new Date().toISOString(),quotations};
     const filename = `Quotation-Creator-Backup-${localDate()}.json`;
     downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),filename);
     $('archiveStatus').textContent = `Backup created with ${quotations.length} quotation(s): ${filename}`;
-  } catch (error) {
-    $('archiveStatus').textContent = `Backup failed: ${error.message || error.name || 'Unknown error'}`;
-  }
+  } catch (error) { $('archiveStatus').textContent = `Backup failed: ${error.message || error}`; }
 }
 async function restoreQuotationBackup(file) {
-  if (!quotationFolderHandle) {
-    $('archiveStatus').textContent = 'Choose the destination quotation folder before restoring a backup.';
-    return;
-  }
   try {
     const payload = JSON.parse(await file.text());
-    const incoming = payload && payload.format === 'QuotationCreatorBackup'
-      ? payload.quotations
-      : (Array.isArray(payload) ? payload : payload.quotations);
+    const incoming = payload && payload.format === 'QuotationCreatorBackup' ? payload.quotations :
+      (Array.isArray(payload) ? payload : payload.quotations);
     if (!Array.isArray(incoming)) throw new Error('This is not a recognised quotation backup.');
-    const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
-    if (permission !== 'granted') throw new Error('Folder write permission has expired. Choose the quotation folder again.');
     let restored = 0, skipped = 0;
     for (const record of incoming) {
       if (!record || typeof record !== 'object' || !record.number || !Array.isArray(record.products)) { skipped++; continue; }
-      const base = `${safeFilePart(record.number)} - ${safeFilePart(record.customer)}.json`;
-      let filename = base;
-      let suffix = 1;
-      while (true) {
-        try {
-          await quotationFolderHandle.getFileHandle(filename);
-          filename = `${base.slice(0,-5)} (${suffix++}).json`;
-        } catch (error) {
-          if (error.name === 'NotFoundError') break;
-          throw error;
-        }
-      }
-      const handle = await quotationFolderHandle.getFileHandle(filename,{create:true});
-      const writable = await handle.createWritable();
-      await writable.write(quotationPayload({...record,id:record.id || `restore-${Date.now()}-${restored}`}));
-      await writable.close();
-      restored++;
+      const safe = {...record,id:record.id || `restore-${Date.now()}-${restored}`};
+      await browserQuoteRequest('readwrite',store => store.put(safe)); restored++;
     }
-    await refreshQuotationFiles();
-    $('archiveStatus').textContent = `Restore complete: ${restored} quotation(s) restored; ${skipped} invalid item(s) skipped. Existing files were not overwritten.`;
-  } catch (error) {
-    $('archiveStatus').textContent = `Restore failed: ${error.message || error.name || 'Unknown error'}`;
-  }
+    await refreshBrowserQuotations();
+    $('archiveStatus').textContent = `Restore complete: ${restored} quotation(s) imported into browser storage; ${skipped} invalid item(s) skipped.`;
+  } catch (error) { $('archiveStatus').textContent = `Restore failed: ${error.message || error}`; }
 }
 async function refreshQuotationFiles() {
   const select = $('quotationFiles');
