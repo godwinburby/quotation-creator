@@ -517,24 +517,6 @@ async function openBrowserQuotation(id) {
  } catch(error) {$('archiveStatus').textContent='Could not open quotation: '+(error.message||error);}
 }
 
-async function openBrowserQuotation(id) {
- try {
-  const record=await browserQuoteRequest('readonly',store=>store.get(id));
-  if(!record)throw new Error('Saved quotation not found.');
-  if(!confirm(`Open ${record.number||'this quotation'}? Unsaved changes currently on screen will be replaced.`))return;
-  loadQuotation(record);activeQuotationId=record.id;$('archiveStatus').textContent='Quotation opened from browser storage.';
-  $('quotationManager').close();
- } catch(error) {$('archiveStatus').textContent='Could not open quotation: '+(error.message||error);}
-}
-
-async function openBrowserQuotation() {
- const id=$('quotationFiles').value;if(!id){$('archiveStatus').textContent='Choose a saved quotation first.';return;}
- try{const record=await browserQuoteRequest('readonly',store=>store.get(id));if(!record)throw new Error('Saved quotation not found.');
- if(!confirm(`Open ${record.number||'this quotation'}? Unsaved changes currently on screen will be replaced.`))return;
- loadQuotation(record);activeQuotationId=record.id;$('archiveStatus').textContent='Quotation opened from browser storage.';
- }catch(error){$('archiveStatus').textContent=`Could not open quotation: ${error.message||error}`;}
-}
-
 let products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
 let quotationNumber = '';
 
