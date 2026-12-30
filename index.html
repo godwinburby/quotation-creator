@@ -69,7 +69,7 @@ button:hover{filter:brightness(.96)}
 
 .business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
 .business-profile-details>summary::-webkit-details-marker{display:none}
-.business-profile-details>summary .business-profile-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:2px}
+.business-profile-details>summary .business-profile-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px;vertical-align:baseline}
 .business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
 .business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
 .business-profile-details[open]>summary:after{content:"−"}
@@ -216,7 +216,7 @@ button:hover{filter:brightness(.96)}
 <div class="editor-workspace">
 <section class="panel">
 <details class="business-profile-details">
-<summary><span class="business-profile-title">Business profile</span><span class="business-profile-hint">Company details, logo, currency, terms &amp; signatory</span></summary>
+<summary><span class="business-profile-title">Business profile <span class="business-profile-hint">— Company details, logo, currency, terms &amp; signatory</span></span></summary>
 <p class="muted" style="margin:0 0 12px">Set your company details, logo, currency, quotation terms and authorised signatory here. Select <strong>Save Business Profile</strong> to keep your changes in this browser. Use <strong>Export Business Profile JSON</strong> to create a portable backup, or <strong>Import Business Profile JSON</strong> to restore it on this or another device.</p>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
