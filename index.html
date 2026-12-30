@@ -165,6 +165,7 @@ button:hover{filter:brightness(.96)}
  body *{visibility:hidden!important}
  .app > :not(#document){display:none!important}
  #document,#document *{visibility:visible!important}
+ #document .preview-actions{display:none!important}
  #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:auto;page-break-after:auto}
  .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
@@ -465,6 +466,7 @@ function exportBusinessSettings() {
     version: 1,
     exportedAt: new Date().toISOString(),
     company: { name: $('company').value, address: $('address').value, phone: $('phone').value },
+    currency: $('currency').value || 'INR',
     terms: $('termsText').value
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
@@ -489,6 +491,7 @@ async function importBusinessSettings(file) {
     $('company').value = typeof payload.company.name === 'string' ? payload.company.name : '';
     $('address').value = typeof payload.company.address === 'string' ? payload.company.address : '';
     $('phone').value = typeof payload.company.phone === 'string' ? payload.company.phone : '';
+    $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
     $('termsText').value = payload.terms;
     saveCompany();
     saveTerms();
