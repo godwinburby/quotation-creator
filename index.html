@@ -334,37 +334,6 @@ Show quantity and unit price in customer quotation
 </div>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
 </section>
-
-<section class="panel">
-<h2>Terms &amp; Conditions</h2>
-<div class="field"><label for="termsText">Quotation terms and conditions</label><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
-<div class="row" style="justify-content:flex-start;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-  <button type="button" class="success" id="saveTerms">Save terms &amp; conditions</button>
-  <button type="button" id="restoreTerms" style="border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
-</div>
-<p class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite">Terms are saved in this browser and applied to new quotations.</p>
-</section>
-
-<section class="panel" id="businessSettingsPanel">
-<h2>Business settings file</h2>
-<p class="muted">Save your company details and terms &amp; conditions together in one portable JSON file. You can load it later on this or another device.</p>
-<div class="row" style="justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
-  <button type="button" class="success" id="exportBusinessSettings">Save business settings to file</button>
-  <button type="button" class="secondary" id="importBusinessSettings">Load business settings file</button>
-  <input type="file" id="businessSettingsFile" accept=".json,application/json" style="display:none">
-</div>
-<p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains company name, address, phone number and terms &amp; conditions only. It does not contain quotation or customer information.</p>
-</section>
-
-<section class="panel">
-<h2>Authorised signatory</h2>
-<div class="grid2">
-<div class="field"><label for="author">Name (optional)</label><input id="author" placeholder="Signatory name"></div>
-<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
-</div>
-<button class="primary" id="printQuote" style="width:100%;margin-top:12px">Print / Save as PDF</button>
-<p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
-</section>
 </div>
 
 <script>
