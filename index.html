@@ -82,6 +82,8 @@ button:hover{filter:brightness(.96)}
 .prepared-row{margin-top:4px}
 .prepared-details{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .prepared-contact{padding-left:18px;border-left:1px solid #dce6ed}
+.prepared-details.no-age{grid-template-columns:1fr;gap:0}
+.prepared-details.no-age .prepared-contact{padding-left:0;border-left:0}
 @media(max-width:650px){.prepared-details{grid-template-columns:1fr;gap:5px}.prepared-contact{padding-left:0;border-left:0}}
 .qtable{width:calc(100% - 56px);margin:0 28px 15px;font-size:11px;border:1px solid #d5e0e9;border-radius:6px;overflow:hidden}
 .qtable th{background:#123b66;padding:10px 7px;border-right:1px solid #31577b;font-size:10px;letter-spacing:.2px}
@@ -569,6 +571,7 @@ function renderDocument() {
   $('docValid').textContent = formatQuotationDate($('valid').value);
   $('docCustomer').textContent = $('customer').value;
   $('ageRow').hidden = !$('age').value;
+  document.querySelector('.prepared-details').classList.toggle('no-age', !$('age').value.trim());
   $('docAge').textContent = $('age').value;
   $('docCustAddress').textContent = $('custAddress').value;
   $('docCustPhone').textContent = $('custPhone').value;
