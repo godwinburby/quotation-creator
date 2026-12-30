@@ -816,6 +816,7 @@ button:hover {
   transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
   transition: opacity .18s ease, transform .18s ease;
 }
+.app-toast[hidden] { display: none !important; }
 .app-toast:not([hidden]) { opacity: 1; transform: translate(-50%, 0); }
 .app-toast::before {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px;
@@ -2935,6 +2936,7 @@ $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
   newQuotation();
   $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation is ready.';
+  notify('Quotation cleared. A fresh quotation is ready.', 'info');
 });
 $('newQuote').addEventListener('click', () => {
   if (isDirty() && !confirm('Start a new quotation? Unsaved changes will be lost.')) return;
@@ -2942,9 +2944,11 @@ $('newQuote').addEventListener('click', () => {
     newQuotation();
     const status = $('archiveStatus');
     if (status) status.textContent = 'New quotation started. Previous quotation has not been changed in its saved JSON file.';
+    notify('New quotation started.', 'info');
   } catch (error) {
     const status = $('archiveStatus');
     if (status) status.textContent = `Could not create a new quotation: ${error.message || error}`;
+    notify('Could not start a new quotation: ' + (error.message || error), 'error');
   }
 });
 $('addProduct').addEventListener('click', () => {
