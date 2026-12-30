@@ -1571,9 +1571,9 @@ button:hover {
 <div style="margin-top:12px">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
 <input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
-Show quantity and unit price in customer quotation
+Show quantity, unit price and discount percentage in customer quotation
 </label>
-<p class="muted" style="margin:5px 0 0">When unchecked, these columns are hidden only in the quotation preview and printed/PDF copy. Calculations remain unchanged.</p>
+<p class="muted" style="margin:5px 0 0">When unchecked, quantity, unit price and discount percentage are hidden. The discount amount and net amount remain visible. Calculations are unchanged.</p>
 </div>
 <div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
@@ -2202,7 +2202,7 @@ function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
   const currencyCode=$('currency').value || 'INR';
-  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount','Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount',showQtyPrice?'Discount (%) / Amount':'Discount','Net'][index-3]+' ('+currencyCode+')';});
   $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
@@ -2252,7 +2252,7 @@ function renderDocument() {
       <td class="num">${p.qty}</td>
       <td class="num">${money(p.price)}</td>
       <td class="num">${money(result.gross)}</td>
-      <td class="num">${money(result.discount)}</td>
+      <td class="num">${showQtyPrice ? ((result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) : "0.00") + "% / ") : ""}${money(result.discount)}</td>
       <td class="num">${money(result.net)}</td>
     </tr>`;
   }).join('');
