@@ -129,8 +129,9 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 .price-suggestion:hover,
-.price-suggestion:focus-visible {
-  background: #eef5fa;
+.price-suggestion:focus-visible,
+.price-suggestion[aria-selected="true"] {
+  background: #e5f0fa;
 }
 .price-suggestion-empty {
   padding: 9px 11px;
@@ -1972,10 +1973,30 @@ function showPriceSuggestions(card, query) {
     .filter(item => nameKey(item.name).includes(term))
     .slice(0,8);
   popup.innerHTML = matches.length
-    ? matches.map(item => `<button type="button" class="price-suggestion" role="option" data-select-price="${item.index}"><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(money(item.price))}</strong></button>`).join('')
+    ? matches.map(item => `<button type="button" class="price-suggestion" role="option" aria-selected="false" data-select-price="${item.index}"><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(money(item.price))}</strong></button>`).join('')
     : '<div class="price-suggestion-empty">No matching saved products. You can enter a new product.</div>';
+  popup.dataset.activeIndex = '-1';
   popup.hidden = false;
+  input.removeAttribute('aria-activedescendant');
   input.setAttribute('aria-expanded','true');
+}
+function setPriceSuggestionActive(card, nextIndex) {
+  const input = card.querySelector('[data-field="description"]');
+  const popup = card.querySelector('.price-suggestions');
+  const options = popup ? [...popup.querySelectorAll('[data-select-price]')] : [];
+  if (!options.length) return;
+  const active = Math.max(0, Math.min(options.length - 1, nextIndex));
+  popup.dataset.activeIndex = String(active);
+  options.forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+  if (input) input.setAttribute('aria-activedescendant', options[active].id || '');
+  options[active].scrollIntoView({block:'nearest'});
+}
+function clearProduct(card) {
+  const index = Number(card.dataset.index);
+  if (!products[index]) return;
+  products[index] = {description:'', qty:1, price:0, mode:'amount', discount:0};
+  renderProductEditors();
+  renderDocument();
 }
 function selectPriceSuggestion(card, index) {
   const item = loadPrices()[index];
@@ -2045,7 +2066,10 @@ function renderProductEditors() {
   $('productEditors').innerHTML = products.map((p, index) => `
     <div class="product-card" data-index="${index}">
       <div class="row"><strong>Product ${index+1}</strong>
-        ${products.length > 1 ? `<button type="button" data-remove="${index}">Remove</button>` : ''}
+        <div class="action-buttons">
+          <button type="button" data-clear-product="${index}">Clear product</button>
+          ${products.length > 1 ? `<button type="button" data-remove="${index}">Remove</button>` : ''}
+        </div>
       </div>
       <div class="field price-field" style="margin-top:9px"><label for="p${index}-description">Product description</label><input id="p${index}-description" data-field="description" autocomplete="off" aria-autocomplete="list" aria-controls="price-suggestions-${index}" aria-expanded="false" value="${escapeHtml(p.description)}" placeholder="Product description"><div class="price-suggestions" id="price-suggestions-${index}" role="listbox" hidden></div></div>
       <div class="grid2" style="margin-top:9px">
@@ -2417,8 +2441,28 @@ $('productEditors').addEventListener('click', event => {
   }
 });
 $('productEditors').addEventListener('keydown', event => {
-  if (event.target.dataset.field === 'description' && event.key === 'Escape') {
-    hidePriceSuggestions(event.target.closest('[data-index]'));
+  if (event.target.dataset.field !== 'description') return;
+  const card = event.target.closest('[data-index]');
+  const popup = card && card.querySelector('.price-suggestions');
+  if (!card || !popup || popup.hidden) {
+    if (event.key === 'Escape' && card) hidePriceSuggestions(card);
+    return;
+  }
+  const options = popup.querySelectorAll('[data-select-price]');
+  if (event.key === 'Escape') {
+    hidePriceSuggestions(card);
+    return;
+  }
+  if (!options.length) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    const current = Number(popup.dataset.activeIndex ?? -1);
+    const next = current < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1)
+      : (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+    setPriceSuggestionActive(card, next);
+  } else if (event.key === 'Enter' && Number(popup.dataset.activeIndex) >= 0) {
+    event.preventDefault();
+    selectPriceSuggestion(card, Number(options[Number(popup.dataset.activeIndex)].dataset.selectPrice));
   }
 });
 $('productEditors').addEventListener('focusout', event => {
@@ -2450,6 +2494,11 @@ $('productEditors').addEventListener('change', event => {
   renderDocument();
 });
 $('productEditors').addEventListener('click', event => {
+  const clearButton = event.target.closest('[data-clear-product]');
+  if (clearButton) {
+    clearProduct(clearButton.closest('[data-index]'));
+    return;
+  }
   if (event.target.dataset.remove !== undefined) {
     products.splice(Number(event.target.dataset.remove), 1);
     renderProductEditors();
