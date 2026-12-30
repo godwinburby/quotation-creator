@@ -506,12 +506,6 @@ function managerSearchMatches(value, query) {
  return new RegExp('.*'+pattern+'.*','u').test(text);
 }
 function renderQuotationManager(records) {
- const query=String($('quotationSearch')?.value||'').trim().toLocaleLowerCase();
- const filtered=records.filter(record=>[record.number,record.customer].some(value=>String(value||'').toLocaleLowerCase().includes(query)));');
- }
- return new RegExp('.*'+pattern+'.*','u').test(text);
-}
-function renderQuotationManager(records) {
  const query=String($('quotationSearch')?.value||'').trim();
  const filtered=records.filter(record=>[record.number,record.customer].some(value=>managerSearchMatches(value,query)));
  $('quotationCount').textContent=filtered.length+' of '+records.length;
