@@ -2201,8 +2201,12 @@ async function importBusinessSettings(file) {
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
-    saveCompany();
+    if (!saveCompany()) {
+      $('businessSettingsStatus').textContent = 'Business Profile could not be saved in this browser.';
+      return;
+    }
     fieldsNotFromProfile = false;
+    updateDirtyState();
     $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
     notify('Business Profile imported successfully.');
   } catch (error) {
