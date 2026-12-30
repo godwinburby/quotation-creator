@@ -227,14 +227,47 @@ button:hover{filter:brightness(.96)}
 }
 
 @media print{
- @page{size:A4;margin:8mm}
- body{padding:0;background:#fff}
+ @page{size:A4;margin:6mm}
+ html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ body{font-size:10px!important;line-height:1.25!important}
  body *{visibility:hidden!important}
  .app > :not(#document){display:none!important}
  #document,#document *{visibility:visible!important}
  #document .preview-actions,#document .preview-toolbar{display:none!important}
- #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:auto;page-break-after:auto}
- .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;break-after:auto;page-break-after:auto}
+ #document .doc-header{padding:9px 15px 8px!important;min-height:0!important}
+ #document .doc-logo{max-width:95px!important;max-height:34px!important;margin:0 0 4px!important}
+ #document .doc-company{font-size:17px!important;line-height:1.15!important;padding-right:0!important}
+ #document .doc-address,#document .doc-phone{font-size:9px!important;margin-top:3px!important;line-height:1.25!important}
+ #document .doc-title{padding:8px 15px 6px!important;gap:8px!important}
+ #document .doc-title strong{font-size:18px!important}
+ #document .doc-title div{font-size:8px!important;padding:4px 7px!important}
+ #document .doc-meta{margin:0 15px 7px!important;padding:6px 9px!important;font-size:9px!important;line-height:1.45!important}
+ #document .prepared{margin:0 15px 8px!important;padding:7px 9px!important;font-size:9px!important;line-height:1.3!important}
+ #document .prepared-title{font-size:8px!important;margin-bottom:3px!important}
+ #document .prepared-row{margin-top:2px!important;line-height:1.3!important}
+ #document .prepared-details{gap:10px!important}
+ #document .qtable{width:calc(100% - 30px)!important;margin:0 15px 8px!important;font-size:9px!important}
+ #document .qtable th{padding:6px 4px!important;font-size:8px!important}
+ #document .qtable td{padding:5px 4px!important;line-height:1.25!important}
+ #document .qtable thead{display:table-header-group}
+ #document .qtable tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ #document>.totals{margin:0 15px 8px auto!important;padding:5px 9px!important;max-width:270px!important;font-size:9px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .total-line{padding:3px 0!important}
+ #document .final-line{margin:3px -9px -5px!important;padding:7px 9px!important;font-size:11px!important}
+ #document .terms{margin:8px 15px 0!important;padding:7px 9px 0!important;font-size:9px!important;line-height:1.3!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .terms strong{padding:2px 5px!important}
+ #document #docTermsText{margin:4px 0 0!important;line-height:1.3!important}
+ #document .thanks{margin:7px 15px 0!important;padding:6px 9px!important;font-size:9px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .signature-row{margin:7px 15px 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .signline{margin-top:20px!important;padding-top:3px!important}
+ #document .signature{font-size:8px!important}
+ #document .customer-acceptance{margin:7px 15px 0!important;padding:7px 9px!important;font-size:8px!important;line-height:1.25!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .customer-acceptance p{margin:4px 0 0!important}
+ #document .acceptance-lines{gap:10px!important;margin-top:12px!important}
+ #document .acceptance-lines>div{min-height:16px!important;padding-top:3px!important;font-size:8px!important}
+ #document .doc-footer{margin:7px 15px 0!important;padding:5px 0 6px!important;font-size:8px!important}
+ .qtable th,.document .final-line,.doc-title div,.thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
 }
 #docTermsText { white-space: pre-line; }
