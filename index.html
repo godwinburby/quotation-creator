@@ -2263,13 +2263,18 @@ function deletePriceItems(indices) {
     ? 'Delete "'+names[0]+'" from the price list? Existing quotations will not be changed.'
     : 'Delete '+unique.length+' selected products from the price list? Existing quotations will not be changed.';
   if(!confirm(promptText))return;
-  selectedPriceIndices.clear();
-  const remove=new Set(unique);
-  storePrices(list.filter((_,index)=>!remove.has(index)));
-  $('priceStatus').textContent=unique.length+' product(s) deleted from the price list. Existing quotations were not changed.';
-  if($('pricePicker').open)renderPricePicker();
+  try {
+    selectedPriceIndices.clear();
+    const remove=new Set(unique);
+    storePrices(list.filter((_,index)=>!remove.has(index)));
+    $('priceStatus').textContent=unique.length+' product(s) deleted from the price list. Existing quotations were not changed.';
+    notify(unique.length + ' product(s) deleted from the price list.');
+    if($('pricePicker').open)renderPricePicker();
+  } catch(error) {
+    $('priceStatus').textContent='Could not delete products: ' + (error.message || error);
+    notify('Could not delete products: ' + (error.message || error), 'error');
+  }
 }
-
 function hidePriceSuggestions(card) {
   const input = card.querySelector('[data-field="description"]');
   const popup = card.querySelector('.price-suggestions');
@@ -2369,18 +2374,26 @@ function parseCsv(text) {
 async function importPriceFile(file) {
   try {
     const [head = [], ...rows] = parseCsv(await file.text());
-    const headings = head.map(h => h.trim().toLowerCase().replace(/[\s-]+/g, '_'));
+    const headings = head.map(h => h.trim().toLowerCase().replace(/[\\s-]+/g, '_'));
     const n = headings.indexOf('product_name'), p = headings.indexOf('unit_price');
     if (n < 0 || p < 0) throw new Error('The first row must contain the headings Product Name and Unit Price (or product_name and unit_price).');
     const good = [];
     rows.forEach(r => {
-      const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
-      if (String(r[n] || '').trim() && /^\d+(\.\d+)?$/.test(raw)) good.push({name:r[n], price:Number(raw)});
+      const raw = String(r[p] || '').trim().replace(/^(₹|rs\\.?|inr)\\s*/i,'').replace(/,/g,'');
+      if (String(r[n] || '').trim() && /^\\d+(\\.\\d+)?$/.test(raw)) good.push({name:r[n], price:Number(raw)});
     });
     if (!good.length) throw new Error('No valid products found in this file.');
     const result = mergePrices(good);
-    $('priceStatus').textContent = result ? `${result.added} added, ${result.updated} updated, ${rows.length-good.length} row(s) skipped.` : 'Import cancelled.';
-  } catch (error) { $('priceStatus').textContent = 'Import failed: ' + (error.message || error); }
+    if (result) {
+      $('priceStatus').textContent = `${result.added} added, ${result.updated} updated, ${rows.length-good.length} row(s) skipped.`;
+      notify('Price list imported: ' + result.added + ' added, ' + result.updated + ' updated, ' + (rows.length-good.length) + ' skipped.');
+    } else {
+      $('priceStatus').textContent = 'Import cancelled.';
+    }
+  } catch (error) {
+    $('priceStatus').textContent = 'Import failed: ' + (error.message || error);
+    notify('Price list import failed: ' + (error.message || error), 'error');
+  }
 }
 function renderProductEditors() {
   $('productEditors').innerHTML = products.map((p, index) => `
@@ -2608,8 +2621,10 @@ async function copyQuotationMessage() {
       if (!copied) throw new Error('Clipboard unavailable');
     }
     $('shareStatus').textContent = 'Quotation message copied. You can paste it into WhatsApp or another app.';
+    notify('Quotation message copied. Ready to paste.');
   } catch (_) {
     $('shareStatus').textContent = 'Could not copy automatically. Use Share via WhatsApp instead.';
+    notify('Could not copy the quotation message. Try Share via WhatsApp.', 'error');
   }
 }
 
@@ -3033,7 +3048,7 @@ const legacyPricingVisibility = localStorage.getItem('quotationShowQtyPriceV1') 
 $('showQty').checked = localStorage.getItem('quotationShowQuantityV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowQuantityV1') !== 'false';
 $('showUnitPrice').checked = localStorage.getItem('quotationShowUnitPriceV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowUnitPriceV1') !== 'false';
 $('showDiscountPercent').checked = localStorage.getItem('quotationShowDiscountPercentV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowDiscountPercentV1') !== 'false';
-$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
+$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); updateDirtyState(); });
 [['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1'],['showGrossAmount','quotationShowGrossAmountV1'],['showTotalDiscountPercent','quotationShowTotalDiscountPercentV1'],['showTotalDiscountValue','quotationShowTotalDiscountValueV1']].forEach(([id,key]) => {
   $(id).addEventListener('change', () => {
     try { localStorage.setItem(key, String($(id).checked)); } catch (_) {}
@@ -3076,6 +3091,15 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
+document.addEventListener('input', event => {
+  if (event.target.closest('.editor-workspace')) updateDirtyState();
+});
+document.addEventListener('change', event => {
+  if (event.target.closest('.editor-workspace')) updateDirtyState();
+});
+document.addEventListener('click', event => {
+  if (event.target.closest('.editor-workspace')) setTimeout(updateDirtyState, 0);
+});
 window.addEventListener('beforeunload', event => {
   if (isDirty()) { event.preventDefault(); event.returnValue = ''; }
 });
@@ -3097,6 +3121,7 @@ function addPriceItemsToQuotation(indices) {
   renderProductEditors();renderDocument();
   $('pricePicker').close();
   $('archiveStatus').textContent=items.length+' product(s) added from the price list.';
+  notify(items.length + ' product(s) added to the quotation.');
   const cards=$('productEditors').querySelectorAll('.product-card');
   cards[cards.length-items.length]?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -3142,6 +3167,7 @@ $('editPriceForm').addEventListener('submit',event=>{
   updatePricePickerSelectionCount();
   $('editPriceDialog').close();
   $('priceStatus').textContent='Product updated. Existing quotations were not changed.';
+  notify('Product price list entry updated.');
 });
 
 $('addSelectedPrices').addEventListener('click',()=>addPriceItemsToQuotation([...selectedPriceIndices]));
@@ -3155,6 +3181,7 @@ $('exportPrices').addEventListener('click', () => {
   const list = loadPrices();
   if (!list.length) {
     $('priceStatus').textContent = 'The price list is empty. Import products before downloading it.';
+    notify('The price list is empty. Import products before downloading it.', 'error');
     return;
   }
   const csvCell = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
@@ -3162,9 +3189,19 @@ $('exportPrices').addEventListener('click', () => {
     .map(row=>row.map(csvCell).join(',')).join('\r\n');
   downloadBlob(new Blob(['\uFEFF'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}), 'Product-Price-List-'+localDate()+'.csv');
   $('priceStatus').textContent = 'Downloaded '+list.length+' product(s) as CSV.';
+  notify('Price list CSV download started (' + list.length + ' products).');
 });
 $('clearPrices').addEventListener('click', () => {
-  if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
+  if (confirm('Remove every product from the price list?')) {
+    try {
+      storePrices([]);
+      $('priceStatus').textContent = 'Price list cleared.';
+      notify('Product price list cleared.', 'info');
+    } catch (error) {
+      $('priceStatus').textContent = 'Could not clear the price list: ' + (error.message || error);
+      notify('Could not clear the price list: ' + (error.message || error), 'error');
+    }
+  }
 });
 $('currency').addEventListener('change', renderPrices);
 
@@ -3177,11 +3214,14 @@ $('shareWhatsapp').addEventListener('click', () => {
   $('shareStatus').textContent = popup
     ? (url.includes('wa.me/?') ? 'WhatsApp opened. Choose the customer or chat to send the quotation.' : 'WhatsApp opened with the customer chat and quotation message ready.')
     : 'The browser blocked the WhatsApp window. Allow pop-ups for this app and try again.';
+  if (popup) notify('WhatsApp opened. Review the quotation message before sending.');
+  else notify('The browser blocked WhatsApp. Allow pop-ups and try again.', 'error');
 });
 $('copyQuotationMessage').addEventListener('click', copyQuotationMessage);
 
 $('printQuoteTop').addEventListener('click', () => {
   commitNumber($('number').value);
+  notify('Opening print dialog…', 'info', 1800);
   window.print();
 });
 window.addEventListener('beforeprint', () => commitNumber($('number').value));
