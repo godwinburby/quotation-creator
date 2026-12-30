@@ -1569,10 +1569,11 @@ button:hover {
     position: fixed !important;
     display: flex !important;
   }
-  /* Keep WhatsApp sharing controls in the mobile preview, not the edit workspace. */
-  body:not(.show-preview) .preview-share-actions,
-  body:not(.show-preview) #shareHelp,
-  body:not(.show-preview) #shareStatus { display: none !important; }
+  /* Keep WhatsApp sharing controls in the mobile preview, not the edit workspace.
+     Match the stronger #document rules above so their !important display values cannot override this. */
+  body:not(.show-preview) #document .preview-share-actions,
+  body:not(.show-preview) #document #shareHelp,
+  body:not(.show-preview) #document #shareStatus { display: none !important; }
   body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
   body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
   body:not(.show-preview) #document .preview-toolbar strong { display: none; }
