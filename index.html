@@ -254,7 +254,8 @@ Show quantity and unit price in customer quotation
 <section class="panel" id="archivePanel">
 <h2>File management</h2>
 <div class="action-buttons">
-<button type="button" class="secondary" id="chooseSaveFolder">Choose / change folder</button>
+<button type="button" class="secondary" id="chooseSaveFolder">Open saved folder</button>
+<button type="button" class="secondary" id="changeSaveFolder">Choose different folder</button>
 <button type="button" class="primary" id="openQuotation">Open quotation</button>
 <button type="button" class="success" id="saveQuotation">Save quotation</button>
 <button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
@@ -794,37 +795,59 @@ async function chooseQuotationFolder() {
     $('folderStatus').textContent = 'Direct folder saving is unavailable in this browser context. Open this app in current Chrome or Edge, or use the JSON download fallback.';
     return;
   }
-
   try {
-    // This button must always open the picker so the user can choose a
-    // different folder, not silently reconnect to the previously saved one.
-    const previousHandle = quotationFolderHandle;
-    const options = {mode:'readwrite'};
-    if (previousHandle) options.startIn = previousHandle;
+    // Reuse the remembered folder when available; ask for permission only if needed.
+    let handle = quotationFolderHandle;
+    if (!handle) {
+      try { handle = await getStoredQuotationFolderHandle(); } catch (_) {}
+    }
+    if (handle) {
+      let permission = await handle.queryPermission({mode:'readwrite'});
+      if (permission !== 'granted') permission = await handle.requestPermission({mode:'readwrite'});
+      if (permission !== 'granted') {
+        $('folderStatus').textContent = 'Access to the remembered folder was not granted. Use “Choose different folder” to select another location.';
+        return;
+      }
+      quotationFolderHandle = handle;
+      activeQuotationFileHandle = null;
+      activeQuotationFileName = null;
+      activeQuotationId = null;
+      $('folderStatus').textContent = `Saved quotation folder opened: ${handle.name}.`;
+      await refreshQuotationFiles();
+      return;
+    }
+    // No remembered folder exists yet, so the first click opens the picker.
+    await chooseDifferentQuotationFolder();
+  } catch (error) {
+    if (error.name !== 'AbortError') $('folderStatus').textContent = `Could not open saved folder: ${error.message || error.name || 'Error'}`;
+  }
+}
 
-    const handle = await window.showDirectoryPicker(options);
+async function chooseDifferentQuotationFolder() {
+  if (!window.showDirectoryPicker) {
+    $('folderStatus').textContent = 'Direct folder saving is unavailable in this browser context. Open this app in current Chrome or Edge, or use the JSON download fallback.';
+    return;
+  }
+  try {
+    const handle = await window.showDirectoryPicker({mode:'readwrite'});
     const permission = await handle.requestPermission({mode:'readwrite'});
     if (permission !== 'granted') {
       $('folderStatus').textContent = 'Write permission was not granted. Choose the folder again and allow access.';
       return;
     }
-
     quotationFolderHandle = handle;
     activeQuotationFileHandle = null;
     activeQuotationFileName = null;
     activeQuotationId = null;
-
     try {
       await storeQuotationFolderHandle(handle);
-      $('folderStatus').textContent = `Quotation folder ready: ${handle.name}. This folder will be remembered by this browser.`;
+      $('folderStatus').textContent = `New quotation folder selected: ${handle.name}. This replaces the previously remembered folder for this browser.`;
     } catch (storageError) {
       $('folderStatus').textContent = `Folder ready: ${handle.name}, but the browser could not remember it (${storageError.message || 'storage unavailable'}).`;
     }
     await refreshQuotationFiles();
   } catch (error) {
-    if (error.name !== 'AbortError') {
-      $('folderStatus').textContent = `Folder access failed (${error.message || error.name || 'Error'}).`;
-    }
+    if (error.name !== 'AbortError') $('folderStatus').textContent = `Folder selection failed: ${error.message || error.name || 'Error'}`;
   }
 }
 
@@ -1155,6 +1178,7 @@ $('showQtyPrice').addEventListener('change', () => {
 
 
 $('chooseSaveFolder').addEventListener('click', chooseQuotationFolder);
+$('changeSaveFolder').addEventListener('click', chooseDifferentQuotationFolder);
 $('openQuotation').addEventListener('click', openSelectedQuotation);
 $('quotationFiles').addEventListener('change', () => { if ($('quotationFiles').value) openSelectedQuotation(); });
 $('saveQuotation').addEventListener('click', saveQuotation);
