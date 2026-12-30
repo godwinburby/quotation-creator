@@ -17,7 +17,7 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 
 ### Quotation creation
 
-- Automatic yearly quotation numbering, with editable quotation number, quotation date, and validity date.
+- Automatic yearly quotation numbering, reserved on save, download or print, with editable quotation number, quotation date, and validity date.
 - Customer name, address, phone number, and optional age.
 - Multiple product or service lines.
 - Quantity, unit price, fixed-amount discount, percentage discount, and final line amount calculations.
@@ -35,6 +35,11 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 - Open a saved quotation or delete it after confirmation.
 - Save changes to the current quotation, or use **Save as new** to create a separate quotation.
 
+### Product price list
+
+- Import one or more CSV files with the headings `product_name,unit_price`; imports merge into one list.
+- Type in a product description to pick a saved product and fill its price.
+
 ### Business profile
 
 - Configure company name, address, phone number, and logo.
@@ -48,7 +53,7 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 
 - Export an individual quotation as a plain JSON file and import a previously exported quotation.
 - Import a quotation as a separate record or replace a matching saved quotation when prompted.
-- Export a complete quotation backup and restore it through standard browser downloads and file selection.
+- Export a complete backup of quotations and the business profile and restore it through standard browser downloads and file selection.
 - Logo image data is embedded in the JSON quotation; the original logo image file is not needed to reopen it.
 - JSON files provide a portable way to move quotations between browsers and computers.
 
@@ -64,7 +69,7 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 - The panes scroll independently.
 - Important quotation actions and PDF printing remain in persistent toolbars while the panes scroll.
 - Editor sections are collapsible to keep the workspace tidy.
-- The layout adapts for narrower screens.
+- On phones, switch between Edit and Preview; products are shown as cards.
 
 ## Data storage and privacy
 

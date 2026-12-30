@@ -5,299 +5,1376 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quotation Creator</title>
 <style>
-:root{--navy:#17365d;--ink:#202b3b;--line:#d5dce5;--muted:#667085;--bg:#f3f5f8;--blue:#245a91;--green:#18794e;--amber:#946200;--red:#b42318}
-*{box-sizing:border-box}
-body{margin:0;padding:24px;background:var(--bg);font-family:Arial,sans-serif;color:#222;line-height:1.45}
-.app{max-width:1050px;margin:auto}
-h1{font-size:21px;color:var(--navy);margin:0 0 16px}
-.panel{background:#fff;border:1px solid #dce1e8;border-radius:10px;padding:18px;margin:0 0 16px;box-shadow:0 2px 8px #172b4d08}.panel h2{display:flex;align-items:center;gap:9px}.panel h2:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
-.panel h2{font-size:15px;margin:0 0 12px;color:var(--navy)}
-label{display:block;font-size:12px;font-weight:700;color:#555;margin:0 0 4px}
-input,textarea,select{width:100%;padding:8px;border:1px solid #cbd2dc;border-radius:5px;background:white;color:#222;font:inherit;min-width:0}
-textarea{resize:vertical}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field{min-width:0}
-button{border:1px solid #c5ced9;border-radius:7px;padding:9px 13px;background:#fff;color:#243247;cursor:pointer;font-weight:600;transition:filter .15s,transform .15s}button:focus-visible{outline:3px solid #8bb9e8;outline-offset:2px}button:active{transform:translateY(1px)}button.secondary{background:#edf2f7;border-color:#d5dee8;color:#344054}button.success{background:#18794e;border-color:#18794e;color:#fff}button.warning{background:#fff4d6;border-color:#f1d28a;color:#805500}button.danger{background:#fff0ee;border-color:#efb4ad;color:#a12626}
-button.primary{background:var(--navy);color:white;border-color:var(--navy)}.action-group{border:1px solid #e2e7ee;background:#f8fafc;border-radius:8px;padding:12px;margin-top:12px}.action-group h3{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#526174;margin:0 0 9px}.action-buttons{display:flex;gap:8px;flex-wrap:wrap}.action-buttons button{min-width:130px}.section-note{margin:7px 0 0}.app>h1{padding:2px 0 14px;border-bottom:2px solid #dce4ed;margin-bottom:18px}
-button:hover{filter:brightness(.96)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.muted{font-size:12px;color:var(--muted)}
-.product-card{border:1px solid #dce1e8;border-radius:7px;padding:12px;margin-top:10px}
-.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#eef3f8;color:var(--navy);padding:10px;border-radius:5px;margin-top:10px;font-size:12px}
-.calc strong{display:block;margin-top:4px;font-size:14px}
-.totals{max-width:360px;margin-left:auto;font-size:13px}
-.total-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
-.final-line{border-top:2px solid var(--navy);margin-top:5px;padding-top:10px;color:var(--navy);font-size:15px}
-.document{background:#fff;color:var(--ink);padding:22px;border:1px solid #d8dee8;box-shadow:0 2px 10px #0000000a}
-.doc-header{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:12px}
-.doc-company{font-size:23px;font-weight:700;letter-spacing:.4px;color:var(--navy)}
-.doc-logo{display:block;max-width:145px;max-height:65px;width:auto;height:auto;object-fit:contain;margin:0 0 9px}.doc-logo[hidden]{display:none}
-.customer-acceptance{margin:15px 28px 0;padding:12px 15px;border:1px solid #dce6ed;border-radius:7px;background:#fbfcfe;font-size:11px;line-height:1.5}
-.customer-acceptance>strong{color:#123b66;letter-spacing:.6px;font-size:10px}
-.customer-acceptance p{margin:7px 0 0;color:#394b5e}
-.acceptance-lines{display:grid;grid-template-columns:1.3fr 1fr .7fr;gap:18px;margin-top:23px}
-.acceptance-lines>div{border-top:1px solid #8b9aaa;padding-top:5px;min-height:22px;color:#536477;font-size:10px}
-@media(max-width:650px){.customer-acceptance{margin:13px 15px 0}.acceptance-lines{grid-template-columns:1fr;gap:17px}}
-.doc-address{font-size:13px;white-space:pre-line;margin-top:8px}
-.doc-phone{font-size:13px;margin-top:4px}
-.doc-title{text-align:center;margin:17px 0}
-.doc-title strong{font-size:23px;letter-spacing:2px;color:var(--navy)}
-.doc-title div{font-size:12px;margin-top:4px}
-.doc-meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:12px 0}
-.prepared{border:1px solid var(--line);padding:13px;font-size:13px;margin:14px 0}
-.prepared-title{font-weight:700;color:var(--navy);margin-bottom:8px}
-.prepared-row{margin-top:5px}
-.qtable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin:15px 0}
-.qtable col:nth-child(1){width:6%}.qtable col:nth-child(2){width:25%}.qtable col:nth-child(3){width:7%}.qtable col:nth-child(4){width:14%}.qtable col:nth-child(5){width:16%}.qtable col:nth-child(6){width:15%}.qtable col:nth-child(7){width:17%}
-.qtable.hide-qty-price col:nth-child(1){width:7%}.qtable.hide-qty-price col:nth-child(2){width:37%}.qtable.hide-qty-price col:nth-child(5){width:18%}.qtable.hide-qty-price col:nth-child(6){width:19%}.qtable.hide-qty-price col:nth-child(7){width:19%}
-.qtable.hide-qty-price col:nth-child(3),.qtable.hide-qty-price col:nth-child(4){display:none}
-.qtable.hide-qty-price th:nth-child(3),.qtable.hide-qty-price td:nth-child(3),.qtable.hide-qty-price th:nth-child(4),.qtable.hide-qty-price td:nth-child(4){display:none}
-.qtable th{background:var(--navy);color:#fff;padding:10px 6px}
-.qtable td{border-bottom:1px solid #dce2e9;padding:9px 6px;vertical-align:top;overflow-wrap:anywhere;font-weight:700;color:#172b4d}
-.qtable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.qtable .desc{text-align:left}
-.right{text-align:right}
-.terms{border-top:1px solid var(--line);padding-top:13px;font-size:12px;margin-top:16px}
-.terms strong{color:var(--navy)}
-.thanks{text-align:center;border-top:1px solid var(--line);padding-top:13px;margin-top:16px;font-size:13px;font-weight:700;color:var(--navy)}
-.signature-row{display:flex;justify-content:flex-end;margin-top:18px}
-.signature{width:195px;text-align:center;font-size:11px}
-.signature-authority{width:100%;text-align:center}
-.signline{border-top:1px solid #333;margin-top:42px;padding-top:5px}
-.doc-footer{text-align:center;border-top:1px solid var(--navy);padding-top:9px;margin-top:16px;font-size:12px}
-@media(max-width:650px){body{padding:10px}.panel{padding:13px}.action-buttons button{flex:1 1 100%;min-width:0}.grid2{grid-template-columns:1fr}.document{padding:14px}.doc-company{font-size:17px}.qtable{font-size:9px}.qtable th,.qtable td{padding:6px 3px}.calc{font-size:10px}.calc strong{font-size:12px}}
-
-.business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
-.business-profile-details>summary::-webkit-details-marker{display:none}
-.workspace-section>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
-.workspace-section>summary::-webkit-details-marker{display:none}
-.workspace-section>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue);flex:none}
-.workspace-section>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1;flex:none}
-.workspace-section[open]>summary:after{content:"−"}
-.workspace-section[open]>summary{margin-bottom:12px}
-.workspace-section-title{display:inline}
-.workspace-section-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px}
-.workspace-section-content{min-width:0}
-
-.business-profile-details>summary .business-profile-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px;vertical-align:baseline}
-.business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
-.business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
-.business-profile-details[open]>summary:after{content:"−"}
-.business-profile-details[open]>summary{margin-bottom:12px}
-.business-profile-details:not([open])>summary{margin:0}
-/* Corporate quotation document theme: navy, teal and restrained gold */
-:root{--navy:#123b66;--ink:#203044;--line:#d8e2eb;--muted:#64748b;--blue:#176b87;--green:#18794e;--amber:#946200;--red:#b42318}
-.document{position:relative;overflow:hidden;padding:0;border:1px solid #d6e1eb;border-radius:12px;box-shadow:0 8px 26px #123b6612;background:#fff}
-.doc-header{position:relative;text-align:left;padding:25px 28px 19px 30px;border:0;border-bottom:1px solid #dce6ef;background:linear-gradient(112deg,#f5fbfd 0%,#fff 58%,#edf5fa 100%);min-height:112px}
-/* Removed decorative gold accent: it was not part of the printed quotation. */
-.doc-company{font-size:25px;letter-spacing:.1px;color:#123b66;line-height:1.2;padding-right:170px}
-.doc-address{font-size:12px;color:#536477;margin-top:7px;line-height:1.45}
-.doc-phone{font-size:12px;color:#176b87;font-weight:700;margin-top:4px}
-.doc-title{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:0;padding:17px 28px 12px}
-.doc-title strong{font-size:25px;letter-spacing:2px;color:#123b66}
-.doc-title div{font-size:10px;letter-spacing:1.1px;font-weight:700;color:#176b87;background:#e9f4f6;padding:6px 10px;border-radius:20px}
-.doc-meta{margin:0 28px 14px;padding:11px 14px;border:1px solid #d9e5ed;border-left:4px solid #176b87;border-radius:7px;background:#f5f9fc;font-size:12px;line-height:1.8}
-.prepared{margin:0 28px 16px;padding:13px 15px;border:1px solid #dce6ed;border-radius:8px;background:#fbfcfe;font-size:12px}
-.prepared-title{color:#176b87;font-size:10px;letter-spacing:1px;margin-bottom:7px}
-.prepared-row{margin-top:4px}
-.prepared-details{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
-.prepared-contact{padding-left:18px;border-left:1px solid #dce6ed}
-.prepared-details.no-age{grid-template-columns:1fr;gap:0}
-.prepared-details.no-age .prepared-contact{padding-left:0;border-left:0}
-@media(max-width:650px){.prepared-details{grid-template-columns:1fr;gap:5px}.prepared-contact{padding-left:0;border-left:0}}
-.qtable{width:calc(100% - 56px);margin:0 28px 15px;font-size:11px;border:1px solid #d5e0e9;border-radius:6px;overflow:hidden}
-.qtable th{background:#123b66;padding:10px 7px;border-right:1px solid #31577b;font-size:10px;letter-spacing:.2px}
-.qtable th:last-child{border-right:0}
-.qtable td{padding:9px 7px;border-bottom:1px solid #e2eaf0;color:#26384b;font-weight:600}
-.qtable tbody tr:nth-child(even){background:#f1f7fa}
-.qtable tbody tr:nth-child(odd){background:#fff}
-.document>.totals{margin:0 28px 15px auto;max-width:330px;width:100%;padding:8px 13px;border:1px solid #dce6ed;border-radius:7px;background:#fbfcfe;font-size:12px}
-.document .total-line{padding:5px 0}
-.document .final-line{margin:5px -13px -8px;padding:11px 13px;border:0;border-radius:0 0 6px 6px;background:#123b66;color:#fff;font-size:14px}
-.terms{margin:16px 28px 0;padding:13px 15px 0;border-top:2px solid #e5c477;font-size:11px;line-height:1.55}
-.terms strong{display:inline-block;color:#123b66;background:#fff6df;border-radius:4px;padding:4px 8px;letter-spacing:.4px}
-#docTermsText{margin:8px 0 0;color:#394b5e}
-.thanks{margin:15px 28px 0;padding:11px 14px;text-align:left;border:0;border-left:4px solid #176b87;border-radius:6px;background:#edf6f8;color:#123b66;font-size:12px}
-.signature-row{margin:14px 28px 0}
-.signature{color:#425466}
-.signline{border-color:#8b9aaa}
-.doc-footer{margin:15px 28px 0;padding:10px 0 15px;border-top:1px solid #dce6ed;color:#64748b;font-size:10px}
-@media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-logo{max-width:110px;max-height:48px}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
-
-
-@media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
-
-/* Quotation manager popup */
-#quotationManager{width:min(760px,calc(100vw - 28px));max-width:none;max-height:min(82vh,760px);padding:0;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)}
-#quotationManager::backdrop{background:#14283dcc;backdrop-filter:blur(2px)}
-.manager-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #e1e8ef;background:#f7fafc}
-.manager-head h2{margin:0;color:var(--navy);font-size:18px}
-.manager-body{padding:16px 18px}
-.manager-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin-bottom:12px}
-.manager-results{max-height:52vh;overflow:auto;border:1px solid #e0e6ed;border-radius:8px}
-.manager-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-bottom:1px solid #e8edf2}
-.manager-item:last-child{border-bottom:0}
-.manager-item-main{min-width:0}
-.manager-item-title{font-weight:700;color:#1e3550;overflow-wrap:anywhere}
-.manager-item-meta{font-size:12px;color:var(--muted);margin-top:3px}
-.manager-item-actions{display:flex;gap:7px;flex:none}
-.manager-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
-.manager-foot{padding:10px 18px;border-top:1px solid #e1e8ef;background:#f8fafc}
-@media(max-width:560px){.manager-search-row{grid-template-columns:1fr}.manager-item{align-items:flex-start;flex-direction:column}.manager-item-actions{width:100%}.manager-item-actions button{flex:1}}
-/* Persistent workspace action bars */
-.editor-toolbar{display:block}
-.preview-toolbar{display:flex}
-@media(min-width:1100px){
- .editor-toolbar{display:block;position:sticky;top:0;z-index:20;flex:none;background:#f5f8fc;border:1px solid #d6e0ea;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px #172b4d12}
- .editor-toolbar-main,.editor-toolbar-files{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
- .editor-toolbar-main{overflow-x:auto;scrollbar-width:thin}.editor-toolbar-main button{flex:0 0 auto;min-width:0;padding:8px 9px;font-size:12px;white-space:nowrap}
- .editor-toolbar-files{margin-top:8px}
- .editor-toolbar-files label{font-size:11px;font-weight:700;color:#526174;white-space:nowrap}
- .editor-toolbar-files select{flex:1 1 150px;min-width:120px;padding:8px}
- .editor-toolbar-files button{padding:8px 10px;white-space:nowrap}
- .editor-toolbar-status{font-size:11px;color:var(--muted);margin-top:5px}
- .editor-toolbar-status p{margin:2px 0}
- .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;margin:0;padding:10px 16px;background:#f5f8fc;border-bottom:1px solid #d6e0ea;box-shadow:0 3px 10px #172b4d10}
- .preview-toolbar strong{font-size:15px;color:var(--navy)}
- .preview-toolbar button{padding:9px 13px;white-space:nowrap}
+/* Base */
+* {
+  box-sizing: border-box;
 }
-/* Desktop workspace: clear two-column editor and persistent quotation preview. */
-@media (min-width: 1100px) {
-  html, body { height:100%; }
-  body { height:100vh; min-height:620px; padding:14px 18px; overflow:hidden; }
-  .app {
-    max-width:1600px;
-    height:calc(100vh - 28px);
-    display:grid;
-    grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
-    grid-template-rows:auto minmax(0, 1fr);
-    gap:14px;
-    overflow:hidden;
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--bg);
+  font-family: Arial,sans-serif;
+  color: #222;
+  line-height: 1.45;
+}
+.app {
+  max-width: 1050px;
+  margin: auto;
+}
+h1 {
+  font-size: 21px;
+  color: var(--navy);
+  margin: 0 0 16px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #dce1e8;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 0 0 16px;
+  box-shadow: 0 2px 8px #172b4d08;
+}
+.panel h2:before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  margin: 0 0 12px;
+  color: var(--navy);
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  margin: 0 0 4px;
+}
+input,
+select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd2dc;
+  border-radius: 5px;
+  background: white;
+  color: #222;
+  font: inherit;
+  min-width: 0;
+}
+textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd2dc;
+  border-radius: 5px;
+  background: white;
+  color: #222;
+  font: inherit;
+  min-width: 0;
+  resize: vertical;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.field {
+  min-width: 0;
+}
+button {
+  border: 1px solid #c5ced9;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: #fff;
+  color: #243247;
+  cursor: pointer;
+  font-weight: 600;
+  transition: filter .15s,transform .15s;
+}
+button:focus-visible {
+  outline: 3px solid #8bb9e8;
+  outline-offset: 2px;
+}
+button:active {
+  transform: translateY(1px);
+}
+button.secondary {
+  background: #edf2f7;
+  border-color: #d5dee8;
+  color: #344054;
+}
+button.success {
+  background: #18794e;
+  border-color: #18794e;
+  color: #fff;
+}
+button.warning {
+  background: #fff4d6;
+  border-color: #f1d28a;
+  color: #805500;
+}
+button.danger {
+  background: #fff0ee;
+  border-color: #efb4ad;
+  color: #a12626;
+}
+button.primary {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+.action-group {
+  border: 1px solid #e2e7ee;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+}
+.action-group h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: #526174;
+  margin: 0 0 9px;
+}
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.action-buttons button {
+  min-width: 130px;
+}
+.section-note {
+  margin: 7px 0 0;
+}
+.app>h1 {
+  padding: 2px 0 14px;
+  border-bottom: 2px solid #dce4ed;
+  margin-bottom: 18px;
+}
+button:hover {
+  filter: brightness(.96);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.muted {
+  font-size: 12px;
+  color: var(--muted);
+}
+.product-card {
+  border: 1px solid #dce1e8;
+  border-radius: 7px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.calc {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  background: #eef3f8;
+  color: var(--navy);
+  padding: 10px;
+  border-radius: 5px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.calc strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.totals {
+  max-width: 360px;
+  margin-left: auto;
+  font-size: 13px;
+}
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+.final-line {
+  border-top: 2px solid var(--navy);
+  margin-top: 5px;
+  padding-top: 10px;
+  color: var(--navy);
+  font-size: 15px;
+}
+.doc-logo {
+  display: block;
+  max-width: 145px;
+  max-height: 65px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin: 0 0 9px;
+}
+.doc-logo[hidden] {
+  display: none;
+}
+.customer-acceptance {
+  margin: 15px 28px 0;
+  padding: 12px 15px;
+  border: 1px solid #dce6ed;
+  border-radius: 7px;
+  background: #fbfcfe;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.customer-acceptance>strong {
+  color: #123b66;
+  letter-spacing: .6px;
+  font-size: 10px;
+}
+.customer-acceptance p {
+  margin: 7px 0 0;
+  color: #394b5e;
+}
+.acceptance-lines {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr .7fr;
+  gap: 18px;
+  margin-top: 23px;
+}
+.acceptance-lines>div {
+  border-top: 1px solid #8b9aaa;
+  padding-top: 5px;
+  min-height: 22px;
+  color: #536477;
+  font-size: 10px;
+}
+.qtable col:nth-child(1) {
+  width: 6%;
+}
+.qtable col:nth-child(2) {
+  width: 25%;
+}
+.qtable col:nth-child(3) {
+  width: 7%;
+}
+.qtable col:nth-child(4) {
+  width: 14%;
+}
+.qtable col:nth-child(5) {
+  width: 16%;
+}
+.qtable col:nth-child(6) {
+  width: 15%;
+}
+.qtable col:nth-child(7) {
+  width: 17%;
+}
+.qtable.hide-qty-price col:nth-child(1) {
+  width: 7%;
+}
+.qtable.hide-qty-price col:nth-child(2) {
+  width: 37%;
+}
+.qtable.hide-qty-price col:nth-child(5) {
+  width: 18%;
+}
+.qtable.hide-qty-price col:nth-child(6),
+.qtable.hide-qty-price col:nth-child(7) {
+  width: 19%;
+}
+.qtable.hide-qty-price col:nth-child(3),
+.qtable.hide-qty-price col:nth-child(4),
+.qtable.hide-qty-price th:nth-child(3),
+.qtable.hide-qty-price td:nth-child(3),
+.qtable.hide-qty-price th:nth-child(4),
+.qtable.hide-qty-price td:nth-child(4) {
+  display: none;
+}
+.qtable .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.qtable .desc {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.signature-authority {
+  width: 100%;
+  text-align: center;
+}
+.business-profile-details>summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0;
+  min-height: 34px;
+}
+.business-profile-details>summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-section>summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0;
+  min-height: 34px;
+}
+.workspace-section>summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-section>summary:before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--blue);
+  flex: none;
+}
+.workspace-section>summary:after {
+  content: "＋";
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #cbd8e3;
+  border-radius: 6px;
+  background: #f5f9fc;
+  color: var(--navy);
+  font-size: 17px;
+  line-height: 1;
+  flex: none;
+}
+.workspace-section[open]>summary:after {
+  content: "−";
+}
+.workspace-section[open]>summary {
+  margin-bottom: 12px;
+}
+.workspace-section-title {
+  display: inline;
+}
+.workspace-section-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: #8492a3;
+  margin-left: 4px;
+}
+.workspace-section-content {
+  min-width: 0;
+}
+.business-profile-details>summary .business-profile-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: #8492a3;
+  margin-left: 4px;
+  vertical-align: baseline;
+}
+.business-profile-details>summary:before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+.business-profile-details>summary:after {
+  content: "＋";
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #cbd8e3;
+  border-radius: 6px;
+  background: #f5f9fc;
+  color: var(--navy);
+  font-size: 17px;
+  line-height: 1;
+}
+.business-profile-details[open]>summary:after {
+  content: "−";
+}
+.business-profile-details[open]>summary {
+  margin-bottom: 12px;
+}
+.business-profile-details:not([open])>summary {
+  margin: 0;
+}
+:root {
+  --bg: #f3f5f8;
+  --navy: #123b66;
+  --ink: #203044;
+  --line: #d8e2eb;
+  --muted: #64748b;
+  --blue: #176b87;
+  --green: #18794e;
+  --amber: #946200;
+  --red: #b42318;
+}
+.document {
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #d6e1eb;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #123b6612;
+  background: #fff;
+}
+.doc-header {
+  position: relative;
+  text-align: left;
+  padding: 25px 28px 19px 30px;
+  border: 0;
+  border-bottom: 1px solid #dce6ef;
+  background: linear-gradient(112deg,#f5fbfd 0%,#fff 58%,#edf5fa 100%);
+  min-height: 112px;
+}
+.doc-company {
+  font-weight: 700;
+  font-size: 25px;
+  letter-spacing: .1px;
+  color: #123b66;
+  line-height: 1.2;
+  padding-right: 170px;
+}
+.doc-address {
+  white-space: pre-line;
+  font-size: 12px;
+  color: #536477;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+.doc-phone {
+  font-size: 12px;
+  color: #176b87;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.doc-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  margin: 0;
+  padding: 17px 28px 12px;
+}
+.doc-title strong {
+  font-size: 25px;
+  letter-spacing: 2px;
+  color: #123b66;
+}
+.doc-title div {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  font-weight: 700;
+  color: #176b87;
+  background: #e9f4f6;
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.doc-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 28px 14px;
+  padding: 11px 14px;
+  border: 1px solid #d9e5ed;
+  border-left: 4px solid #176b87;
+  border-radius: 7px;
+  background: #f5f9fc;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.prepared {
+  margin: 0 28px 16px;
+  padding: 13px 15px;
+  border: 1px solid #dce6ed;
+  border-radius: 8px;
+  background: #fbfcfe;
+  font-size: 12px;
+}
+.prepared-title {
+  font-weight: 700;
+  color: #176b87;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+.prepared-row {
+  margin-top: 4px;
+}
+.prepared-details {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr);
+  gap: 20px;
+}
+.prepared-contact {
+  padding-left: 18px;
+  border-left: 1px solid #dce6ed;
+}
+.prepared-details.no-age {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.prepared-details.no-age .prepared-contact {
+  padding-left: 0;
+  border-left: 0;
+}
+.qtable {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: calc(100% - 56px);
+  margin: 0 28px 15px;
+  font-size: 11px;
+  border: 1px solid #d5e0e9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.qtable th {
+  color: #fff;
+  background: #123b66;
+  padding: 10px 7px;
+  border-right: 1px solid #31577b;
+  font-size: 10px;
+  letter-spacing: .2px;
+}
+.qtable th:last-child {
+  border-right: 0;
+}
+.qtable td {
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  padding: 9px 7px;
+  border-bottom: 1px solid #e2eaf0;
+  color: #26384b;
+  font-weight: 600;
+}
+.qtable tbody tr:nth-child(even) {
+  background: #f1f7fa;
+}
+.qtable tbody tr:nth-child(odd) {
+  background: #fff;
+}
+.document>.totals {
+  margin: 0 28px 15px auto;
+  max-width: 330px;
+  width: 100%;
+  padding: 8px 13px;
+  border: 1px solid #dce6ed;
+  border-radius: 7px;
+  background: #fbfcfe;
+  font-size: 12px;
+}
+.document .total-line {
+  padding: 5px 0;
+}
+.document .final-line {
+  margin: 5px -13px -8px;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 0 0 6px 6px;
+  background: #123b66;
+  color: #fff;
+  font-size: 14px;
+}
+.terms {
+  margin: 16px 28px 0;
+  padding: 13px 15px 0;
+  border-top: 2px solid #e5c477;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.terms strong {
+  display: inline-block;
+  color: #123b66;
+  background: #fff6df;
+  border-radius: 4px;
+  padding: 4px 8px;
+  letter-spacing: .4px;
+}
+.thanks {
+  font-weight: 700;
+  margin: 15px 28px 0;
+  padding: 11px 14px;
+  text-align: left;
+  border: 0;
+  border-left: 4px solid #176b87;
+  border-radius: 6px;
+  background: #edf6f8;
+  color: #123b66;
+  font-size: 12px;
+}
+.signature-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 14px 28px 0;
+}
+.signature {
+  width: 195px;
+  text-align: center;
+  font-size: 11px;
+  color: #425466;
+}
+.signline {
+  border-top: 1px solid #333;
+  margin-top: 42px;
+  padding-top: 5px;
+  border-color: #8b9aaa;
+}
+.doc-footer {
+  text-align: center;
+  margin: 15px 28px 0;
+  padding: 10px 0 15px;
+  border-top: 1px solid #dce6ed;
+  color: #64748b;
+  font-size: 10px;
+}
+#quotationManager {
+  width: min(760px,calc(100vw - 28px));
+  max-width: none;
+  max-height: min(82vh,760px);
+  padding: 0;
+  border: 1px solid #cbd7e3;
+  border-radius: 12px;
+  box-shadow: 0 18px 60px #102a4380;
+  color: var(--ink);
+}
+#quotationManager::backdrop {
+  background: #14283dcc;
+  backdrop-filter: blur(2px);
+}
+.manager-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e1e8ef;
+  background: #f7fafc;
+}
+.manager-head h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 18px;
+}
+.manager-body {
+  padding: 16px 18px;
+}
+.manager-search-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.manager-results {
+  max-height: 52vh;
+  overflow: auto;
+  border: 1px solid #e0e6ed;
+  border-radius: 8px;
+}
+.manager-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border-bottom: 1px solid #e8edf2;
+}
+.manager-item:last-child {
+  border-bottom: 0;
+}
+.manager-item-main {
+  min-width: 0;
+}
+.manager-item-title {
+  font-weight: 700;
+  color: #1e3550;
+  overflow-wrap: anywhere;
+}
+.manager-item-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.manager-item-actions {
+  display: flex;
+  gap: 7px;
+  flex: none;
+}
+.manager-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.manager-foot {
+  padding: 10px 18px;
+  border-top: 1px solid #e1e8ef;
+  background: #f8fafc;
+}
+.editor-toolbar {
+  display: block;
+}
+.preview-toolbar {
+  display: flex;
+}
+#docTermsText {
+  margin: 8px 0 0;
+  color: #394b5e;
+  white-space: pre-line;
+}
+.table-fill {
+  display: none;
+}
+
+/* Narrow screens */
+@media (max-width:650px) {
+  .customer-acceptance {
+    margin: 13px 15px 0;
   }
-  .app > h1 { grid-column:1 / -1; grid-row:1; margin:0; padding:2px 0 10px; }
+  .acceptance-lines {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  body {
+    padding: 10px;
+  }
+  .panel {
+    padding: 13px;
+  }
+  .action-buttons button {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .calc {
+    font-size: 10px;
+  }
+  .calc strong {
+    font-size: 12px;
+  }
+  .prepared-details {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .prepared-contact {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .doc-header {
+    padding: 20px 15px 15px;
+  }
+  .doc-company {
+    font-size: 19px;
+    padding-right: 0;
+  }
+  .doc-logo {
+    max-width: 110px;
+    max-height: 48px;
+  }
+  .doc-title {
+    padding: 14px 15px 10px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .doc-title strong {
+    font-size: 21px;
+  }
+  .doc-meta {
+    margin: 0 15px 12px;
+  }
+  .prepared {
+    margin: 0 15px 13px;
+  }
+  .qtable {
+    width: calc(100% - 30px);
+    margin: 0 15px 12px;
+  }
+  .document>.totals {
+    margin: 0 15px 12px;
+  }
+  .terms,
+  .thanks {
+    margin: 13px 15px 0;
+  }
+  .signature-row {
+    margin: 12px 15px 0;
+  }
+  .doc-footer {
+    margin: 13px 15px 0;
+  }
+}
+
+/* Very narrow screens */
+@media (max-width:560px) {
+  .manager-search-row {
+    grid-template-columns: 1fr;
+  }
+  .manager-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .manager-item-actions {
+    width: 100%;
+  }
+  .manager-item-actions button {
+    flex: 1;
+  }
+}
+
+/* Desktop two-pane workspace */
+@media (min-width:1100px) {
+  .preview-actions {
+    margin: 14px 28px 18px;
+  }
+  .preview-actions button {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .preview-actions p {
+    margin: 6px 0 0;
+    text-align: center;
+  }
+  .editor-toolbar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex: none;
+    background: #f5f8fc;
+    border: 1px solid #d6e0ea;
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 3px 10px #172b4d12;
+  }
+  .editor-toolbar-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .editor-toolbar-main button {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 8px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .editor-toolbar-files {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    margin-top: 8px;
+  }
+  .editor-toolbar-files label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #526174;
+    white-space: nowrap;
+  }
+  .editor-toolbar-files select {
+    flex: 1 1 150px;
+    min-width: 120px;
+    padding: 8px;
+  }
+  .editor-toolbar-files button {
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .editor-toolbar-status {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  .editor-toolbar-status p {
+    margin: 2px 0;
+  }
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 10px 16px;
+    background: #f5f8fc;
+    border-bottom: 1px solid #d6e0ea;
+    box-shadow: 0 3px 10px #172b4d10;
+  }
+  .preview-toolbar strong {
+    font-size: 15px;
+    color: var(--navy);
+  }
+  .preview-toolbar button {
+    padding: 9px 13px;
+    white-space: nowrap;
+  }
+  html {
+    height: 100%;
+  }
+  body {
+    height: 100vh;
+    min-height: 620px;
+    padding: 14px 18px;
+    overflow: hidden;
+  }
+  .app {
+    max-width: 1600px;
+    height: calc(100vh - 28px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
+    overflow: hidden;
+  }
+  .app > h1 {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+    padding: 2px 0 10px;
+  }
   .editor-workspace {
-    grid-column:1; grid-row:2;
-    min-width:0; min-height:0;
-    overflow-y:auto; overscroll-behavior:contain;
-    padding:0 7px 14px 0;
-    display:flex; flex-direction:column; gap:12px;
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 7px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
   .editor-workspace > section.panel {
-    flex:none; min-width:0; margin:0;
-    padding:15px 16px;
-    overflow:visible;
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    padding: 15px 16px;
+    overflow: visible;
   }
-  .editor-workspace > section.panel h2 { margin-bottom:10px; }
+  .editor-workspace > section.panel h2 {
+    margin-bottom: 10px;
+  }
   .editor-workspace > section.panel input,
   .editor-workspace > section.panel textarea,
-  .editor-workspace > section.panel select { padding:8px 9px; }
-  .editor-workspace > section.panel .action-group { padding:10px; margin-top:8px; }
-  .editor-workspace > section.panel .action-buttons { gap:7px; }
-  .editor-workspace > section.panel .action-buttons button { min-width:120px; flex:1 1 auto; }
-  .editor-workspace > section.panel .row { gap:8px; }
-  .app > #document {
-    grid-column:2; grid-row:2;
-    min-width:0; min-height:0; height:100%;
-    margin:0; overflow-y:auto; overscroll-behavior:contain;
-    position:sticky; top:0; align-self:start;
+  .editor-workspace > section.panel select {
+    padding: 8px 9px;
   }
-  .app > #document .doc-header { padding:22px 24px 16px; min-height:0; }
-  .app > #document .doc-company { font-size:22px; }
-  .app > #document .doc-logo { max-width:125px;max-height:52px; }
-  .app > #document .doc-title { padding:14px 24px 11px; }
-  .app > #document .doc-title strong { font-size:23px; }
-  .app > #document .doc-meta { margin:0 24px 12px; padding:10px 12px; }
-  .app > #document .prepared { margin:0 24px 13px; padding:11px 13px; }
-  .app > #document .qtable { width:calc(100% - 48px); margin:0 24px 13px; font-size:11px; }
-  .app > #document .qtable th, .app > #document .qtable td { padding:9px 6px; }
-  .app > #document > .totals { margin:0 24px 13px auto; }
-  .app > #document .terms { margin:13px 24px 0; padding-top:11px; font-size:11px; }
-  .app > #document .thanks { margin:13px 24px 0; padding:10px 12px; }
-  .app > #document .signature-row { margin:12px 24px 0; }
-  .app > #document .signline { margin-top:34px; }
-  .app > #document .customer-acceptance { margin:13px 24px 0; }
-  .app > #document .doc-footer { margin:13px 24px 0; padding:9px 0 12px; }
-}
-@media (min-width: 1100px) and (max-height: 760px) {
-  .editor-workspace { gap:9px; }
-  .editor-workspace > section.panel { padding:11px 13px; }
-  .app > #document .doc-header { padding-top:15px; padding-bottom:11px; }
-  .app > #document .prepared { padding:8px 11px; }
-  .app > #document .terms { font-size:10.5px; line-height:1.5; }
+  .editor-workspace > section.panel .action-group {
+    padding: 10px;
+    margin-top: 8px;
+  }
+  .editor-workspace > section.panel .action-buttons {
+    gap: 7px;
+  }
+  .editor-workspace > section.panel .action-buttons button {
+    min-width: 120px;
+    flex: 1 1 auto;
+  }
+  .editor-workspace > section.panel .row {
+    gap: 8px;
+  }
+  .app > #document {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+  .app > #document .doc-header {
+    padding: 22px 24px 16px;
+    min-height: 0;
+  }
+  .app > #document .doc-company {
+    font-size: 22px;
+  }
+  .app > #document .doc-logo {
+    max-width: 125px;
+    max-height: 52px;
+  }
+  .app > #document .doc-title {
+    padding: 14px 24px 11px;
+  }
+  .app > #document .doc-title strong {
+    font-size: 23px;
+  }
+  .app > #document .doc-meta {
+    margin: 0 24px 12px;
+    padding: 10px 12px;
+  }
+  .app > #document .prepared {
+    margin: 0 24px 13px;
+    padding: 11px 13px;
+  }
+  .app > #document .qtable {
+    width: calc(100% - 48px);
+    margin: 0 24px 13px;
+    font-size: 11px;
+  }
+  .app > #document .qtable th,
+  .app > #document .qtable td {
+    padding: 9px 6px;
+  }
+  .app > #document > .totals {
+    margin: 0 24px 13px auto;
+  }
+  .app > #document .terms {
+    margin: 13px 24px 0;
+    padding-top: 11px;
+    font-size: 11px;
+  }
+  .app > #document .thanks {
+    margin: 13px 24px 0;
+    padding: 10px 12px;
+  }
+  .app > #document .signature-row {
+    margin: 12px 24px 0;
+  }
+  .app > #document .signline {
+    margin-top: 34px;
+  }
+  .app > #document .customer-acceptance {
+    margin: 13px 24px 0;
+  }
+  .app > #document .doc-footer {
+    margin: 13px 24px 0;
+    padding: 9px 0 12px;
+  }
 }
 
-@media print{
- @page{size:A4;margin:8mm}
- html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
- body{font-size:11px!important;line-height:1.4!important}
- body *{visibility:hidden!important}
- .app > :not(#document){display:none!important}
- #document,#document *{visibility:visible!important}
- #document .preview-actions,#document .preview-toolbar{display:none!important}
- #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;break-after:auto;page-break-after:auto}
- #document .doc-header{padding:15px 20px 12px!important;min-height:0!important}
- #document .doc-logo{max-width:115px!important;max-height:42px!important;margin:0 0 6px!important}
- #document .doc-company{font-size:20px!important;line-height:1.2!important;padding-right:0!important}
- #document .doc-address,#document .doc-phone{font-size:10.5px!important;margin-top:4px!important;line-height:1.4!important}
- #document .doc-title{padding:12px 20px 9px!important;gap:10px!important}
- #document .doc-title strong{font-size:21px!important}
- #document .doc-title div{font-size:9px!important;padding:5px 8px!important}
- #document .doc-meta{margin:0 20px 10px!important;padding:8px 11px!important;font-size:10.5px!important;line-height:1.55!important}
- #document .prepared{margin:0 20px 12px!important;padding:10px 12px!important;font-size:10.5px!important;line-height:1.4!important}
- #document .prepared-title{font-size:10px!important;margin-bottom:5px!important}
- #document .prepared-row{margin-top:3px!important;line-height:1.4!important}
- #document .prepared-details{gap:14px!important}
- #document .qtable{width:calc(100% - 40px)!important;margin:0 20px 12px!important;font-size:10.5px!important}
- #document .qtable th{padding:8px 6px!important;font-size:9.5px!important}
- #document .qtable td{padding:7px 6px!important;line-height:1.35!important}
- #document .qtable thead{display:table-header-group}
- #document .qtable tr{break-inside:avoid!important;page-break-inside:avoid!important}
- #document>.totals{margin:0 20px 12px auto!important;padding:7px 11px!important;max-width:300px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #document .total-line{padding:4px 0!important}
- #document .final-line{margin:4px -11px -7px!important;padding:9px 11px!important;font-size:12px!important}
- #document .terms{margin:12px 20px 0!important;padding:10px 12px 0!important;font-size:12px!important;line-height:1.5!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #document .terms strong{padding:3px 6px!important}
- #document #docTermsText{margin:6px 0 0!important;line-height:1.5!important;white-space:pre-line!important}
- #document .thanks{margin:11px 20px 0!important;padding:8px 11px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #document .signature-row{margin:10px 20px 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #document .signline{margin-top:28px!important;padding-top:4px!important}
- #document .signature{font-size:10.5px!important}
- #document .customer-acceptance{margin:11px 20px 0!important;padding:10px 12px!important;font-size:11px!important;line-height:1.45!important;break-inside:avoid!important;page-break-inside:avoid!important}
- #document .customer-acceptance p{margin:6px 0 0!important}
- #document .acceptance-lines{gap:14px!important;margin-top:17px!important}
- #document .acceptance-lines>div{min-height:22px!important;padding-top:5px!important;font-size:10.5px!important}
- #document .doc-footer{margin:11px 20px 0!important;padding:7px 0 9px!important;font-size:10.5px!important}
- .qtable th,.document .final-line,.doc-title div,.thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .qtable td{font-weight:700!important;color:#172b4d!important}
+/* Short desktop screens */
+@media (min-width:1100px) and (max-height:760px) {
+  .editor-workspace {
+    gap: 9px;
+  }
+  .editor-workspace > section.panel {
+    padding: 11px 13px;
+  }
+  .app > #document .doc-header {
+    padding-top: 15px;
+    padding-bottom: 11px;
+  }
+  .app > #document .prepared {
+    padding: 8px 11px;
+  }
+  .app > #document .terms {
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
 }
 
- /* Distribute a short quotation vertically only when it fits on one sheet.
-    Longer quotations retain normal block flow and paginate naturally. */
- @media print{
-   #document.print-single-page{
-     height:281mm!important;
-     min-height:281mm!important;
-     max-height:281mm!important;
-     box-sizing:border-box!important;
-     display:flex!important;
-     flex-direction:column!important;
-     justify-content:space-between!important;
-   }
-   #document.print-single-page .qtable{margin-top:0!important;margin-bottom:0!important}
-   #document.print-single-page>.totals{margin-top:0!important;margin-bottom:0!important}
-   #document.print-single-page .terms,
-   #document.print-single-page .thanks,
-   #document.print-single-page .signature-row,
-   #document.print-single-page .customer-acceptance{margin-top:0!important}
-   /* Anchor the final footer to the bottom of the printable A4 area.
-      This prevents a short quotation from leaving unused space below it. */
-   #document.print-single-page .doc-footer{
-     margin-top:0!important;
-     margin-bottom:0!important;
-     padding-bottom:0!important;
-   }
- }
- #docTermsText{white-space:pre-line}
+/* Print (A4) */
+@media print {
+  @page { size:A4;margin:8mm }
+  html {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .app > :not(#document) {
+    display: none !important;
+  }
+  #document * {
+    visibility: visible !important;
+  }
+  #document .preview-actions,
+  #document .preview-toolbar {
+    display: none !important;
+  }
+  #document .doc-title div {
+    font-size: 9px !important;
+    padding: 5px 8px !important;
+  }
+  #document .prepared-title {
+    font-size: 10px !important;
+    margin-bottom: 5px !important;
+  }
+  #document .prepared-row {
+    margin-top: 3px !important;
+    line-height: 1.4 !important;
+  }
+  #document .prepared-details {
+    gap: 14px !important;
+  }
+  #document .qtable thead {
+    display: table-header-group;
+  }
+  #document .qtable tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  #document .total-line {
+    padding: 4px 0 !important;
+  }
+  #document .terms strong {
+    padding: 3px 6px !important;
+  }
+  #document #docTermsText {
+    margin: 6px 0 0 !important;
+    line-height: 1.5 !important;
+    white-space: pre-line !important;
+  }
+  #document .customer-acceptance p {
+    margin: 6px 0 0 !important;
+  }
+  .qtable th,
+  .document .final-line,
+  .doc-title div,
+  .thanks {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .qtable td {
+    font-weight: 700 !important;
+    color: #172b4d !important;
+  }
+  #document {
+    visibility: visible !important;
+    position: static !important;
+    left: auto;
+    top: auto;
+    width: 100%;
+    max-width: none;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-after: auto;
+    page-break-after: auto;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 279mm !important;
+  }
+  #document>* {
+    flex-shrink: 0;
+  }
+  #document .table-fill {
+    display: block !important;
+    flex: 1 0 0;
+    margin: 0 20px 12px;
+    border: 1px solid #d5e0e9;
+    border-radius: 6px;
+  }
+  #document .doc-company {
+    line-height: 1.2 !important;
+    padding-right: 0 !important;
+    font-size: 23px !important;
+  }
+  #document .doc-title strong {
+    font-size: 23px !important;
+  }
+  #document .doc-address,
+  #document .doc-phone {
+    margin-top: 4px !important;
+    line-height: 1.4 !important;
+    font-size: 12px !important;
+  }
+  #document .signature {
+    font-size: 12px !important;
+  }
+  #document .qtable {
+    width: calc(100% - 40px) !important;
+    margin: 0 20px 12px !important;
+    margin-bottom: 6px !important;
+    font-size: 11.8px !important;
+  }
+  #document .qtable th {
+    padding: 8px 6px !important;
+    font-size: 10.5px !important;
+  }
+  #document .final-line {
+    margin: 4px -11px -7px !important;
+    padding: 9px 11px !important;
+    font-size: 14px !important;
+  }
+  #document .acceptance-lines>div {
+    min-height: 22px !important;
+    padding-top: 5px !important;
+    font-size: 12px !important;
+  }
+  #document .doc-header {
+    min-height: 0 !important;
+    padding: 10px 20px 8px !important;
+  }
+  #document .doc-title {
+    gap: 10px !important;
+    padding: 8px 20px 6px !important;
+  }
+  #document .doc-meta {
+    margin: 0 20px 10px !important;
+    line-height: 1.55 !important;
+    font-size: 12px !important;
+    margin-bottom: 8px !important;
+    padding: 6px 11px !important;
+  }
+  #document .prepared {
+    margin: 0 20px 12px !important;
+    line-height: 1.4 !important;
+    font-size: 12px !important;
+    margin-bottom: 8px !important;
+    padding: 8px 12px !important;
+  }
+  #document .qtable td {
+    line-height: 1.35 !important;
+    padding: 6px !important;
+  }
+  #document>.totals {
+    margin: 0 20px 12px auto !important;
+    padding: 7px 11px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    font-size: 11.8px !important;
+    max-width: 360px !important;
+    margin-bottom: 8px !important;
+  }
+  #document .terms {
+    margin: 12px 20px 0 !important;
+    padding: 10px 12px 0 !important;
+    line-height: 1.5 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    font-size: 11.8px !important;
+    margin-top: 6px !important;
+    padding-top: 8px !important;
+  }
+  #document .thanks {
+    margin: 11px 20px 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    font-size: 12px !important;
+    margin-top: 8px !important;
+    padding: 6px 11px !important;
+  }
+  #document .signature-row {
+    margin: 10px 20px 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-top: 6px !important;
+  }
+  #document .customer-acceptance {
+    margin: 11px 20px 0 !important;
+    line-height: 1.45 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    font-size: 11.8px !important;
+    margin-top: 8px !important;
+    padding: 8px 12px !important;
+  }
+  #document .doc-footer {
+    margin: 11px 20px 0 !important;
+    font-size: 12px !important;
+    margin-top: 8px !important;
+    padding: 5px 0 0 !important;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+  #document .signline {
+    padding-top: 4px !important;
+    margin-top: 20px !important;
+  }
+  #document .doc-logo {
+    max-width: 115px !important;
+    margin: 0 0 6px !important;
+    max-height: 38px !important;
+  }
+  #document .acceptance-lines {
+    gap: 14px !important;
+    margin-top: 14px !important;
+  }
+}
+
+/* Phone layout: each product as a card, with Print always within reach */
+@media screen and (max-width:650px) {
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .qtable, .qtable tbody, .qtable tr, .qtable td { display: block; }
+  .qtable thead, .qtable colgroup { display: none; }
+  .qtable tr { padding: 8px 10px; border-bottom: 1px solid #d5e0e9; }
+  .qtable td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; font-size: 13px; }
+  .qtable.hide-qty-price td:nth-child(3), .qtable.hide-qty-price td:nth-child(4) { display: none; }
+  .qtable td:nth-child(1) { display: none; }
+  .qtable td:nth-child(2) { font-size: 14px; font-weight: 700; }
+  .qtable td:nth-child(3)::before { content: "Qty"; }
+  .qtable td:nth-child(4)::before { content: "Unit price"; }
+  .qtable td:nth-child(5)::before { content: "Amount"; }
+  .qtable td:nth-child(6)::before { content: "Discount"; }
+  .qtable td:nth-child(7)::before { content: "Net"; }
+  #printQuoteTop { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px; font-size: 15px; box-shadow: 0 4px 16px #0004; }
+}
+
+/* Phone layout: switch between the form and the preview */
+#viewToggle { display: none; }
+@media screen and (max-width:650px) {
+  #viewToggle { display: block; position: fixed; left: 10px; width: calc(40% - 15px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 6px; font-size: 15px; background: #123b66; border-color: #123b66; color: #fff; box-shadow: 0 4px 16px #0004; }
+  #printQuoteTop { left: calc(40% + 5px); }
+  body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
+  body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
+  body:not(.show-preview) #document .preview-toolbar strong { display: none; }
+  body.show-preview .editor-workspace { display: none; }
+}
 </style>
 </head>
 <body>
@@ -371,7 +1448,7 @@ button:hover{filter:brightness(.96)}
 <div class="field"><label for="valid">Valid until</label><input id="valid" type="date"></div>
 <div class="field" style="display:flex;align-items:end"><button type="button" class="danger" id="clearQuote" style="width:100%">Clear quotation</button></div>
 </div>
-<p class="muted">A new quotation number is assigned when you select “New quotation”.</p>
+<p class="muted">A quotation number is reserved when you save, download or print.</p>
 <div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
 <div class="field"><label for="customer">Customer name</label><input id="customer" placeholder="Customer name"></div>
 <div class="field" style="margin-top:10px"><label for="custAddress">Address</label><textarea id="custAddress" rows="2" placeholder="Customer address"></textarea></div>
@@ -408,11 +1485,25 @@ Show quantity and unit price in customer quotation
 </details>
 </section>
 
+<section class="panel">
+<details class="workspace-section">
+<summary><span class="workspace-section-title">Product price list <span class="workspace-section-hint">— Import products and prices from CSV</span></span></summary>
+<div class="workspace-section-content">
+<p class="muted">CSV headings: <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
+<div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="priceTemplate">Download template</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
+<input type="file" id="priceFile" accept=".csv,text/csv" style="display:none">
+<p class="muted" id="priceStatus" aria-live="polite" style="margin-top:8px"></p>
+<div id="priceItems" style="max-height:220px;overflow:auto"></div>
+</div>
+</details>
+<datalist id="priceOptions"></datalist>
+</section>
+
 <section class="panel" id="archivePanel">
 <details class="workspace-section">
 <summary><span class="workspace-section-title">Backup &amp; maintenance <span class="workspace-section-hint">— Protect or move your saved quotations</span></span></summary>
 <div class="workspace-section-content">
-<p class="muted" style="margin:0 0 10px">Back up all quotations downloads one file containing your saved collection. Restore from backup adds or replaces matching quotations; it does not erase unrelated saved quotations.</p>
+<p class="muted" style="margin:0 0 10px">Back up all quotations downloads one file containing your saved collection and business profile. Restore from backup adds or replaces matching quotations; it does not erase unrelated saved quotations.</p>
 <div class="action-buttons">
 <button type="button" class="secondary" id="backupQuotations">Back up all quotations</button>
 <button type="button" class="warning" id="restoreQuotations">Restore from backup</button>
@@ -457,6 +1548,7 @@ Show quantity and unit price in customer quotation
 <thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead>
 <tbody id="quotationLines"></tbody>
 </table>
+<div class="table-fill" aria-hidden="true"></div>
 <div class="totals">
 <div class="total-line"><span>Gross amount</span><strong id="docGross"></strong></div>
 <div class="total-line"><span>Product discounts</span><strong id="docDiscount"></strong></div>
@@ -480,6 +1572,8 @@ Show quantity and unit price in customer quotation
 </section>
 </div>
 
+<button type="button" id="viewToggle">Preview</button>
+
 <script>
 (() => {
 'use strict';
@@ -489,9 +1583,16 @@ const defaults = {
   address: 'Your Business Address\nCity, State – PIN Code',
   phone: '+91 XXXXX XXXXX'
 };
-const COMPANY_KEY = 'amplifonQuotationCompanyDetailsV1';
+const COMPANY_KEY = 'quotationCompanyDetailsV1';
 let companyLogoData = '';
-const TERMS_KEY = 'amplifonQuotationTermsV1';
+// Carry settings saved under the earlier key names across to the new ones.
+try {
+  ['CompanyDetailsV1','TermsV1','ShowQtyPriceV1'].forEach(suffix => {
+    const old = localStorage.getItem('amplifonQuotation' + suffix);
+    if (old !== null && localStorage.getItem('quotation' + suffix) === null) localStorage.setItem('quotation' + suffix, old);
+  });
+} catch (_) {}
+const TERMS_KEY = 'quotationTermsV1';
 const SEQUENCE_KEY = 'quotationSequenceV1';
 let activeQuotationId = null;
 
@@ -522,7 +1623,10 @@ async function browserQuoteRequest(mode, operation) {
 }
 async function saveBrowserQuotation(record) {
   const saved = {...record, id:record.id || `quotation-${Date.now()}`, browserSavedAt:new Date().toISOString()};
+  if ((await allQuotations()).some(r => r.id !== saved.id && String(r.number) === String(saved.number)))
+    throw new Error(`Quotation number ${saved.number} is already used. Change the number and save again.`);
   await browserQuoteRequest('readwrite',store => store.put(saved));
+  commitNumber(saved.number);
   activeQuotationId = saved.id;
   await refreshBrowserQuotations();
   return saved;
@@ -605,21 +1709,45 @@ const addDays = (dateString, days) => {
   d.setDate(d.getDate() + days);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 };
+function fieldValue(field, value) {
+  if (field === 'description' || field === 'mode') return value;
+  if (field === 'discount' && value === '') return null;
+  return Math.max(0, Number(value) || 0);
+}
+function blockNegative(input) {
+  if (input.type === 'number' && Number(input.value) < 0) input.value = 0;
+}
 function calculate(p) {
   const gross = Math.max(0, Number(p.qty)||0) * Math.max(0, Number(p.price)||0);
+  if (p.discount === null) return {gross, discount:0, net:gross};
   let discount = Number(p.discount)||0;
   if (p.mode === 'percent') discount = gross * discount / 100;
   if (p.mode === 'final') discount = gross - discount;
   discount = Math.max(0, Math.min(gross, discount));
   return {gross, discount, net:gross-discount};
 }
-function nextNumber() {
+function storedSequence() {
+  try { return JSON.parse(localStorage.getItem(SEQUENCE_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+async function allQuotations() {
+  return browserQuoteRequest('readonly',store=>store.getAll()).catch(()=>[]);
+}
+async function peekNumber() {
   const year = new Date().getFullYear();
-  let sequence = {};
-  try { sequence = JSON.parse(localStorage.getItem(SEQUENCE_KEY) || '{}'); } catch (_) {}
-  sequence[year] = (Number(sequence[year]) || 0) + 1;
-  localStorage.setItem(SEQUENCE_KEY, JSON.stringify(sequence));
-  return `QT-${year}-${String(sequence[year]).padStart(3,'0')}`;
+  const pattern = new RegExp(`^QT-${year}-(\\d+)$`);
+  let highest = Number(storedSequence()[year]) || 0;
+  (await allQuotations()).forEach(record => {
+    const match = pattern.exec(String(record.number || ''));
+    if (match) highest = Math.max(highest, Number(match[1]));
+  });
+  return `QT-${year}-${String(highest+1).padStart(3,'0')}`;
+}
+function commitNumber(number) {
+  const match = /^QT-(\d{4})-(\d+)$/.exec(String(number || ''));
+  if (!match) return;
+  const sequence = storedSequence();
+  sequence[match[1]] = Math.max(Number(sequence[match[1]]) || 0, Number(match[2]));
+  try { localStorage.setItem(SEQUENCE_KEY, JSON.stringify(sequence)); } catch (_) {}
 }
 function saveCompany() {
   const details = {
@@ -654,6 +1782,31 @@ function loadCompany() {
     }
   } catch (_) {}
 }
+function applyProfile() {
+  fieldsNotFromProfile = false;
+  $('company').value = '';
+  $('address').value = '';
+  $('phone').value = '';
+  let currency = 'INR';
+  try { currency = localStorage.getItem('quotationCurrencyV1') || 'INR'; } catch (_) {}
+  $('currency').value = currency;
+  $('author').value = '';
+  $('role').value = '';
+  companyLogoData = '';
+  $('logoStatus').textContent = 'No logo selected.';
+  loadCompany();
+  loadTerms();
+  $('termsText').value = $('termsText').value.replace('1. This quotation is valid for 15 days from the quotation date, unless stated otherwise.', '1. This quotation is valid until the date shown above, unless stated otherwise.');
+}
+function saveProfileLogo() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(COMPANY_KEY) || '{}');
+    localStorage.setItem(COMPANY_KEY, JSON.stringify({...stored, logo:companyLogoData}));
+  } catch (_) {
+    $('companyStatus').textContent = 'Unable to save the logo in this browser.';
+  }
+  renderDocument();
+}
 function loadTerms() {
   const defaultTerms = getDefaultTerms();
   try {
@@ -673,7 +1826,7 @@ function loadTerms() {
 
 function getDefaultTerms() {
   return [
-    '1. This quotation is valid for 15 days from the quotation date, unless stated otherwise.',
+    '1. This quotation is valid until the date shown above, unless stated otherwise.',
     '2. Prices and availability are subject to confirmation at the time of order.',
     '3. Payment and delivery terms will be agreed upon before order confirmation.',
     '4. Any changes to the quoted requirements, quantities or specifications may affect the final price.'
@@ -725,33 +1878,101 @@ async function importBusinessSettings(file) {
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
     saveCompany();
+    fieldsNotFromProfile = false;
     $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
   } catch (error) {
     $('businessSettingsStatus').textContent = error.message || 'Could not load this business settings file.';
   }
 }
 
+const PRICE_KEY = 'quotationPriceListV1';
+const nameKey = name => String(name || '').trim().replace(/\s+/g,' ').toLowerCase();
+function loadPrices() {
+  try { const list = JSON.parse(localStorage.getItem(PRICE_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; }
+}
+function storePrices(list) {
+  list.sort((a,b) => a.name.localeCompare(b.name));
+  localStorage.setItem(PRICE_KEY, JSON.stringify(list));
+  renderPrices();
+}
+function renderPrices() {
+  const list = loadPrices();
+  $('priceOptions').innerHTML = list.map(i => `<option value="${escapeHtml(i.name)}">${escapeHtml(money(i.price))}</option>`).join('');
+  $('priceItems').innerHTML = list.map((i,n) => `<div class="row" style="padding:5px 0;border-bottom:1px solid #e8edf2;font-size:13px;flex-wrap:nowrap"><span style="flex:1;overflow-wrap:anywhere">${escapeHtml(i.name)}</span><strong>${escapeHtml(money(i.price))}</strong><button type="button" data-price="${n}" aria-label="Delete ${escapeHtml(i.name)}">✕</button></div>`).join('') || '<p class="muted">No products yet.</p>';
+}
+function mergePrices(incoming) {
+  const map = new Map(loadPrices().map(i => [nameKey(i.name), i]));
+  const changes = [];
+  let added = 0;
+  incoming.forEach(item => {
+    if (!item || !nameKey(item.name) || !Number.isFinite(item.price) || item.price < 0) return;
+    const old = map.get(nameKey(item.name));
+    if (!old) added++;
+    else if (old.price !== item.price) changes.push(`${old.name}: ${money(old.price)} → ${money(item.price)}`);
+    map.set(nameKey(item.name), {name:String(item.name).trim().replace(/\s+/g,' '), price:item.price});
+  });
+  const more = changes.length > 10 ? `\n…and ${changes.length-10} more` : '';
+  if (changes.length && !confirm(`Update ${changes.length} price(s)?\n\n${changes.slice(0,10).join('\n')}${more}`)) return null;
+  storePrices([...map.values()]);
+  return {added, updated:changes.length};
+}
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/,'');
+  const first = text.split(/\r?\n/)[0];
+  const sep = first.includes(',') ? ',' : first.includes(';') ? ';' : '\t';
+  const rows = [];
+  let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i+1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"' && cell === '') quoted = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter(r => r.some(v => v.trim()));
+}
+async function importPriceFile(file) {
+  try {
+    const [head = [], ...rows] = parseCsv(await file.text());
+    const headings = head.map(h => h.trim().toLowerCase());
+    const n = headings.indexOf('product_name'), p = headings.indexOf('unit_price');
+    if (n < 0 || p < 0) throw new Error('The first row must have the headings product_name and unit_price.');
+    const good = [];
+    rows.forEach(r => {
+      const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
+      if (String(r[n] || '').trim() && /^\d+(\.\d+)?$/.test(raw)) good.push({name:r[n], price:Number(raw)});
+    });
+    if (!good.length) throw new Error('No valid products found in this file.');
+    const result = mergePrices(good);
+    $('priceStatus').textContent = result ? `${result.added} added, ${result.updated} updated, ${rows.length-good.length} row(s) skipped.` : 'Import cancelled.';
+  } catch (error) { $('priceStatus').textContent = 'Import failed: ' + (error.message || error); }
+}
 function renderProductEditors() {
   $('productEditors').innerHTML = products.map((p, index) => `
     <div class="product-card" data-index="${index}">
       <div class="row"><strong>Product ${index+1}</strong>
         ${products.length > 1 ? `<button type="button" data-remove="${index}">Remove</button>` : ''}
       </div>
-      <div class="field" style="margin-top:9px"><label>Product description</label><input data-field="description" value="${escapeHtml(p.description)}" placeholder="Product description"></div>
+      <div class="field" style="margin-top:9px"><label for="p${index}-description">Product description</label><input id="p${index}-description" data-field="description" list="priceOptions" autocomplete="off" value="${escapeHtml(p.description)}" placeholder="Product description"></div>
       <div class="grid2" style="margin-top:9px">
-        <div class="field"><label>Quantity</label><input data-field="qty" type="number" min="1" step="1" value="${p.qty}"></div>
-        <div class="field"><label class="unit-price-label">Unit price</label><input data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
+        <div class="field"><label for="p${index}-qty">Quantity</label><input id="p${index}-qty" data-field="qty" type="number" min="1" step="1" value="${p.qty}"></div>
+        <div class="field"><label class="unit-price-label" for="p${index}-price">Unit price</label><input id="p${index}-price" data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
       </div>
       <div class="grid2" style="margin-top:9px">
-        <div class="field"><label>Discount method</label>
-          <select data-field="mode">
+        <div class="field"><label for="p${index}-mode">Discount method</label>
+          <select id="p${index}-mode" data-field="mode">
             <option value="amount" ${p.mode==='amount'?'selected':''}>Fixed discount</option>
             <option value="percent" ${p.mode==='percent'?'selected':''}>Discount percentage (%)</option>
             <option value="final" ${p.mode==='final'?'selected':''}>Final line amount</option>
           </select>
         </div>
-        <div class="field"><label class="discount-label">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
-          <input data-field="discount" type="number" min="0" step="0.01" value="${p.discount}">
+        <div class="field"><label class="discount-label" for="p${index}-discount">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
+          <input id="p${index}-discount" data-field="discount" type="number" min="0" step="0.01" value="${p.discount ?? ''}">
           <div class="effective-percent" style="display:${p.mode==='final'?'block':'none'};font-size:12px;color:var(--navy);font-weight:700;margin-top:5px">Discount percentage: 0.00%</div>
         </div>
       </div>
@@ -762,11 +1983,6 @@ function renderProductEditors() {
       </div>
     </div>`).join('');
 }
-function formatTermsForDocument(value) {
-  // Older saved profiles may contain numbered terms in one paragraph.
-  // Split them for display without changing the saved Business Profile text.
-  return String(value || '').replace(/\s+(?=\d+\.\s)/g, '\n').trim();
-}
 function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
@@ -776,7 +1992,6 @@ function renderDocument() {
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
   $('productEditors').querySelectorAll('.discount-label').forEach(el=>{const mode=el.closest('.product-card')?.querySelector('[data-field="mode"]')?.value;el.textContent=mode==='percent'?'Discount (%)':mode==='final'?'Final amount ('+currencyCode+')':'Discount ('+currencyCode+')';});
-  $('docTermsText').textContent = formatTermsForDocument($('termsText').value);
   $('docLogo').src = companyLogoData || '';
   $('docLogo').hidden = !companyLogoData;
   $('docCompany').textContent = $('company').value;
@@ -833,11 +2048,11 @@ function renderDocument() {
   $('editDiscount').textContent = money(discountTotal);
   $('editTotal').textContent = money(netTotal);
 }
-function newQuotation() {
+async function newQuotation() {
+  applyProfile();
   activeQuotationId = null;
-  quotationNumber = nextNumber();
-  $('number').value = quotationNumber;
-  $('currency').value = $('currency').value || localStorage.getItem('quotationCurrencyV1') || 'INR';
+  quotationNumber = '';
+  $('number').value = '';
   $('date').value = localDate();
   $('valid').value = addDays($('date').value, 15);
 
@@ -848,6 +2063,13 @@ function newQuotation() {
   products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
   renderProductEditors();
   renderDocument();
+  markClean();
+  const number = await peekNumber();
+  if (!$('number').value && !activeQuotationId) {
+    quotationNumber = number;
+    $('number').value = number;
+    renderDocument();
+  }
 }
 
 
@@ -876,12 +2098,24 @@ function currentQuotationData() {
       qty: Number(p.qty) || 0,
       price: Number(p.price) || 0,
       mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-      discount: Number(p.discount) || 0
+      discount: p.discount === null ? null : Number(p.discount) || 0
     }))
   };
 }
 
+let cleanSnapshot = '';
+// True while the business fields may differ from the saved profile for a reason the user did not type.
+let fieldsNotFromProfile = false;
+function snapshot() {
+  const data = currentQuotationData();
+  delete data.id;
+  delete data.number;
+  return JSON.stringify(data);
+}
+function markClean() { cleanSnapshot = snapshot(); }
+function isDirty() { return cleanSnapshot !== '' && snapshot() !== cleanSnapshot; }
 function loadQuotation(record) {
+  fieldsNotFromProfile = true;
   activeQuotationId = record.id || `quotation-${Date.now()}`;
   quotationNumber = record.number || '';
   $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
@@ -904,21 +2138,17 @@ function loadQuotation(record) {
   products = Array.isArray(record.products) && record.products.length
     ? record.products.map(p => ({
         description: String(p.description || ''),
-        qty: Number(p.qty) || 1,
+        qty: Math.max(0, Number(p.qty) || 1),
         price: Number(p.price) || 0,
         mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-        discount: Number(p.discount) || 0
+        discount: p.discount === null ? null : Number(p.discount) || 0
       }))
     : [{description:'', qty:1, price:0, mode:'amount', discount:0}];
   renderProductEditors();
   renderDocument();
+  markClean();
 }
 
-async function generateUniqueQuotationNumber(){
- const records=await browserQuoteRequest('readonly',store=>store.getAll()).catch(()=>[]);
- for(let i=0;i<1000;i++){const candidate=nextNumber();if(!records.some(r=>String(r.number)===String(candidate)))return candidate;}
- throw new Error('Could not generate a unique quotation number. Please enter one manually.');
-}
 function safeFilePart(value) {
   return String(value || 'Customer').replace(/[<>:"/\\|?*\x00-\x1F]/g, '-').replace(/\s+/g, ' ').trim().slice(0,70) || 'Customer';
 }
@@ -931,13 +2161,22 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function quotationPayload(record){const clean={...record};delete clean.browserSavedAt;delete clean.sourceFileName;return JSON.stringify(clean,null,2);}
+function hasCustomer() {
+  if ($('customer').value.trim()) return true;
+  $('archiveStatus').textContent = 'Not saved: enter the customer name first.';
+  $('customer').closest('details').open = true;
+  $('customer').focus();
+  return false;
+}
 async function saveQuotation(){
- try{const record=currentQuotationData();if(!record.id)record.id=`quotation-${Date.now()}`;await saveBrowserQuotation(record);$('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';}
+ if(!hasCustomer())return;
+ try{const record=currentQuotationData();if(!record.id)record.id=`quotation-${Date.now()}`;await saveBrowserQuotation(record);markClean();$('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';}
  catch(error){$('archiveStatus').textContent=`Save failed: ${error.message||error}`;}
 }
 async function saveQuotationAs(){
- try{const record=currentQuotationData();record.id=`quotation-${Date.now()}`;record.number=await generateUniqueQuotationNumber();record.date=localDate();record.valid=addDays(record.date,15);
- $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;await saveBrowserQuotation(record);renderDocument();$('archiveStatus').textContent='Saved as a new quotation in browser storage.';}
+ if(!hasCustomer())return;
+ try{const record=currentQuotationData();record.id=`quotation-${Date.now()}`;record.number=await peekNumber();record.date=localDate();record.valid=addDays(record.date,15);
+ $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;await saveBrowserQuotation(record);renderDocument();markClean();$('archiveStatus').textContent='Saved as a new quotation in browser storage.';}
  catch(error){$('archiveStatus').textContent=`Save As failed: ${error.message||error}`;}
 }
 async function deleteQuotation(id){
@@ -956,9 +2195,12 @@ async function deleteQuotation(id){
 async function exportQuotationBackup() {
   try {
     const quotations = await browserQuoteRequest('readonly',store => store.getAll());
-    if (!quotations.length) throw new Error('There are no saved quotations to back up.');
+    if (!quotations.length && !loadPrices().length) throw new Error('There are no saved quotations to back up.');
     const portable=quotations.map(record=>{const clean={...record};delete clean.browserSavedAt;delete clean.sourceFileName;return clean;});
     const backup={format:'QuotationCreatorBackup',version:1,exportedAt:new Date().toISOString(),quotations:portable};
+    const profile=JSON.parse(localStorage.getItem(COMPANY_KEY)||'null');
+    if(profile)backup.profile=profile;
+    backup.priceList=loadPrices();
     const filename = `Quotation-Creator-Backup-${localDate()}.json`;
     downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),filename);
     $('archiveStatus').textContent = `Backup created with ${quotations.length} quotation(s): ${filename}`;
@@ -971,6 +2213,12 @@ async function restoreQuotationBackup(file){
  for(const record of incoming){if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
  const id=record.id||`restore-${Date.now()}-${imported}`;if(byId.has(id)&&!confirm(`Quotation ${record.number} already exists. Replace it with the backup copy?`)){skipped++;continue;}
  const clean={...record,id};delete clean.browserSavedAt;delete clean.sourceFileName;await browserQuoteRequest('readwrite',store=>store.put(clean));imported++;}
+ if(payload.profile&&typeof payload.profile==='object'&&confirm('This backup includes a business profile. Replace the current profile with it?')){
+ localStorage.setItem(COMPANY_KEY,JSON.stringify(payload.profile));
+ if(payload.profile.currency)localStorage.setItem('quotationCurrencyV1',payload.profile.currency);
+ if(!activeQuotationId&&!isDirty()){applyProfile();renderDocument();markClean();}
+ else fieldsNotFromProfile=true;}
+ if(Array.isArray(payload.priceList)&&payload.priceList.length)mergePrices(payload.priceList);
  await refreshBrowserQuotations();$('archiveStatus').textContent=`Restore complete: ${imported} quotation(s) imported or replaced; ${skipped} skipped.`;
  }catch(error){$('archiveStatus').textContent=`Restore failed: ${error.message||error}`;}
 }
@@ -978,14 +2226,18 @@ async function openEditableQuotationFile(file){
  try{const payload=JSON.parse(await file.text()),record=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;
  if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products))throw new Error('Invalid quotation file');
  const existing=await browserQuoteRequest('readonly',store=>store.getAll()),match=existing.find(x=>x.id===record.id||String(x.number)===String(record.number)),item={...record};
- if(match){if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;else{item.id=`quotation-${Date.now()}`;item.number=await generateUniqueQuotationNumber();}}
+ if(match){if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;else{item.id=`quotation-${Date.now()}`;item.number=await peekNumber();}}
  else item.id=item.id||`quotation-${Date.now()}`;
  if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
  delete item.browserSavedAt;delete item.sourceFileName;await saveBrowserQuotation(item);loadQuotation(item);activeQuotationId=item.id;
  }catch(error){$('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;}
 }
 
-$('saveCompany').addEventListener('click', saveCompany);
+$('saveCompany').addEventListener('click', () => {
+  if (fieldsNotFromProfile && !confirm('These fields may show the details saved with an earlier quotation. Replace your Business Profile with them?')) return;
+  saveCompany();
+  fieldsNotFromProfile = false;
+});
 $('restoreTerms').addEventListener('click', restoreDefaultTerms);
 $('exportBusinessSettings').addEventListener('click', exportBusinessSettings);
 $('importBusinessSettings').addEventListener('click', () => $('businessSettingsFile').click());
@@ -1015,11 +2267,11 @@ $('companyLogoFile').addEventListener('change', async event => {
     } else {
       companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
     }
-    saveCompany(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
+    saveProfileLogo(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
   } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
   event.target.value='';
 });
-$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveCompany();$('logoStatus').textContent='Logo removed from the Business Profile.';});
+$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveProfileLogo();$('logoStatus').textContent='Logo removed from the Business Profile.';});
 $('restoreCompany').addEventListener('click', () => {
   $('company').value = defaults.name;
   $('address').value = defaults.address;
@@ -1036,9 +2288,10 @@ $('restoreCompany').addEventListener('click', () => {
 $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
   newQuotation();
-  $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation number has been assigned.';
+  $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation is ready.';
 });
 $('newQuote').addEventListener('click', () => {
+  if (isDirty() && !confirm('Start a new quotation? Unsaved changes will be lost.')) return;
   try {
     newQuotation();
     const status = $('archiveStatus');
@@ -1058,7 +2311,8 @@ $('productEditors').addEventListener('input', event => {
   const field = event.target.dataset.field;
   if (!card || !field) return;
   const product = products[Number(card.dataset.index)];
-  product[field] = ['description','mode'].includes(field) ? event.target.value : Number(event.target.value);
+  blockNegative(event.target);
+  product[field] = fieldValue(field, event.target.value);
   renderDocument(); // Updates values only; does not rebuild the input controls.
 });
 $('productEditors').addEventListener('change', event => {
@@ -1066,8 +2320,15 @@ $('productEditors').addEventListener('change', event => {
   const field = event.target.dataset.field;
   if (!card || !field) return;
   const product = products[Number(card.dataset.index)];
-  product[field] = ['description','mode'].includes(field) ? event.target.value : Number(event.target.value);
+  blockNegative(event.target);
+  product[field] = fieldValue(field, event.target.value);
+  if (field === 'description') {
+    const item = loadPrices().find(i => nameKey(i.name) === nameKey(product.description));
+    if (item) { product.price = item.price; card.querySelector('[data-field="price"]').value = item.price; }
+  }
   if (field === 'mode') {
+    product.discount = null;
+    card.querySelector('[data-field="discount"]').value = '';
     card.querySelector('.discount-label').textContent =
       product.mode === 'percent' ? 'Discount (%)' :
       product.mode === 'final' ? 'Final amount (' + $('currency').value + ')' : 'Discount (' + $('currency').value + ')';
@@ -1087,11 +2348,11 @@ $('productEditors').addEventListener('click', event => {
     renderDocument();
   });
 });
-$('showQtyPrice').checked = localStorage.getItem('amplifonQuotationShowQtyPriceV1') !== 'false';
+$('showQtyPrice').checked = localStorage.getItem('quotationShowQtyPriceV1') !== 'false';
 $('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
 $('showQtyPrice').addEventListener('change', () => {
   try {
-    localStorage.setItem('amplifonQuotationShowQtyPriceV1', String($('showQtyPrice').checked));
+    localStorage.setItem('quotationShowQtyPriceV1', String($('showQtyPrice').checked));
   } catch (_) {}
   renderDocument();
 });
@@ -1114,6 +2375,7 @@ $('exportCurrentQuotation').addEventListener('click', () => {
   const record = currentQuotationData();
   const filename = `${safeFilePart(record.number)} - ${safeFilePart(record.customer)}.json`;
   downloadBlob(new Blob([quotationPayload(record)],{type:'application/json'}),filename);
+  commitNumber(record.number);
   $('archiveStatus').textContent = `Quotation JSON exported: ${filename}`;
 });
 $('importCurrentQuotation').addEventListener('click', () => $('quotationFile').click());
@@ -1130,28 +2392,47 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
-$('printQuoteTop').addEventListener('click', () => {
-  const doc = $('document');
-  // Measure the visible quotation sections themselves. The desktop preview
-  // is a scroll pane, so its scrollHeight is not a reliable print measurement.
-  const sections = Array.from(doc.children).filter(el =>
-    !el.classList.contains('preview-toolbar') &&
-    getComputedStyle(el).display !== 'none'
-  );
-  const contentHeight = sections.reduce((total, el) => {
-    const style = getComputedStyle(el);
-    return total + el.getBoundingClientRect().height +
-      (parseFloat(style.marginTop) || 0) +
-      (parseFloat(style.marginBottom) || 0);
-  }, 0);
-  const printableHeight = (297 - 16) * 96 / 25.4;
-  doc.classList.toggle('print-single-page', contentHeight <= printableHeight);
-  window.print();
+window.addEventListener('beforeunload', event => {
+  if (isDirty()) { event.preventDefault(); event.returnValue = ''; }
 });
 
-loadCompany();
-loadTerms();
+let otherViewScroll = 0;
+$('viewToggle').addEventListener('click', () => {
+  const leaving = window.scrollY;
+  const preview = document.body.classList.toggle('show-preview');
+  $('viewToggle').textContent = preview ? 'Edit' : 'Preview';
+  window.scrollTo(0, otherViewScroll);
+  otherViewScroll = leaving;
+});
+
+$('importPrices').addEventListener('click', () => $('priceFile').click());
+$('priceFile').addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  if (file) importPriceFile(file);
+  event.target.value = '';
+});
+$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['product_name,unit_price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
+$('clearPrices').addEventListener('click', () => {
+  if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
+});
+$('priceItems').addEventListener('click', event => {
+  const index = event.target.dataset.price;
+  if (index === undefined) return;
+  const list = loadPrices();
+  if (!confirm(`Delete ${list[index].name} from the price list?`)) return;
+  list.splice(Number(index), 1);
+  storePrices(list);
+});
+$('currency').addEventListener('change', renderPrices);
+
+$('printQuoteTop').addEventListener('click', () => {
+  commitNumber($('number').value);
+  window.print();
+});
+window.addEventListener('beforeprint', () => commitNumber($('number').value));
+
 refreshBrowserQuotations();
+renderPrices();
 renderProductEditors();
 newQuotation();
 })();
