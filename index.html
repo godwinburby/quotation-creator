@@ -2296,9 +2296,10 @@ function quotationWhatsappMessage() {
   const lines = [];
   const alignedLines = items => {
     const width = Math.max(...items.map(item => item[0].length));
-    return '\\u0060\\u0060\\u0060\\n' +
+    const fence = String.fromCharCode(96).repeat(3);
+    return fence + '\\n' +
       items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\\n') +
-      '\\n\\u0060\\u0060\\u0060';
+      '\\n' + fence;
   };
 
   lines.push('*QUOTATION*');
