@@ -1132,22 +1132,20 @@ $('quotationFile').addEventListener('change', event => {
 
 $('printQuoteTop').addEventListener('click', () => {
   const doc = $('document');
-  // Measure the natural content height, not the desktop preview's fixed
-  // scroll viewport. This decides whether the quotation truly fits on A4.
-  const previous = {
-    height: doc.style.height,
-    minHeight: doc.style.minHeight,
-    maxHeight: doc.style.maxHeight,
-    overflow: doc.style.overflow
-  };
-  doc.style.height = 'auto';
-  doc.style.minHeight = '0';
-  doc.style.maxHeight = 'none';
-  doc.style.overflow = 'visible';
-  const naturalHeight = doc.scrollHeight;
-  Object.assign(doc.style, previous);
+  // Measure the visible quotation sections themselves. The desktop preview
+  // is a scroll pane, so its scrollHeight is not a reliable print measurement.
+  const sections = Array.from(doc.children).filter(el =>
+    !el.classList.contains('preview-toolbar') &&
+    getComputedStyle(el).display !== 'none'
+  );
+  const contentHeight = sections.reduce((total, el) => {
+    const style = getComputedStyle(el);
+    return total + el.getBoundingClientRect().height +
+      (parseFloat(style.marginTop) || 0) +
+      (parseFloat(style.marginBottom) || 0);
+  }, 0);
   const printableHeight = (297 - 16) * 96 / 25.4;
-  doc.classList.toggle('print-single-page', naturalHeight <= printableHeight);
+  doc.classList.toggle('print-single-page', contentHeight <= printableHeight);
   window.print();
 });
 
