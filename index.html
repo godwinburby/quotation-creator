@@ -246,6 +246,8 @@ button:hover{filter:brightness(.96)}
     <button type="button" class="primary" id="newQuote">＋ New quotation</button>
     <button type="button" class="success" id="saveQuotation">Save quotation</button>
     <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
+    <button type="button" class="secondary" id="exportCurrentQuotation">Export JSON</button>
+    <button type="button" class="secondary" id="importCurrentQuotation">Import JSON</button>
     <button type="button" class="danger" id="deleteQuotation">Delete</button>
     <button type="button" class="secondary" id="chooseSaveFolder">Open saved folder (Chrome / Edge)</button>
   </div>
@@ -1297,6 +1299,13 @@ $('openQuotation').addEventListener('click', openBrowserQuotation);
 $('quotationFiles').addEventListener('change', () => { if ($('quotationFiles').value) openBrowserQuotation(); });
 $('saveQuotation').addEventListener('click', saveQuotation);
 $('saveQuotationAs').addEventListener('click', saveQuotationAs);
+$('exportCurrentQuotation').addEventListener('click', () => {
+  const record = currentQuotationData();
+  const filename = `${safeFilePart(record.number)} - ${safeFilePart(record.customer)}.json`;
+  downloadBlob(new Blob([quotationPayload(record)],{type:'application/json'}),filename);
+  $('archiveStatus').textContent = `Quotation JSON exported: ${filename}`;
+});
+$('importCurrentQuotation').addEventListener('click', () => $('quotationFile').click());
 $('deleteQuotation').addEventListener('click', deleteQuotation);
 $('backupQuotations').addEventListener('click', exportQuotationBackup);
 $('restoreQuotations').addEventListener('click', () => $('backupFile').click());
