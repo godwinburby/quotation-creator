@@ -2331,7 +2331,7 @@ function quotationWhatsappMessage() {
   if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
   if (data.phone.trim()) lines.push('Phone: ' + data.phone.trim());
   if (data.address.trim()) lines.push(data.address.trim());
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function whatsappShareUrl(message, phone) {
   const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
