@@ -1568,7 +1568,7 @@ Show quantity and unit price in customer quotation
 <summary><span class="workspace-section-title">Product price list <span class="workspace-section-hint">— Import products and prices from CSV</span></span></summary>
 <div class="workspace-section-content">
 <p class="muted">CSV headings: <strong>Product Name,Unit Price</strong>. You can also use <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
-<div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="priceTemplate">Download template</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
+<div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="exportPrices">Download price list (CSV)</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
 <input type="file" id="priceFile" accept=".csv,text/csv" style="display:none">
 <p class="muted" id="priceStatus" aria-live="polite" style="margin-top:8px"></p>
 
@@ -2636,17 +2636,20 @@ $('priceFile').addEventListener('change', event => {
   if (file) importPriceFile(file);
   event.target.value = '';
 });
-$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['Product Name,Unit Price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
+$('exportPrices').addEventListener('click', () => {
+  const list = loadPrices();
+  if (!list.length) {
+    $('priceStatus').textContent = 'The price list is empty. Import products before downloading it.';
+    return;
+  }
+  const csvCell = value => '"' + String(value ?? '').replace(/"/g,'""') + '"';
+  const csv = [['Product Name','Unit Price'], ...list.map(item=>[item.name,item.price])]
+    .map(row=>row.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(new Blob(['\uFEFF'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}), 'Product-Price-List-'+localDate()+'.csv');
+  $('priceStatus').textContent = 'Downloaded '+list.length+' product(s) as CSV.';
+});
 $('clearPrices').addEventListener('click', () => {
   if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
-});
-$('priceItems').addEventListener('click', event => {
-  const index = event.target.dataset.price;
-  if (index === undefined) return;
-  const list = loadPrices();
-  if (!confirm(`Delete ${list[index].name} from the price list?`)) return;
-  list.splice(Number(index), 1);
-  storePrices(list);
 });
 $('currency').addEventListener('change', renderPrices);
 
