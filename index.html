@@ -69,6 +69,17 @@ button:hover{filter:brightness(.96)}
 
 .business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
 .business-profile-details>summary::-webkit-details-marker{display:none}
+.workspace-section>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
+.workspace-section>summary::-webkit-details-marker{display:none}
+.workspace-section>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue);flex:none}
+.workspace-section>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1;flex:none}
+.workspace-section[open]>summary:after{content:"−"}
+.workspace-section[open]>summary{margin-bottom:12px}
+.workspace-section-title{display:inline}
+.workspace-section-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px}
+.workspace-section-content{min-width:0}
+
+.business-profile-details>summary .business-profile-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px;vertical-align:baseline}
 .business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
 .business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
 .business-profile-details[open]>summary:after{content:"−"}
@@ -115,6 +126,24 @@ button:hover{filter:brightness(.96)}
 
 
 @media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
+
+/* Persistent workspace action bars */
+.editor-toolbar{display:block}
+.preview-toolbar{display:flex}
+@media(min-width:1100px){
+ .editor-toolbar{display:block;position:sticky;top:0;z-index:20;flex:none;background:#f5f8fc;border:1px solid #d6e0ea;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px #172b4d12}
+ .editor-toolbar-main,.editor-toolbar-files{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ .editor-toolbar-main button{flex:1 1 auto;min-width:0;padding:9px 10px}
+ .editor-toolbar-files{margin-top:8px}
+ .editor-toolbar-files label{font-size:11px;font-weight:700;color:#526174;white-space:nowrap}
+ .editor-toolbar-files select{flex:1 1 150px;min-width:120px;padding:8px}
+ .editor-toolbar-files button{padding:8px 10px;white-space:nowrap}
+ .editor-toolbar-status{font-size:11px;color:var(--muted);margin-top:5px}
+ .editor-toolbar-status p{margin:2px 0}
+ .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;margin:0;padding:10px 16px;background:#f5f8fc;border-bottom:1px solid #d6e0ea;box-shadow:0 3px 10px #172b4d10}
+ .preview-toolbar strong{font-size:15px;color:var(--navy)}
+ .preview-toolbar button{padding:9px 13px;white-space:nowrap}
+}
 /* Desktop workspace: clear two-column editor and persistent quotation preview. */
 @media (min-width: 1100px) {
   html, body { height:100%; }
@@ -186,7 +215,7 @@ button:hover{filter:brightness(.96)}
  body *{visibility:hidden!important}
  .app > :not(#document){display:none!important}
  #document,#document *{visibility:visible!important}
- #document .preview-actions{display:none!important}
+ #document .preview-actions,#document .preview-toolbar{display:none!important}
  #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:auto;page-break-after:auto}
  .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
@@ -212,10 +241,27 @@ button:hover{filter:brightness(.96)}
 <div class="app">
 <h1>Quotation Creator</h1>
 
-<div class="editor-workspace">
+<div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
+  <div class="editor-toolbar-main">
+    <button type="button" class="primary" id="chooseSaveFolder">Open saved folder</button>
+    <button type="button" class="secondary" id="newQuote">＋ New quotation</button>
+    <button type="button" class="success" id="saveQuotation">Save quotation</button>
+    <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
+    <button type="button" class="danger" id="deleteQuotation">Delete</button>
+  </div>
+  <div class="editor-toolbar-files">
+    <label for="quotationFiles">Saved quotation</label>
+    <select id="quotationFiles" aria-label="Saved quotation files"><option value="">Choose a saved quotation…</option></select>
+    <button type="button" id="openQuotation" class="secondary" aria-label="Open selected quotation">Open</button>
+    <button type="button" id="refreshQuotationFiles" class="secondary" aria-label="Refresh saved quotations" title="Refresh saved quotations">↻</button>
+    <button type="button" class="secondary" id="changeSaveFolder">Change folder</button>
+  </div>
+  <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
+<p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p></div>
+</div>
 <section class="panel">
 <details class="business-profile-details">
-<summary>Business profile</summary>
+<summary><span class="business-profile-title">Business profile <span class="business-profile-hint">— Company details, logo, currency, terms &amp; signatory</span></span></summary>
 <p class="muted" style="margin:0 0 12px">Set your company details, logo, currency, quotation terms and authorised signatory here. Select <strong>Save Business Profile</strong> to keep your changes in this browser. Use <strong>Export Business Profile JSON</strong> to create a portable backup, or <strong>Import Business Profile JSON</strong> to restore it on this or another device.</p>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
@@ -251,12 +297,14 @@ button:hover{filter:brightness(.96)}
 </section>
 
 <section class="panel">
-<h2>Customer</h2>
+<details class="workspace-section" open>
+<summary><span class="workspace-section-title">Customer <span class="workspace-section-hint">— Quotation dates and customer information</span></span></summary>
+<div class="workspace-section-content">
 <div class="grid2">
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
 <div class="field"><label for="valid">Valid until</label><input id="valid" type="date"></div>
-<div class="field" style="display:flex;align-items:end;gap:7px"><button type="button" class="primary" id="newQuote" style="width:100%">New quotation</button><button type="button" class="danger" id="clearQuote" style="width:100%">Clear quotation</button></div>
+<div class="field" style="display:flex;align-items:end"><button type="button" class="danger" id="clearQuote" style="width:100%">Clear quotation</button></div>
 </div>
 <p class="muted">A new quotation number is assigned when you select “New quotation”.</p>
 <div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
@@ -267,10 +315,15 @@ button:hover{filter:brightness(.96)}
 <div class="field"><label for="age">Age (optional)</label><input id="age" type="number" min="1" placeholder="Age"></div>
 </div>
 </div>
+</div>
+</details>
 </section>
 
 <section class="panel">
-<div class="row"><h2 style="margin:0">Products &amp; pricing</h2><button class="primary" id="addProduct">+ Add product</button></div>
+<details class="workspace-section" open>
+<summary><span class="workspace-section-title">Products &amp; pricing <span class="workspace-section-hint">— Items, quantities, prices and discounts</span></span></summary>
+<div class="workspace-section-content">
+<div class="row" style="justify-content:flex-end"><button class="primary" id="addProduct">+ Add product</button></div>
 <div style="margin-top:12px">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
 <input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
@@ -287,36 +340,29 @@ Show quantity and unit price in customer quotation
 <div class="total-line final-line"><strong>Final quotation amount</strong><strong id="editTotal">₹0.00</strong></div>
 </div>
 </div>
+</details>
 </section>
 
 <section class="panel" id="archivePanel">
-<h2>File Management &amp; Finalisation</h2>
+<details class="workspace-section">
+<summary><span class="workspace-section-title">Backup &amp; maintenance <span class="workspace-section-hint">— Export or restore quotation files</span></span></summary>
+<div class="workspace-section-content">
 <div class="action-buttons">
-<button type="button" class="secondary" id="chooseSaveFolder">Open saved folder</button>
-<button type="button" class="secondary" id="changeSaveFolder">Choose different folder</button>
-<button type="button" class="primary" id="openQuotation">Open quotation</button>
-<button type="button" class="success" id="saveQuotation">Save quotation</button>
-<button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
-</div>
-<div class="row" style="margin-top:10px">
-<select id="quotationFiles" aria-label="Saved quotation files" style="flex:1;min-width:220px">
-<option value="">Choose a saved quotation…</option>
-</select>
-<button type="button" id="refreshQuotationFiles">Refresh list</button>
-</div>
-<div class="action-buttons" style="margin-top:10px">
 <button type="button" class="secondary" id="backupQuotations">Export backup</button>
 <button type="button" class="warning" id="restoreQuotations">Restore backup</button>
-<button type="button" class="danger" id="deleteQuotation">Delete quotation</button>
 </div>
 <input type="file" id="quotationFile" accept=".json,application/json" style="display:none">
 <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
-<p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
-<p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p>
+</div>
+</details>
 </section>
 </div>
 
 <section id="document" class="document">
+<div class="preview-toolbar">
+  <strong>Quotation preview</strong>
+  <button type="button" class="success" id="printQuoteTop">Print / Save as PDF</button>
+</div>
 <header class="doc-header">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
@@ -364,7 +410,7 @@ Show quantity and unit price in customer quotation
 </div>
 <section class="customer-acceptance"><strong>CUSTOMER ACCEPTANCE</strong><p>I/We accept this quotation and agree to the terms and conditions stated above.</p><div class="acceptance-lines"><div><span>Customer signature</span></div><div><span>Name</span></div><div><span>Date</span></div></div></section>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
-<div class="preview-actions"><button class="primary" id="printQuote">Print / Save as PDF</button><p class="muted">Save the PDF alongside your quotation JSON if you wish.</p></div>
+
 </section>
 </div>
 
@@ -1270,7 +1316,7 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
-$('printQuote').addEventListener('click', () => window.print());
+$('printQuoteTop').addEventListener('click', () => window.print());
 
 loadCompany();
 loadTerms();
