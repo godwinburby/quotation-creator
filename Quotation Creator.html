@@ -95,60 +95,67 @@ button:hover{filter:brightness(.96)}
 @media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
 
 
-/* Desktop workspace: keep the editor and live quotation preview in one viewport. */
+/* Desktop workspace: clear two-column editor and persistent quotation preview. */
 @media (min-width: 1100px) {
   html, body { height:100%; }
-  body { height:100vh; min-height:620px; padding:12px; overflow:hidden; }
+  body { height:100vh; min-height:620px; padding:14px 18px; overflow:hidden; }
   .app {
-    max-width:none;
-    height:calc(100vh - 24px);
+    max-width:1600px;
+    height:calc(100vh - 28px);
     display:grid;
-    grid-template-columns:minmax(220px, .78fr) minmax(410px, 1.35fr) minmax(390px, 1.2fr);
-    grid-template-rows:auto repeat(4, minmax(0, 1fr));
-    gap:10px;
+    grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+    grid-template-rows:auto minmax(0, 1fr);
+    gap:14px;
     overflow:hidden;
   }
-  .app > h1 { grid-column:1 / -1; grid-row:1; margin:0; padding:0 0 8px; }
-  .app > section.panel, .app > #document { min-width:0; min-height:0; margin:0; }
-  .app > section.panel { padding:11px; overflow-y:auto; overscroll-behavior:contain; }
-  .app > section.panel h2 { margin-bottom:8px; }
-  .app > section.panel input, .app > section.panel textarea, .app > section.panel select { padding:6px 7px; }
-  .app > section.panel .field[style*="margin-top:10px"] { margin-top:6px !important; }
-  .app > section.panel .action-group { padding:8px; margin-top:7px; }
-  .app > section.panel .action-buttons { gap:5px; }
-  .app > section.panel .action-buttons button { min-width:0; flex:1 1 42%; padding:7px 8px; }
-  .app > section.panel .row { gap:6px; }
-  .app > section.panel p { margin-top:5px; margin-bottom:5px; }
-  .app > section.panel:nth-child(2) { grid-column:1; grid-row:2; }
-  .app > section.panel:nth-child(3) { grid-column:1; grid-row:3; }
-  .app > section.panel:nth-child(4) { grid-column:1; grid-row:4; }
-  .app > section.panel:nth-child(5) { grid-column:2; grid-row:2; }
-  .app > section.panel:nth-child(6) { grid-column:2; grid-row:3; }
-  .app > #document { grid-column:3; grid-row:2 / 6; overflow-y:auto; overscroll-behavior:contain; }
-  .app > section.panel:nth-child(8) { grid-column:2; grid-row:4; }
-  .app > section.panel:nth-child(9) { grid-column:1; grid-row:5; }
-  .app > section.panel:nth-child(10) { grid-column:2; grid-row:5; }
-  .app > #document .doc-header { padding:17px 20px 13px; min-height:0; }
-  .app > #document .doc-company { font-size:20px; }
-  .app > #document .doc-title { padding:12px 20px 9px; }
-  .app > #document .doc-title strong { font-size:21px; }
-  .app > #document .doc-meta { margin:0 20px 10px; padding:8px 10px; }
-  .app > #document .prepared { margin:0 20px 11px; padding:9px 11px; }
-  .app > #document .qtable { width:calc(100% - 40px); margin:0 20px 10px; font-size:10px; }
-  .app > #document .qtable th, .app > #document .qtable td { padding:7px 5px; }
-  .app > #document > .totals { margin:0 20px 10px auto; }
-  .app > #document .terms { margin:10px 20px 0; padding-top:9px; font-size:11px; }
-  .app > #document .thanks { margin:10px 20px 0; padding:8px 10px; }
-  .app > #document .signature-row { margin:9px 20px 0; }
-  .app > #document .signline { margin-top:25px; }
-  .app > #document .doc-footer { margin:10px 20px 0; padding:7px 0 10px; }
+  .app > h1 { grid-column:1 / -1; grid-row:1; margin:0; padding:2px 0 10px; }
+  .editor-workspace {
+    grid-column:1; grid-row:2;
+    min-width:0; min-height:0;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:0 7px 14px 0;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .editor-workspace > section.panel {
+    flex:none; min-width:0; margin:0;
+    padding:15px 16px;
+    overflow:visible;
+  }
+  .editor-workspace > section.panel h2 { margin-bottom:10px; }
+  .editor-workspace > section.panel input,
+  .editor-workspace > section.panel textarea,
+  .editor-workspace > section.panel select { padding:8px 9px; }
+  .editor-workspace > section.panel .action-group { padding:10px; margin-top:8px; }
+  .editor-workspace > section.panel .action-buttons { gap:7px; }
+  .editor-workspace > section.panel .action-buttons button { min-width:120px; flex:1 1 auto; }
+  .editor-workspace > section.panel .row { gap:8px; }
+  .app > #document {
+    grid-column:2; grid-row:2;
+    min-width:0; min-height:0; height:100%;
+    margin:0; overflow-y:auto; overscroll-behavior:contain;
+    position:sticky; top:0; align-self:start;
+  }
+  .app > #document .doc-header { padding:22px 24px 16px; min-height:0; }
+  .app > #document .doc-company { font-size:22px; }
+  .app > #document .doc-title { padding:14px 24px 11px; }
+  .app > #document .doc-title strong { font-size:23px; }
+  .app > #document .doc-meta { margin:0 24px 12px; padding:10px 12px; }
+  .app > #document .prepared { margin:0 24px 13px; padding:11px 13px; }
+  .app > #document .qtable { width:calc(100% - 48px); margin:0 24px 13px; font-size:11px; }
+  .app > #document .qtable th, .app > #document .qtable td { padding:9px 6px; }
+  .app > #document > .totals { margin:0 24px 13px auto; }
+  .app > #document .terms { margin:13px 24px 0; padding-top:11px; font-size:11px; }
+  .app > #document .thanks { margin:13px 24px 0; padding:10px 12px; }
+  .app > #document .signature-row { margin:12px 24px 0; }
+  .app > #document .signline { margin-top:34px; }
+  .app > #document .doc-footer { margin:13px 24px 0; padding:9px 0 12px; }
 }
 @media (min-width: 1100px) and (max-height: 760px) {
-  .app > section.panel { padding:8px; }
-  .app > section.panel h2 { font-size:13px; }
-  .app > #document .doc-header { padding-top:12px; padding-bottom:9px; }
-  .app > #document .prepared { padding:7px 9px; }
-  .app > #document .terms { font-size:10px; line-height:1.45; }
+  .editor-workspace { gap:9px; }
+  .editor-workspace > section.panel { padding:11px 13px; }
+  .app > #document .doc-header { padding-top:15px; padding-bottom:11px; }
+  .app > #document .prepared { padding:8px 11px; }
+  .app > #document .terms { font-size:10.5px; line-height:1.5; }
 }
 
 @media print{
@@ -182,6 +189,7 @@ button:hover{filter:brightness(.96)}
 <div class="app">
 <h1>Quotation Creator</h1>
 
+<div class="editor-workspace">
 <section class="panel">
 <h2>Company details</h2>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
@@ -257,6 +265,8 @@ Show quantity and unit price in customer quotation
 </div>
 </div>
 </section>
+
+</div>
 
 <section id="document" class="document">
 <header class="doc-header">
