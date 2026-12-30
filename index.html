@@ -2162,7 +2162,7 @@ function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
   const currencyCode=$('currency').value || 'INR';
-  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount','Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{const labels={3:'Unit Price',4:'Amount',5:'Discount',7:'Net'};if(labels[index])th.textContent=labels[index]+' ('+currencyCode+')';});
   $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
