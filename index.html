@@ -483,6 +483,61 @@ function withQuotationMetadata(record, previous=null) {
   return saved;
 }
 async function saveBrowserQuotation(record) {
+const SYNC_META_KEY = 'quotationCreatorSyncMetaV2';
+function readSyncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"baselines":{},"tombstones":{}}'); } catch (_) { return {baselines:{},tombstones:{}}; } }
+function writeSyncMeta(meta) { localStorage.setItem(SYNC_META_KEY,JSON.stringify(meta)); }
+function rememberCommon(record) {
+  const meta=readSyncMeta(); meta.baselines[record.id]={contentHash:quotationFingerprint(record),revision:Number(record.revision||1),record:JSON.parse(JSON.stringify(record)),syncedAt:new Date().toISOString()};
+  delete meta.tombstones[record.id]; writeSyncMeta(meta);
+}
+async function writeFolderRecord(record, filename=null) {
+  if (!quotationFolderHandle) return {mirrored:false,reason:'No folder connected'};
+  const permission=await quotationFolderHandle.queryPermission({mode:'readwrite'});
+  if(permission!=='granted') return {mirrored:false,reason:'Folder permission required'};
+  const name=filename || record.sourceFileName || (safeFilePart(record.number)+' - '+safeFilePart(record.customer)+'.json');
+  const handle=await quotationFolderHandle.getFileHandle(name,{create:true});
+  const writable=await handle.createWritable(); await writable.write(quotationPayload(record)); await writable.close();
+  record.sourceFileName=name; return {mirrored:true,filename:name};
+}
+async function mirrorManagerSave(record,{asNew=false}={}) {
+  const saved=await saveBrowserQuotation(record);
+  try {
+    const result=await writeFolderRecord(saved,asNew?null:(activeQuotationFileName||saved.sourceFileName||null));
+    if(result.mirrored) { activeQuotationFileName=result.filename; rememberCommon(saved); $('archiveStatus').textContent='Saved in browser storage and mirrored to '+quotationFolderHandle.name+'.'; }
+    else $('archiveStatus').textContent='Saved in browser storage. Folder mirror pending: '+result.reason+'. Use Review & synchronise folder when access is restored.';
+  } catch(error) { $('archiveStatus').textContent='Saved in browser storage. Folder mirror pending: '+(error.message||error)+'.'; }
+  return saved;
+}
+async function mirrorManagerImport(record) {
+  const safe={...record,id:record.id||('import-'+Date.now()+'-'+Math.random().toString(36).slice(2,7))};
+  const existing=await browserQuoteRequest('readonly',store=>store.get(safe.id));
+  if(existing && quotationFingerprint(existing)!==quotationFingerprint(safe)) {
+    if(!confirm('A quotation with this ID already exists. Replace the browser copy with the imported version?')) return null;
+  }
+  return await mirrorManagerSave(safe);
+}
+async function mirrorManagerDelete(id) {
+  const record=await browserQuoteRequest('readonly',store=>store.get(id));
+  if(!record) throw new Error('Quotation not found in browser storage.');
+  const meta=readSyncMeta();
+  meta.tombstones[id]={id,number:record.number,deletedAt:new Date().toISOString(),revision:Number(record.revision||1)+1,source:'browser'};
+  writeSyncMeta(meta);
+  await browserQuoteRequest('readwrite',store=>store.delete(id));
+  let folderRemoved=false, pending=false;
+  if(quotationFolderHandle) {
+    try {
+      if(await quotationFolderHandle.queryPermission({mode:'readwrite'})!=='granted') pending=true;
+      else {
+        const filename=record.sourceFileName||activeQuotationFileName||(safeFilePart(record.number)+' - '+safeFilePart(record.customer)+'.json');
+        try { await quotationFolderHandle.removeEntry(filename); folderRemoved=true; } catch(error) { if(error.name!=='NotFoundError') pending=true; }
+      }
+    } catch (_) { pending=true; }
+  } else pending=true;
+  await refreshBrowserQuotations();
+  return {record,folderRemoved,pending};
+}
+
+
   const id = record.id || 'quotation-' + Date.now();
   const previous = await browserQuoteRequest('readonly',store => store.get(id)).catch(() => null);
   const saved = {...withQuotationMetadata(record,previous),browserSavedAt:new Date().toISOString()};
@@ -516,60 +571,41 @@ async function refreshBrowserQuotations() {
   }
 }
 async function syncQuotationFolder() {
-  if (!quotationFolderHandle) {
-    $('folderStatus').textContent = 'Connect a folder before synchronising.';
-    return;
-  }
+  if(!quotationFolderHandle){$('folderStatus').textContent='Connect a folder before synchronising.';return;}
   try {
-    const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
-    if (permission !== 'granted') {
-      $('folderStatus').textContent = 'Folder permission is not available. Click Open saved folder to reconnect.';
-      return;
+    if(await quotationFolderHandle.queryPermission({mode:'readwrite'})!=='granted'){$('folderStatus').textContent='Folder permission is not available. Reconnect the folder first.';return;}
+    const browserRecords=await browserQuoteRequest('readonly',store=>store.getAll());
+    const folderRecords=[];
+    for await(const [name,handle] of quotationFolderHandle.entries()){
+      if(handle.kind!=='file'||!name.toLowerCase().endsWith('.json'))continue;
+      try{const payload=JSON.parse(await(await handle.getFile()).text());const r=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;if(r&&r.number&&Array.isArray(r.products))folderRecords.push({...r,id:r.id||'legacy-'+name,sourceFileName:name});}catch(_){}
     }
-    const browserRecords = await browserQuoteRequest('readonly',store => store.getAll());
-    const folderRecords = [];
-    for await (const [name,handle] of quotationFolderHandle.entries()) {
-      if (handle.kind !== 'file' || !name.toLowerCase().endsWith('.json')) continue;
-      try {
-        const payload = JSON.parse(await (await handle.getFile()).text());
-        const record = payload && payload.format === 'AmplifonEditableQuotation' ? payload.quotation : payload;
-        if (record && record.number && Array.isArray(record.products)) folderRecords.push({...record,id:record.id || 'folder-' + name,sourceFileName:name});
-      } catch (_) {}
+    const backup={format:'QuotationCreatorPreSyncBackup',version:2,createdAt:new Date().toISOString(),browserRecords,folderRecords,syncMeta:readSyncMeta()};
+    downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'Quotation-Creator-PreSync-'+localDate()+'.json');
+    const meta=readSyncMeta(), bm=new Map(browserRecords.map(r=>[r.id,r])), fm=new Map(folderRecords.map(r=>[r.id,r]));
+    let toFolder=0,toBrowser=0,deleted=0,conflicts=0,unchanged=0;
+    for(const [id,tomb] of Object.entries(meta.tombstones||{})){
+      const f=fm.get(id); if(f){const name=f.sourceFileName;await quotationFolderHandle.removeEntry(name);deleted++;} 
     }
-    const backup = {format:'QuotationCreatorPreSyncBackup',version:1,createdAt:new Date().toISOString(),browserRecords,folderRecords};
-    downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}), 'Quotation-Creator-PreSync-' + localDate() + '.json');
-    const byKey = record => String(record.id || ('number-' + record.number));
-    const browserMap = new Map(browserRecords.map(r=>[byKey(r),r]));
-    const folderMap = new Map(folderRecords.map(r=>[byKey(r),r]));
-    let copiedToFolder=0, copiedToBrowser=0, conflicts=0;
-    const keys = new Set([...browserMap.keys(),...folderMap.keys()]);
-    for (const key of keys) {
-      const b=browserMap.get(key), f=folderMap.get(key);
-      if (b && !f) {
-        const filename = b.sourceFileName || (safeFilePart(b.number) + ' - ' + safeFilePart(b.customer) + '.json');
-        const h=await quotationFolderHandle.getFileHandle(filename,{create:true});
-        const w=await h.createWritable(); await w.write(quotationPayload(b)); await w.close(); copiedToFolder++;
-      } else if (!b && f) {
-        await browserQuoteRequest('readwrite',store=>store.put({...f,sourceFileName:f.sourceFileName || null,browserSavedAt:new Date().toISOString()})); copiedToBrowser++;
-      } else if (b && f) {
-        const clean = r => { const x={...r}; delete x.sourceFileName; delete x.browserSavedAt; return JSON.stringify(x); };
-        if (clean(b) !== clean(f)) {
-          conflicts++;
-          const keepFolder = confirm('Conflict for quotation ' + b.number + '. Choose OK to keep the folder version, or Cancel to keep the browser version. A pre-sync backup has been downloaded.');
-          if (keepFolder) await browserQuoteRequest('readwrite',store=>store.put({...f,sourceFileName:f.sourceFileName,browserSavedAt:new Date().toISOString()}));
-          else {
-            const filename=f.sourceFileName || (safeFilePart(b.number) + ' - ' + safeFilePart(b.customer) + '.json');
-            const h=await quotationFolderHandle.getFileHandle(filename,{create:true});
-            const w=await h.createWritable(); await w.write(quotationPayload(b)); await w.close();
-          }
-        }
+    for(const id of new Set([...bm.keys(),...fm.keys()])){
+      if(meta.tombstones?.[id])continue;
+      const b=bm.get(id),f=fm.get(id),base=meta.baselines?.[id];
+      if(b&&!f){if(base && quotationFingerprint(b)===base.contentHash){conflicts++;if(!confirm('The folder copy of '+b.number+' is missing, but the browser copy matches the last common version. Restore it to the folder?'))continue;}const wr=await writeFolderRecord(b);if(wr.mirrored){rememberCommon(b);toFolder++;}}
+      else if(!b&&f){if(base){conflicts++;if(!confirm('The browser copy of '+f.number+' is missing but a last common version exists. Import the folder copy? Cancel leaves it for manual review.'))continue;}await browserQuoteRequest('readwrite',store=>store.put({...f,browserSavedAt:new Date().toISOString()}));rememberCommon(f);toBrowser++;}
+      else if(b&&f){
+        const bh=quotationFingerprint(b),fh=quotationFingerprint(f),baseHash=base?.contentHash;
+        if(bh===fh){rememberCommon(b);unchanged++;continue;}
+        if(baseHash && bh===baseHash){const wr=await writeFolderRecord(b,f.sourceFileName);if(wr.mirrored){rememberCommon(b);toFolder++;}continue;}
+        if(baseHash && fh===baseHash){await browserQuoteRequest('readwrite',store=>store.put({...f,browserSavedAt:new Date().toISOString()}));rememberCommon(f);toBrowser++;continue;}
+        conflicts++;
+        const choice=confirm('Both copies of quotation '+b.number+' differ from the last common version (or no baseline exists). OK keeps the folder version; Cancel keeps the browser version.');
+        if(choice){await browserQuoteRequest('readwrite',store=>store.put({...f,browserSavedAt:new Date().toISOString()}));rememberCommon(f);toBrowser++;}
+        else {const wr=await writeFolderRecord(b,f.sourceFileName);if(wr.mirrored){rememberCommon(b);toFolder++;}}
       }
     }
     await refreshBrowserQuotations();
-    $('folderStatus').textContent = 'Synchronisation complete. Browser → folder: ' + copiedToFolder + '; folder → browser: ' + copiedToBrowser + '; conflicts reviewed: ' + conflicts + '. Missing files were treated as additions, not deletions. Pre-sync backup downloaded.';
-  } catch(error) {
-    $('folderStatus').textContent = 'Synchronisation incomplete: ' + (error.message || error) + '. Browser records were retained; review the pre-sync backup if needed.';
-  }
+    $('folderStatus').textContent='Sync finished. Browser → folder: '+toFolder+'; folder → browser: '+toBrowser+'; tombstones applied: '+deleted+'; conflicts reviewed: '+conflicts+'; unchanged: '+unchanged+'. Pre-sync backup downloaded.';
+  }catch(error){$('folderStatus').textContent='Synchronisation incomplete: '+(error.message||error)+'. No browser records were intentionally discarded.';}
 }
 async function openBrowserQuotation() {
   const id = $('quotationFiles').value;
@@ -1117,69 +1153,26 @@ function quotationPayload(record) {
   },null,2);
 }
 async function saveQuotation() {
-  try {
-    const record = currentQuotationData();
-    if (!record.id) record.id = `quotation-${Date.now()}`;
-    const saved = await saveBrowserQuotation(record);
-    const filename = `${safeFilePart(saved.number)} - ${safeFilePart(saved.customer)}.json`;
-    if (quotationFolderHandle) {
-      try {
-        const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
-        if (permission === 'granted') {
-          const handle = activeQuotationFileHandle || await quotationFolderHandle.getFileHandle(filename,{create:true});
-          const writable = await handle.createWritable();
-          await writable.write(quotationPayload(saved)); await writable.close();
-          activeQuotationFileHandle = handle; activeQuotationFileName = handle.name || filename;
-          $('archiveStatus').textContent = `Saved in browser storage and ${quotationFolderHandle.name}.`;
-          await refreshQuotationFiles();
-          return;
-        }
-      } catch (_) { /* Browser storage remains the primary saved copy. */ }
-    }
-    $('archiveStatus').textContent = 'Saved in this browser. Export JSON for a portable copy or open a folder in Chrome / Edge.';
-  } catch (error) {
-    $('archiveStatus').textContent = `Save failed: ${error.message || error}`;
-  }
+  try { const record=currentQuotationData(); if(!record.id)record.id='quotation-'+Date.now(); await mirrorManagerSave(record); }
+  catch(error){$('archiveStatus').textContent='Save failed: '+(error.message||error);}
 }
 async function saveQuotationAs() {
   try {
-    const record = currentQuotationData();
-    record.id = `quotation-${Date.now()}`;
-    record.number = await generateUniqueQuotationNumber();
-    record.date = localDate();
-    record.valid = addDays(record.date,15);
-    $('number').value = record.number; $('date').value = record.date; $('valid').value = record.valid;
-    activeQuotationFileHandle = null; activeQuotationFileName = null;
-    const saved = await saveBrowserQuotation(record);
-    const filename = `${safeFilePart(saved.number)} - ${safeFilePart(saved.customer)}.json`;
-    if (quotationFolderHandle) {
-      try {
-        if (await quotationFolderHandle.queryPermission({mode:'readwrite'}) === 'granted') {
-          const handle = await quotationFolderHandle.getFileHandle(filename,{create:true});
-          const writable = await handle.createWritable(); await writable.write(quotationPayload(saved)); await writable.close();
-          activeQuotationFileHandle = handle; activeQuotationFileName = handle.name || filename;
-        }
-      } catch (_) {}
-    }
-    renderDocument();
-    $('archiveStatus').textContent = 'Saved as a new quotation in browser storage. Export JSON for a portable copy.';
-  } catch (error) { $('archiveStatus').textContent = `Save As failed: ${error.message || error}`; }
+    const record=currentQuotationData();record.id='quotation-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+    record.number=await generateUniqueQuotationNumber();record.date=localDate();record.valid=addDays(record.date,15);
+    $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;
+    activeQuotationFileHandle=null;activeQuotationFileName=null;
+    await mirrorManagerSave(record,{asNew:true});renderDocument();
+  }catch(error){$('archiveStatus').textContent='Save As failed: '+(error.message||error);}
 }
 async function deleteQuotation() {
-  const id = activeQuotationId || $('quotationFiles').value;
-  if (!id) { $('archiveStatus').textContent = 'Select or open a saved quotation before deleting.'; return; }
-  if (!confirm('Permanently delete this saved quotation from browser storage?')) return;
-  try {
-    const record = await browserQuoteRequest('readonly',store => store.get(id));
-    await browserQuoteRequest('readwrite',store => store.delete(id));
-    if (quotationFolderHandle && activeQuotationFileName) {
-      try { await quotationFolderHandle.removeEntry(activeQuotationFileName); } catch (_) {}
-    }
-    activeQuotationId = null; activeQuotationFileHandle = null; activeQuotationFileName = null;
-    await refreshBrowserQuotations();
-    newQuotation();
-    $('archiveStatus').textContent = `Deleted ${record?.number || 'quotation'} from browser storage. Any separately downloaded JSON copy is unchanged.`;
-  } catch (error) { $('archiveStatus').textContent = `Delete failed: ${error.message || error}`; }
+  const id=activeQuotationId||$('quotationFiles').value;
+  if(!id){$('archiveStatus').textContent='Select or open a saved quotation before deleting.';return;}
+  if(!confirm('Delete this quotation from browser storage and mark its folder copy for deletion?'))return;
+  try{
+    const result=await mirrorManagerDelete(id);activeQuotationId=null;activeQuotationFileHandle=null;activeQuotationFileName=null;newQuotation();
+    $('archiveStatus').textContent='Deleted '+(result.record.number||'quotation')+' from browser storage.'+(result.pending?' Folder deletion is pending; its tombstone prevents resurrection.':result.folderRemoved?' Folder copy also deleted.':' No folder copy existed.');
+  }catch(error){$('archiveStatus').textContent='Delete failed: '+(error.message||error);}
 }
 async function exportQuotationBackup() {
   try {
@@ -1192,20 +1185,18 @@ async function exportQuotationBackup() {
   } catch (error) { $('archiveStatus').textContent = `Backup failed: ${error.message || error}`; }
 }
 async function restoreQuotationBackup(file) {
-  try {
-    const payload = JSON.parse(await file.text());
-    const incoming = payload && payload.format === 'QuotationCreatorBackup' ? payload.quotations :
-      (Array.isArray(payload) ? payload : payload.quotations);
-    if (!Array.isArray(incoming)) throw new Error('This is not a recognised quotation backup.');
-    let restored = 0, skipped = 0;
-    for (const record of incoming) {
-      if (!record || typeof record !== 'object' || !record.number || !Array.isArray(record.products)) { skipped++; continue; }
-      const safe = {...record,id:record.id || `restore-${Date.now()}-${restored}`};
-      await browserQuoteRequest('readwrite',store => store.put(safe)); restored++;
+  try{
+    const payload=JSON.parse(await file.text());
+    const incoming=payload&&payload.format==='QuotationCreatorBackup'?payload.quotations:(Array.isArray(payload)?payload:payload.quotations);
+    if(!Array.isArray(incoming))throw new Error('This is not a recognised quotation backup.');
+    let restored=0,skipped=0;
+    for(const record of incoming){
+      if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
+      await mirrorManagerImport(record);restored++;
     }
     await refreshBrowserQuotations();
-    $('archiveStatus').textContent = `Restore complete: ${restored} quotation(s) imported into browser storage; ${skipped} invalid item(s) skipped.`;
-  } catch (error) { $('archiveStatus').textContent = `Restore failed: ${error.message || error}`; }
+    $('archiveStatus').textContent='Restore complete: '+restored+' quotation(s) processed through browser storage and folder mirror; '+skipped+' invalid item(s) skipped.';
+  }catch(error){$('archiveStatus').textContent='Restore failed: '+(error.message||error);}
 }
 async function refreshQuotationFiles() {
   if (!quotationFolderHandle) return;
@@ -1248,11 +1239,14 @@ async function openEditableQuotationFile(file,handle=null) {
     }
     if (!confirm(`Open ${record.number}${record.customer ? ' for ' + record.customer : ''}? Any unsaved changes currently on screen will be replaced.`)) return;
     const item = {...record,id:record.id || `file-${Date.now()}`};
-    if (!item.revision) { item.revision = 1; item.updatedAt = payload?.savedAt || new Date(file.lastModified || Date.now()).toISOString(); item.updatedBy = 'legacy-import'; item.contentHash = quotationFingerprint(item); }
-    loadQuotation(item);
-    activeQuotationFileHandle = handle;
-    activeQuotationFileName = handle ? handle.name : null;
-    $('archiveStatus').textContent = `Opened ${file.name}. Save quotation will update this same JSON file.`;
+    if (!item.revision) { item.revision=1;item.updatedAt=payload?.savedAt||new Date(file.lastModified||Date.now()).toISOString();item.updatedBy='legacy-import';item.contentHash=quotationFingerprint(item); }
+    const imported=await mirrorManagerImport(item);
+    if(!imported)return;
+    loadQuotation(imported);
+    activeQuotationFileHandle=handle;
+    activeQuotationFileName=handle?handle.name:imported.sourceFileName||null;
+    activeQuotationId=imported.id;
+    $('archiveStatus').textContent=`Imported and opened ${file.name}; browser storage is primary and folder mirroring was attempted.`;
   } catch (_) {
     $('archiveStatus').textContent = 'Could not open this file. Select a valid quotation JSON file created by this app.';
   }
