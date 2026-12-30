@@ -498,10 +498,15 @@ function managerSearchMatches(value, query) {
  // Plain text is a substring search; * matches any characters and ? matches one.
  if(!/[*?]/.test(term))return text.includes(term);
  let pattern='';
+ const special='\\\\^$.*+?()[]{}|';
  for(const char of term){
   if(char==='*')pattern+='.*';
   else if(char==='?')pattern+='.';
-  else pattern+=char.replace(/[.*+?^${}()|[\]\\]/g,'\\function renderQuotationManager(records) {
+  else {if(special.includes(char))pattern+='\\\\';pattern+=char;}
+ }
+ return new RegExp('.*'+pattern+'.*','u').test(text);
+}
+function renderQuotationManager(records) {
  const query=String($('quotationSearch')?.value||'').trim().toLocaleLowerCase();
  const filtered=records.filter(record=>[record.number,record.customer].some(value=>String(value||'').toLocaleLowerCase().includes(query)));');
  }
