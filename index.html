@@ -600,7 +600,9 @@ async function syncQuotationFolder() {
     const bm=new Map(browserRecords.map(r=>[r.id,r])), fm=new Map(folderRecords.map(r=>[r.id,r]));
     let toFolder=0,toBrowser=0,deleted=0,conflicts=0,unchanged=0;
     for(const [id,tomb] of Object.entries(meta.tombstones||{})){
-      const f=fm.get(id); if(f){const name=f.sourceFileName;await quotationFolderHandle.removeEntry(name);deleted++;} 
+      if(bm.has(id)) await browserQuoteRequest('readwrite',store=>store.delete(id));
+      const folderCopy=fm.get(id);
+      if(folderCopy){const name=folderCopy.sourceFileName;try{await quotationFolderHandle.removeEntry(name);deleted++;}catch(error){if(error.name!=='NotFoundError')throw error;}}
     }
     for(const id of new Set([...bm.keys(),...fm.keys()])){
       if(meta.tombstones?.[id])continue;
