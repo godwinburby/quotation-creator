@@ -60,9 +60,11 @@ button:hover{filter:brightness(.96)}
 .doc-footer{text-align:center;border-top:1px solid var(--navy);padding-top:9px;margin-top:16px;font-size:12px}
 @media(max-width:650px){body{padding:10px}.panel{padding:13px}.action-buttons button{flex:1 1 100%;min-width:0}.grid2{grid-template-columns:1fr}.document{padding:14px}.doc-company{font-size:17px}.qtable{font-size:9px}.qtable th,.qtable td{padding:6px 3px}.calc{font-size:10px}.calc strong{font-size:12px}}
 
-.business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0}
+.business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
 .business-profile-details>summary::-webkit-details-marker{display:none}
 .business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
+.business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
+.business-profile-details[open]>summary:after{content:"−"}
 .business-profile-details[open]>summary{margin-bottom:12px}
 .business-profile-details:not([open])>summary{margin:0}
 /* Corporate quotation document theme: navy, teal and restrained gold */
