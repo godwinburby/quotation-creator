@@ -259,6 +259,7 @@ button:hover{filter:brightness(.96)}
     <button type="button" class="secondary" id="changeSaveFolder">Change folder</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Browser storage is the default. Choose a folder for direct saving in Chrome or Edge.</p>
+<button type="button" class="secondary" id="syncQuotationFolder">Review &amp; synchronise folder</button>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p></div>
 </div>
 <section class="panel">
@@ -468,25 +469,8 @@ async function refreshBrowserQuotations() {
   if (!select) return;
   const previous = activeQuotationId || select.value;
   try {
-    let folderCount = 0;
-    let folderWarning = '';
-    if (quotationFolderHandle) {
-      try {
-        for await (const [name,handle] of quotationFolderHandle.entries()) {
-          if (handle.kind !== 'file' || !name.toLowerCase().endsWith('.json')) continue;
-          try {
-            const payload = JSON.parse(await (await handle.getFile()).text());
-            const record = payload && payload.format === 'AmplifonEditableQuotation' ? payload.quotation : payload;
-            if (!record || typeof record !== 'object' || !record.number || !Array.isArray(record.products)) continue;
-            const id = record.id || ('folder-' + name);
-            await browserQuoteRequest('readwrite',store => store.put({...record,id,sourceFileName:name,browserSavedAt:record.browserSavedAt || new Date().toISOString()}));
-            folderCount++;
-          } catch (_) { /* Ignore unrelated or malformed JSON files. */ }
-        }
-      } catch (error) {
-        folderWarning = ' Folder access unavailable: ' + (error.message || error) + '. Reopen the folder in Chrome or Edge if you need to read its files.';
-      }
-    }
+    const folderWarning = '';
+    const folderCount = 0;
     const records = await browserQuoteRequest('readonly',store => store.getAll());
     records.sort((a,b) => String(b.browserSavedAt || '').localeCompare(String(a.browserSavedAt || '')));
     select.innerHTML = '<option value="">Choose a saved quotation…</option>';
@@ -502,6 +486,62 @@ async function refreshBrowserQuotations() {
       : 'Browser storage active · ' + records.length + ' saved quotation(s). JSON export remains available for portability.';
   } catch (error) {
     $('folderStatus').textContent = 'Could not refresh browser-stored quotations: ' + (error.message || error) + '. Use JSON import/export as a fallback.';
+  }
+}
+async function syncQuotationFolder() {
+  if (!quotationFolderHandle) {
+    $('folderStatus').textContent = 'Connect a folder before synchronising.';
+    return;
+  }
+  try {
+    const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
+    if (permission !== 'granted') {
+      $('folderStatus').textContent = 'Folder permission is not available. Click Open saved folder to reconnect.';
+      return;
+    }
+    const browserRecords = await browserQuoteRequest('readonly',store => store.getAll());
+    const folderRecords = [];
+    for await (const [name,handle] of quotationFolderHandle.entries()) {
+      if (handle.kind !== 'file' || !name.toLowerCase().endsWith('.json')) continue;
+      try {
+        const payload = JSON.parse(await (await handle.getFile()).text());
+        const record = payload && payload.format === 'AmplifonEditableQuotation' ? payload.quotation : payload;
+        if (record && record.number && Array.isArray(record.products)) folderRecords.push({...record,id:record.id || 'folder-' + name,sourceFileName:name});
+      } catch (_) {}
+    }
+    const backup = {format:'QuotationCreatorPreSyncBackup',version:1,createdAt:new Date().toISOString(),browserRecords,folderRecords};
+    downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}), 'Quotation-Creator-PreSync-' + localDate() + '.json');
+    const byKey = record => String(record.id || ('number-' + record.number));
+    const browserMap = new Map(browserRecords.map(r=>[byKey(r),r]));
+    const folderMap = new Map(folderRecords.map(r=>[byKey(r),r]));
+    let copiedToFolder=0, copiedToBrowser=0, conflicts=0;
+    const keys = new Set([...browserMap.keys(),...folderMap.keys()]);
+    for (const key of keys) {
+      const b=browserMap.get(key), f=folderMap.get(key);
+      if (b && !f) {
+        const filename = b.sourceFileName || (safeFilePart(b.number) + ' - ' + safeFilePart(b.customer) + '.json');
+        const h=await quotationFolderHandle.getFileHandle(filename,{create:true});
+        const w=await h.createWritable(); await w.write(quotationPayload(b)); await w.close(); copiedToFolder++;
+      } else if (!b && f) {
+        await browserQuoteRequest('readwrite',store=>store.put({...f,sourceFileName:f.sourceFileName || null,browserSavedAt:new Date().toISOString()})); copiedToBrowser++;
+      } else if (b && f) {
+        const clean = r => { const x={...r}; delete x.sourceFileName; delete x.browserSavedAt; return JSON.stringify(x); };
+        if (clean(b) !== clean(f)) {
+          conflicts++;
+          const keepFolder = confirm('Conflict for quotation ' + b.number + '. Choose OK to keep the folder version, or Cancel to keep the browser version. A pre-sync backup has been downloaded.');
+          if (keepFolder) await browserQuoteRequest('readwrite',store=>store.put({...f,sourceFileName:f.sourceFileName,browserSavedAt:new Date().toISOString()}));
+          else {
+            const filename=f.sourceFileName || (safeFilePart(b.number) + ' - ' + safeFilePart(b.customer) + '.json');
+            const h=await quotationFolderHandle.getFileHandle(filename,{create:true});
+            const w=await h.createWritable(); await w.write(quotationPayload(b)); await w.close();
+          }
+        }
+      }
+    }
+    await refreshBrowserQuotations();
+    $('folderStatus').textContent = 'Synchronisation complete. Browser → folder: ' + copiedToFolder + '; folder → browser: ' + copiedToBrowser + '; conflicts reviewed: ' + conflicts + '. Missing files were treated as additions, not deletions. Pre-sync backup downloaded.';
+  } catch(error) {
+    $('folderStatus').textContent = 'Synchronisation incomplete: ' + (error.message || error) + '. Browser records were retained; review the pre-sync backup if needed.';
   }
 }
 async function openBrowserQuotation() {
@@ -1315,6 +1355,7 @@ $('showQtyPrice').addEventListener('change', () => {
 
 
 $('chooseSaveFolder').addEventListener('click', chooseQuotationFolder);
+$('syncQuotationFolder').addEventListener('click', syncQuotationFolder);
 $('changeSaveFolder').addEventListener('click', chooseDifferentQuotationFolder);
 $('openQuotation').addEventListener('click', openBrowserQuotation);
 $('quotationFiles').addEventListener('change', () => { if ($('quotationFiles').value) openBrowserQuotation(); });
