@@ -149,8 +149,8 @@ button:hover{filter:brightness(.96)}
 .preview-toolbar{display:flex}
 @media(min-width:1100px){
  .editor-toolbar{display:block;position:sticky;top:0;z-index:20;flex:none;background:#f5f8fc;border:1px solid #d6e0ea;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px #172b4d12}
- .editor-toolbar-main,.editor-toolbar-files{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
- .editor-toolbar-main button{flex:1 1 auto;min-width:0;padding:9px 10px}
+ .editor-toolbar-main,.editor-toolbar-files{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+ .editor-toolbar-main{overflow-x:auto;scrollbar-width:thin}.editor-toolbar-main button{flex:0 0 auto;min-width:0;padding:8px 9px;font-size:12px;white-space:nowrap}
  .editor-toolbar-files{margin-top:8px}
  .editor-toolbar-files label{font-size:11px;font-weight:700;color:#526174;white-space:nowrap}
  .editor-toolbar-files select{flex:1 1 150px;min-width:120px;padding:8px}
@@ -295,12 +295,12 @@ button:hover{filter:brightness(.96)}
 
 <div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
   <div class="editor-toolbar-main">
-    <button type="button" class="primary" id="newQuote">＋ New quotation</button>
-    <button type="button" class="success" id="saveQuotation">Save quotation</button>
+    <button type="button" class="primary" id="newQuote">＋ New quote</button>
+    <button type="button" class="success" id="saveQuotation">Save quote</button>
     <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
-    <button type="button" class="secondary" id="exportCurrentQuotation">Download quotation</button>
-    <button type="button" class="secondary" id="importCurrentQuotation">Import quotation file</button>
-    <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
+    <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
+    <button type="button" class="secondary" id="importCurrentQuotation">Import quotation</button>
+    <button type="button" class="secondary" id="manageQuotations">Manage quotes (0)</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations stay in this browser. Download individual quotations or back up the full collection below.</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
