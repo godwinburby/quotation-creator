@@ -74,6 +74,33 @@ def test_import_clears_ticked_products(page):
     click(page, "browsePriceList")
     assert page.locator("[data-price-select]:checked").count() == 0
 
+@pytest.mark.parametrize("preview_mode", [False, True])
+def test_mobile_context_action_bar_stays_available_and_switches_actions(page, preview_mode):
+    page.set_viewport_size({"width": 390, "height": 844})
+    if preview_mode:
+        click(page, "viewToggle")
+        assert page.locator("body").evaluate("(el) => el.classList.contains('show-preview')")
+        assert page.inner_text("#mobilePrimaryAction") == "Share"
+    else:
+        assert page.inner_text("#mobilePrimaryAction") == "Save"
+    bar = page.locator("#mobileActionBar")
+    assert bar.is_visible()
+    assert bar.evaluate("(el) => getComputedStyle(el).position") == "fixed"
+    assert bar.evaluate("(el) => Math.abs(el.getBoundingClientRect().bottom - window.innerHeight) < 2")
+    assert page.locator("#viewToggle").is_visible()
+    assert page.locator("#mobilePrintAction").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+def test_mobile_primary_action_uses_existing_save_and_share_handlers(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    fill_item(page)
+    click(page, "mobilePrimaryAction")
+    assert page.locator("#quotationDirtyState").get_attribute("data-state") == "clean"
+    page.evaluate("window.open = () => ({})")
+    click(page, "viewToggle")
+    click(page, "mobilePrimaryAction")
+    assert page.locator("#shareStatus").inner_text().startswith("WhatsApp opened")
+
 def test_phone_labels_match_columns(page):
     page.set_viewport_size({"width": 390, "height": 844})
     labels = page.eval_on_selector_all("#quotationLines tr:first-child td",
