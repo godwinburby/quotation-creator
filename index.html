@@ -1539,7 +1539,7 @@ Show quantity and unit price in customer quotation
 <details class="workspace-section">
 <summary><span class="workspace-section-title">Product price list <span class="workspace-section-hint">— Import products and prices from CSV</span></span></summary>
 <div class="workspace-section-content">
-<p class="muted">CSV headings: <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
+<p class="muted">CSV headings: <strong>Product Name,Unit Price</strong>. You can also use <strong>product_name,unit_price</strong>. Each import adds new products and updates the prices of existing ones.</p>
 <div class="action-buttons" style="margin-top:8px"><button type="button" class="primary" id="importPrices">Import CSV</button><button type="button" class="secondary" id="priceTemplate">Download template</button><button type="button" class="danger" id="clearPrices">Clear price list</button></div>
 <input type="file" id="priceFile" accept=".csv,text/csv" style="display:none">
 <p class="muted" id="priceStatus" aria-live="polite" style="margin-top:8px"></p>
@@ -2028,9 +2028,9 @@ function parseCsv(text) {
 async function importPriceFile(file) {
   try {
     const [head = [], ...rows] = parseCsv(await file.text());
-    const headings = head.map(h => h.trim().toLowerCase());
+    const headings = head.map(h => h.trim().toLowerCase().replace(/[\s-]+/g, '_'));
     const n = headings.indexOf('product_name'), p = headings.indexOf('unit_price');
-    if (n < 0 || p < 0) throw new Error('The first row must have the headings product_name and unit_price.');
+    if (n < 0 || p < 0) throw new Error('The first row must contain the headings Product Name and Unit Price (or product_name and unit_price).');
     const good = [];
     rows.forEach(r => {
       const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
@@ -2525,7 +2525,7 @@ $('priceFile').addEventListener('change', event => {
   if (file) importPriceFile(file);
   event.target.value = '';
 });
-$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['product_name,unit_price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
+$('priceTemplate').addEventListener('click', () => downloadBlob(new Blob(['Product Name,Unit Price\r\nSample product,1000\r\n'],{type:'text/csv'}),'price-list-template.csv'));
 $('clearPrices').addEventListener('click', () => {
   if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
 });
