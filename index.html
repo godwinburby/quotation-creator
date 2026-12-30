@@ -60,6 +60,11 @@ button:hover{filter:brightness(.96)}
 .doc-footer{text-align:center;border-top:1px solid var(--navy);padding-top:9px;margin-top:16px;font-size:12px}
 @media(max-width:650px){body{padding:10px}.panel{padding:13px}.action-buttons button{flex:1 1 100%;min-width:0}.grid2{grid-template-columns:1fr}.document{padding:14px}.doc-company{font-size:17px}.qtable{font-size:9px}.qtable th,.qtable td{padding:6px 3px}.calc{font-size:10px}.calc strong{font-size:12px}}
 
+.business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0}
+.business-profile-details>summary::-webkit-details-marker{display:none}
+.business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
+.business-profile-details[open]>summary{margin-bottom:12px}
+.business-profile-details:not([open])>summary{margin:0}
 /* Corporate quotation document theme: navy, teal and restrained gold */
 :root{--navy:#123b66;--ink:#203044;--line:#d8e2eb;--muted:#64748b;--blue:#176b87;--green:#18794e;--amber:#946200;--red:#b42318}
 .document{position:relative;overflow:hidden;padding:0;border:1px solid #d6e1eb;border-radius:12px;box-shadow:0 8px 26px #123b6612;background:#fff}
@@ -193,7 +198,8 @@ button:hover{filter:brightness(.96)}
 
 <div class="editor-workspace">
 <section class="panel">
-<h2>Business profile</h2>
+<details class="business-profile-details">
+<summary>Business profile</summary>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
@@ -208,6 +214,7 @@ button:hover{filter:brightness(.96)}
 <input type="file" id="businessSettingsFile" accept=".json,application/json" style="display:none">
 </div>
 <p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains company details and terms only, not quotation or customer information.</p>
+</details>
 </details>
 </section>
 
