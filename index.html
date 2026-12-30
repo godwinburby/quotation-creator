@@ -512,7 +512,12 @@ async function mirrorManagerSave(record,{asNew=false}={}) {
   const saved=await saveBrowserQuotation(record);
   try {
     const result=await writeFolderRecord(saved,asNew?null:(activeQuotationFileName||saved.sourceFileName||null));
-    if(result.mirrored) { activeQuotationFileName=result.filename; rememberCommon(saved); $('archiveStatus').textContent='Saved in browser storage and mirrored to '+quotationFolderHandle.name+'.'; }
+    if(result.mirrored) {
+      activeQuotationFileName=result.filename;
+      const manifest=await readFolderManifest(); if(manifest.tombstones) delete manifest.tombstones[saved.id]; await writeFolderManifest(manifest);
+      rememberCommon(saved);
+      $('archiveStatus').textContent='Saved in browser storage and mirrored to '+quotationFolderHandle.name+'.';
+    }
     else $('archiveStatus').textContent='Saved in browser storage. Folder mirror pending: '+result.reason+'. Use Review & synchronise folder when access is restored.';
   } catch(error) { $('archiveStatus').textContent='Saved in browser storage. Folder mirror pending: '+(error.message||error)+'.'; }
   return saved;
