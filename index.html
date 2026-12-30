@@ -1436,8 +1436,42 @@ button:hover {
 /* Phone layout: switch between the form and the preview */
 #viewToggle { display: none; }
 @media screen and (max-width:650px) {
-  #viewToggle { display: block; position: fixed; left: 10px; width: calc(40% - 15px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 6px; font-size: 15px; background: #123b66; border-color: #123b66; color: #fff; box-shadow: 0 4px 16px #0004; }
-  #printQuoteTop { position: fixed; left: calc(40% + 5px); right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 8px; font-size: 13px; }
+  #viewToggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 10px;
+    width: calc(50% - 15px);
+    height: 48px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    box-sizing: border-box;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    background: #123b66;
+    border-color: #123b66;
+    color: #fff;
+    box-shadow: 0 4px 16px #0004;
+  }
+  #printQuoteTop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: calc(50% + 5px);
+    right: 10px;
+    width: calc(50% - 15px);
+    height: 48px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    box-sizing: border-box;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
   .preview-toolbar { flex-wrap: wrap; }
   .preview-share-actions {
     display: flex;
