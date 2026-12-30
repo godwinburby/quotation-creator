@@ -482,7 +482,6 @@ function withQuotationMetadata(record, previous=null) {
   saved.sync = {...(previous?.sync || saved.sync || {}),syncId:getQuotationSyncId(),lastSyncedRevision:previous?.sync?.lastSyncedRevision ?? null};
   return saved;
 }
-async function saveBrowserQuotation(record) {
 const SYNC_META_KEY = 'quotationCreatorSyncMetaV2';
 function readSyncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY) || '{"baselines":{},"tombstones":{}}'); } catch (_) { return {baselines:{},tombstones:{}}; } }
 function writeSyncMeta(meta) { localStorage.setItem(SYNC_META_KEY,JSON.stringify(meta)); }
@@ -551,6 +550,8 @@ async function mirrorManagerDelete(id) {
 }
 
 
+
+async function saveBrowserQuotation(record) {
   const id = record.id || 'quotation-' + Date.now();
   const previous = await browserQuoteRequest('readonly',store => store.get(id)).catch(() => null);
   const saved = {...withQuotationMetadata(record,previous),browserSavedAt:new Date().toISOString()};
