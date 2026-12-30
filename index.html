@@ -322,13 +322,13 @@ button:hover {
   font-size: 10px;
 }
 .qtable col:nth-child(1) { width: 5%; }
-.qtable col:nth-child(2) { width: 23%; }
+.qtable col:nth-child(2) { width: 19%; }
 .qtable col:nth-child(3) { width: 6%; }
-.qtable col:nth-child(4) { width: 12%; }
-.qtable col:nth-child(5) { width: 14%; }
-.qtable col:nth-child(6) { width: 9%; }
-.qtable col:nth-child(7) { width: 15%; }
-.qtable col:nth-child(8) { width: 16%; }
+.qtable col:nth-child(4) { width: 11%; }
+.qtable col:nth-child(5) { width: 13%; }
+.qtable col:nth-child(6) { width: 10%; }
+.qtable col:nth-child(7) { width: 16%; }
+.qtable col:nth-child(8) { width: 20%; }
 .qtable.hide-qty col:nth-child(3),
 .qtable.hide-qty th:nth-child(3),
 .qtable.hide-qty td:nth-child(3),
@@ -603,10 +603,14 @@ button:hover {
 .qtable th {
   color: #fff;
   background: #123b66;
-  padding: 10px 7px;
+  padding: 8px 4px;
   border-right: 1px solid #31577b;
-  font-size: 10px;
-  letter-spacing: .2px;
+  font-size: 9.5px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 .qtable th:last-child {
   border-right: 0;
@@ -1588,7 +1592,8 @@ Show discount percentage
 <strong style="color:var(--navy)">Quotation totals (editor)</strong>
 <div class="totals">
 <div class="total-line"><span>Gross amount</span><strong id="editGross">₹0.00</strong></div>
-<div class="total-line"><span>Total discounts</span><strong id="editDiscount">₹0.00</strong></div>
+<div class="total-line"><span>Total discount percentage</span><strong id="editDiscountPercent">0.00%</strong></div>
+<div class="total-line"><span>Total discount value</span><strong id="editDiscount">₹0.00</strong></div>
 <div class="total-line final-line"><strong>Final quotation amount</strong><strong id="editTotal">₹0.00</strong></div>
 </div>
 </div>
@@ -2280,6 +2285,7 @@ function renderDocument() {
   $('docDiscount').textContent = money(discountTotal);
   $('docTotal').textContent = money(netTotal);
   $('editGross').textContent = money(grossTotal);
+  $('editDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('editDiscount').textContent = money(discountTotal);
   $('editTotal').textContent = money(netTotal);
 }
