@@ -2592,6 +2592,7 @@ function quotationWhatsappMessage() {
   let grossTotal = 0, discountTotal = 0, netTotal = 0;
   const lines = [];
   const alignedLines = items => {
+    if (!items.length) return '';
     const width = Math.max(...items.map(item => item[0].length));
     const fence = String.fromCharCode(96).repeat(3);
     return fence + '\n' +
@@ -2622,21 +2623,24 @@ function quotationWhatsappMessage() {
     const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
     lines.push('');
     lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
-    lines.push(alignedLines([
-      ['Quantity', String(p.qty)],
-      ['Unit Price', money(p.price)],
-      ['Gross Amount', money(result.gross)],
-      ['Discount', money(result.discount) + ' (' + percent.toFixed(2) + '%)'],
-      ['Net Amount', money(result.net)]
-    ]));
+    const productDetails = [];
+    if (data.showQty) productDetails.push(['Quantity', String(p.qty)]);
+    if (data.showUnitPrice) productDetails.push(['Unit Price', money(p.price)]);
+    productDetails.push(['Gross Amount', money(result.gross)]);
+    productDetails.push(['Discount', money(result.discount) + (data.showDiscountPercent ? ' (' + percent.toFixed(2) + '%)' : '')]);
+    productDetails.push(['Net Amount', money(result.net)]);
+    lines.push(alignedLines(productDetails));
   });
   lines.push('');
   lines.push('*QUOTATION SUMMARY*');
-  lines.push(alignedLines([
-    ['Gross Total', money(grossTotal)],
-    ['Total Discount', money(discountTotal)],
-    ['Net Quotation Value', money(netTotal)]
-  ]));
+  const summaryDetails = [];
+  if (data.showGrossAmount) summaryDetails.push(['Gross Total', money(grossTotal)]);
+  if (data.showTotalDiscountPercent) {
+    summaryDetails.push(['Total Discount %', grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%']);
+  }
+  if (data.showTotalDiscountValue) summaryDetails.push(['Total Discount', money(discountTotal)]);
+  summaryDetails.push(['Net Quotation Value', money(netTotal)]);
+  lines.push(alignedLines(summaryDetails));
   lines.push('');
   lines.push('We hope this quotation meets your requirements. Please contact us if you need any clarification.');
   if (data.company.trim()) lines.push('');
