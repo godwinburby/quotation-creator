@@ -6,13 +6,12 @@ No installer, application server, framework, package manager, or third-party run
 
 ## Open the app
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
-3. Create a quotation and select **Save quotation** to store it in the current browser.
-4. Use **Manage quotations** to find and reopen saved quotations.
-5. Export individual quotations or a complete JSON backup when you need a portable copy or want to move data to another browser or computer.
+Choose either option:
 
-The app works locally. An internet connection is not required for normal quotation creation and file handling once you have the HTML file.
+1. **Use online:** [Open Quotation Creator](https://godwinburby.github.io/quotation-creator/).
+2. **Download and use locally:** [Download index.html](https://raw.githubusercontent.com/godwinburby/quotation-creator/main/index.html), then open the downloaded file in a modern browser.
+
+Both options run the same standalone app. Quotations are saved in the browser profile you use, so browser storage is not automatically shared between devices or browsers. Export JSON backups when you need to move or protect your data.
 
 ## Main features
 
