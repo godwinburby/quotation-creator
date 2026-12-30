@@ -756,7 +756,7 @@ function renderProductEditors() {
 function formatTermsForDocument(value) {
   // Older saved profiles may contain numbered terms in one paragraph.
   // Split them for display without changing the saved Business Profile text.
-  return String(value || '').replace(/\\s+(?=\\d+\\.\\s)/g, '\\n').trim();
+  return String(value || '').replace(/\s+(?=\d+\.\s)/g, '\n').trim();
 }
 function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
