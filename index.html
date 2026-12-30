@@ -3160,13 +3160,23 @@ function addPriceItemsToQuotation(indices) {
   const list=loadPrices();
   const items=indices.map(index=>list[index]).filter(Boolean);
   if(!items.length)return;
-  items.forEach(item=>products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0}));
+  let firstFilledIndex=null;
+  items.forEach(item=>{
+    const blankIndex=products.findIndex(product=>!String(product.description||'').trim());
+    if(blankIndex!==-1){
+      products[blankIndex].description=item.name;
+      products[blankIndex].price=Number(item.price)||0;
+      if(firstFilledIndex===null)firstFilledIndex=blankIndex;
+    } else {
+      products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0});
+      if(firstFilledIndex===null)firstFilledIndex=products.length-1;
+    }
+  });
   renderProductEditors();renderDocument();
   $('pricePicker').close();
   $('archiveStatus').textContent=items.length+' product(s) added from the price list.';
   notify(items.length + ' product(s) added to the quotation.');
-  const cards=$('productEditors').querySelectorAll('.product-card');
-  cards[cards.length-items.length]?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('productEditors').querySelectorAll('.product-card')[firstFilledIndex]?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function openPricePicker(){$('pricePickerSearch').value='';$('pricePicker').showModal();renderPricePicker();$('pricePickerSearch').focus();}
 $('browsePriceList').addEventListener('click',openPricePicker);
