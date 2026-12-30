@@ -265,7 +265,7 @@ button:hover{filter:brightness(.96)}
     <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
     <button type="button" class="secondary" id="exportCurrentQuotation">Export JSON</button>
     <button type="button" class="secondary" id="importCurrentQuotation">Import JSON</button>
-    <button type="button" class="secondary" id="manageQuotations">Manage quotations</button>
+    <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations are stored in this browser. Export JSON backups regularly.</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
@@ -485,7 +485,7 @@ async function refreshBrowserQuotations() {
   const records=await browserQuoteRequest('readonly',store=>store.getAll());
   records.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
   renderQuotationManager(records);
-  $('folderStatus').textContent='Browser storage active · '+records.length+' saved quotation(s).';
+  $('manageQuotations').textContent='Manage quotations ('+records.length+')';
  } catch(error) {
   $('folderStatus').textContent='Could not refresh saved quotations: '+(error.message||error)+'.';
   $('quotationManagerResults').innerHTML='<div class="manager-empty">Could not load quotations.</div>';
@@ -928,7 +928,7 @@ async function openEditableQuotationFile(file){
  if(match){if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;else{item.id=`quotation-${Date.now()}`;item.number=await generateUniqueQuotationNumber();}}
  else item.id=item.id||`quotation-${Date.now()}`;
  if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
- delete item.browserSavedAt;delete item.sourceFileName;await saveBrowserQuotation(item);loadQuotation(item);activeQuotationId=item.id;$('archiveStatus').textContent='Quotation imported into browser storage.';
+ delete item.browserSavedAt;delete item.sourceFileName;await saveBrowserQuotation(item);loadQuotation(item);activeQuotationId=item.id;
  }catch(error){$('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;}
 }
 
