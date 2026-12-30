@@ -307,33 +307,23 @@ button:hover {
   color: #536477;
   font-size: 10px;
 }
-.qtable col:nth-child(1) {
-  width: 6%;
-}
-.qtable col:nth-child(2) {
-  width: 25%;
-}
-.qtable col:nth-child(3) {
-  width: 7%;
-}
-.qtable col:nth-child(4) {
-  width: 14%;
-}
-.qtable col:nth-child(5) {
-  width: 16%;
-}
-.qtable col:nth-child(6) {
-  width: 15%;
-}
-.qtable col:nth-child(7) {
-  width: 17%;
-}
+.qtable col:nth-child(1) { width: 5%; }
+.qtable col:nth-child(2) { width: 23%; }
+.qtable col:nth-child(3) { width: 6%; }
+.qtable col:nth-child(4) { width: 12%; }
+.qtable col:nth-child(5) { width: 14%; }
+.qtable col:nth-child(6) { width: 9%; }
+.qtable col:nth-child(7) { width: 15%; }
+.qtable col:nth-child(8) { width: 16%; }
 .qtable.hide-qty col:nth-child(3),
 .qtable.hide-qty th:nth-child(3),
 .qtable.hide-qty td:nth-child(3),
 .qtable.hide-unit-price col:nth-child(4),
 .qtable.hide-unit-price th:nth-child(4),
-.qtable.hide-unit-price td:nth-child(4) {
+.qtable.hide-unit-price td:nth-child(4),
+.qtable.hide-discount-percent col:nth-child(6),
+.qtable.hide-discount-percent th:nth-child(6),
+.qtable.hide-discount-percent td:nth-child(6) {
   display: none;
 }
 .qtable .num {
@@ -1648,8 +1638,8 @@ Show discount percentage
 </div>
 </section>
 <table class="qtable" id="quotationTable">
-<colgroup><col><col><col><col><col><col><col></colgroup>
-<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead>
+<colgroup><col><col><col><col><col><col><col><col></colgroup>
+<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount %</th><th class="num">Discount Value</th><th class="num">Net</th></tr></thead>
 <tbody id="quotationLines"></tbody>
 </table>
 <div class="table-fill" aria-hidden="true"></div>
@@ -2201,8 +2191,9 @@ function renderDocument() {
   const showDiscountPercent = $('showDiscountPercent').checked;
   $('quotationTable').classList.toggle('hide-qty', !showQty);
   $('quotationTable').classList.toggle('hide-unit-price', !showUnitPrice);
+  $('quotationTable').classList.toggle('hide-discount-percent', !showDiscountPercent);
   const currencyCode=$('currency').value || 'INR';
-  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount',showDiscountPercent?'Discount (%) / Amount':'Discount Amount','Net'][index-3]+' ('+currencyCode+')';});
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index===3)th.textContent='Unit Price ('+currencyCode+')';else if(index===4)th.textContent='Amount ('+currencyCode+')';else if(index===5)th.textContent='Discount %';else if(index===6)th.textContent='Discount Value ('+currencyCode+')';else if(index===7)th.textContent='Net ('+currencyCode+')';});
   $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
@@ -2252,7 +2243,8 @@ function renderDocument() {
       <td class="num">${p.qty}</td>
       <td class="num">${money(p.price)}</td>
       <td class="num">${money(result.gross)}</td>
-      <td class="num">${showDiscountPercent ? ((result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) : "0.00") + "% / ") : ""}${money(result.discount)}</td>
+      <td class="num">${result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) + "%" : "0.00%"}</td>
+      <td class="num">${money(result.discount)}</td>
       <td class="num">${money(result.net)}</td>
     </tr>`;
   }).join('');
