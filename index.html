@@ -1492,8 +1492,9 @@ button:hover {
   .qtable td:nth-child(3)::before { content: "Qty"; }
   .qtable td:nth-child(4)::before { content: "Unit price"; }
   .qtable td:nth-child(5)::before { content: "Amount"; }
-  .qtable td:nth-child(6)::before { content: "Discount"; }
-  .qtable td:nth-child(7)::before { content: "Net"; }
+  .qtable td:nth-child(6)::before { content: "Discount %"; }
+  .qtable td:nth-child(7)::before { content: "Discount"; }
+  .qtable td:nth-child(8)::before { content: "Net"; }
   #printQuoteTop { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px; font-size: 15px; box-shadow: 0 4px 16px #0004; }
 }
 
@@ -1651,6 +1652,9 @@ button:hover {
 #pricePicker .price-picker-row .price-row-actions {display:flex;gap:6px}
 @media(max-width:650px){#pricePicker .price-picker-row{grid-template-columns:auto minmax(0,1fr) auto}#pricePicker .price-picker-row .price-row-actions{grid-column:2/4;flex-wrap:wrap}}
 
+/* App help text must never reach the customer's copy */
+@media print { [data-screen-only], #document .preview-toolbar, #document .preview-toolbar ~ p, #shareStatus, .share-help { display: none !important; } }
+@media print { #document .total-line { padding-top: 2px !important; padding-bottom: 2px !important; } #document .qtable td { padding-top: 4px !important; padding-bottom: 4px !important; } }
 </style>
 </head>
 <body>
@@ -1838,7 +1842,7 @@ Show discount percentage
   </div>
   <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
 </div>
-<p class="muted" id="shareHelp" style="margin:7px 28px 4px">Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
+<p class="muted" id="shareHelp" style="margin:7px 28px 4px" data-screen-only>Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <dialog id="copyMessageDialog" aria-labelledby="copyMessageTitle" style="width:min(560px,calc(100vw - 28px));max-width:none;padding:18px;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)">
   <h2 id="copyMessageTitle" style="margin:0 0 8px;color:var(--navy);font-size:17px">Copy quotation message</h2>
@@ -2265,6 +2269,7 @@ function loadPrices() {
   try { const list = JSON.parse(localStorage.getItem(PRICE_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; }
 }
 function storePrices(list) {
+  selectedPriceIndices.clear();
   list.sort((a,b) => a.name.localeCompare(b.name));
   localStorage.setItem(PRICE_KEY, JSON.stringify(list));
   renderPrices();
@@ -2651,13 +2656,15 @@ function quotationWhatsappMessage() {
 }
 function whatsappShareUrl(message, phone) {
   const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
-  const international = /^\+[1-9]\d{7,14}$/.test(digits) ? digits.slice(1) : '';
+  const local = $('currency').value === 'INR' && /^[6-9]\d{9}$/.test(digits) ? '+91' + digits : digits;
+  const international = /^\+[1-9]\d{7,14}$/.test(local) ? local.slice(1) : '';
   return international
     ? 'https://wa.me/' + international + '?text=' + encodeURIComponent(message)
     : 'https://wa.me/?text=' + encodeURIComponent(message);
 }
 async function copyQuotationMessage() {
   const message = quotationWhatsappMessage();
+  commitNumber($('number').value);
   try {
     if (!navigator.clipboard || !window.isSecureContext) {
       throw new Error('Clipboard access is unavailable in this browser context.');
@@ -3271,6 +3278,7 @@ $('shareWhatsapp').addEventListener('click', () => {
   const data = currentQuotationData();
   const message = quotationWhatsappMessage();
   const url = whatsappShareUrl(message, data.custPhone);
+  commitNumber(data.number);
   const popup = window.open(url, '_blank');
   if (popup) popup.opener = null;
   $('shareStatus').textContent = popup

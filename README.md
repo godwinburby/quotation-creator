@@ -40,6 +40,15 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 - Import one or more CSV files with the headings `product_name,unit_price`; imports merge into one list.
 - Type in a product description to pick a saved product and fill its price.
 
+### Sharing
+
+- Share a quotation through WhatsApp or copy it as a message.
+- Pick, edit, delete and export products from the price list.
+
+### Tests
+
+Run `pip install pytest playwright pypdf`, `playwright install chromium`, then `pytest tests`. GitHub runs them on every push and pull request.
+
 ### Business profile
 
 - Configure company name, address, phone number, and logo.
