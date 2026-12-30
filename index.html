@@ -2294,15 +2294,25 @@ function quotationWhatsappMessage() {
   const visibleProducts = data.products.filter(p => String(p.description || '').trim());
   let grossTotal = 0, discountTotal = 0, netTotal = 0;
   const lines = [];
+  const alignedLines = items => {
+    const width = Math.max(...items.map(item => item[0].length));
+    return '\\u0060\\u0060\\u0060\\n' +
+      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\\n') +
+      '\\n\\u0060\\u0060\\u0060';
+  };
+
   lines.push('*QUOTATION*');
   if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
   lines.push('');
   lines.push(data.customer.trim() ? 'Dear ' + data.customer.trim() + ',' : 'Dear Customer,');
+  lines.push('');
   lines.push('Thank you for your interest. Please find your quotation below.');
   lines.push('');
-  if (data.number) lines.push('*Quotation No:* ' + data.number);
-  if (data.date) lines.push('*Date:* ' + formatQuotationDate(data.date));
-  if (data.valid) lines.push('*Valid Until:* ' + formatQuotationDate(data.valid));
+  const quotationDetails = [];
+  if (data.number) quotationDetails.push(['Quotation No', data.number]);
+  if (data.date) quotationDetails.push(['Date', formatQuotationDate(data.date)]);
+  if (data.valid) quotationDetails.push(['Valid Until', formatQuotationDate(data.valid)]);
+  if (quotationDetails.length) lines.push(alignedLines(quotationDetails));
   lines.push('');
   lines.push('*PRODUCT & PRICING DETAILS*');
   if (!visibleProducts.length) lines.push('No products have been added to this quotation.');
@@ -2314,24 +2324,28 @@ function quotationWhatsappMessage() {
     const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
     lines.push('');
     lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
-    lines.push('  Quantity: ' + p.qty);
-    lines.push('  Unit Price: ' + money(p.price));
-    lines.push('  Gross Amount: ' + money(result.gross));
-    lines.push('  Discount: ' + money(result.discount) + ' (' + percent.toFixed(2) + '%)');
-    lines.push('  *Net Amount: ' + money(result.net) + '*');
+    lines.push(alignedLines([
+      ['Quantity', String(p.qty)],
+      ['Unit Price', money(p.price)],
+      ['Gross Amount', money(result.gross)],
+      ['Discount', money(result.discount) + ' (' + percent.toFixed(2) + '%)'],
+      ['Net Amount', money(result.net)]
+    ]));
   });
   lines.push('');
   lines.push('*QUOTATION SUMMARY*');
-  lines.push('Gross Total: ' + money(grossTotal));
-  lines.push('Total Discount: ' + money(discountTotal));
-  lines.push('*NET QUOTATION VALUE: ' + money(netTotal) + '*');
+  lines.push(alignedLines([
+    ['Gross Total', money(grossTotal)],
+    ['Total Discount', money(discountTotal)],
+    ['Net Quotation Value', money(netTotal)]
+  ]));
   lines.push('');
   lines.push('We hope this quotation meets your requirements. Please contact us if you need any clarification.');
   if (data.company.trim()) lines.push('');
   if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
   if (data.phone.trim()) lines.push('Phone: ' + data.phone.trim());
   if (data.address.trim()) lines.push(data.address.trim());
-  return lines.join('\n');
+  return lines.join('\\n');
 }
 function whatsappShareUrl(message, phone) {
   const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
