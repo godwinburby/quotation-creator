@@ -91,17 +91,16 @@ textarea {
   position: relative;
 }
 .price-suggestions {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 0;
-  right: 0;
-  z-index: 50;
-  max-height: 240px;
+  position: static;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 160px;
+  margin-top: 4px;
   overflow-y: auto;
   border: 1px solid #cbd7e3;
   border-radius: 7px;
   background: #fff;
-  box-shadow: 0 8px 22px #172b4d24;
+  box-shadow: 0 4px 12px #172b4d12;
 }
 .price-suggestions[hidden] {
   display: none;
@@ -3119,8 +3118,11 @@ $('productEditors').addEventListener('keydown', event => {
 $('productEditors').addEventListener('focusout', event => {
   const card = event.target.closest('[data-index]');
   if (card && event.target.dataset.field === 'description') {
+    const descriptionInput = event.target;
     setTimeout(() => {
-      if (!card.contains(document.activeElement)) hidePriceSuggestions(card);
+      // Keep suggestions open only while the description field itself retains focus.
+      // Moving to quantity, price, or another control in the same product must dismiss them.
+      if (document.activeElement !== descriptionInput) hidePriceSuggestions(card);
     }, 120);
   }
 });
