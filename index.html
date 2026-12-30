@@ -457,8 +457,35 @@ async function browserQuoteRequest(mode, operation) {
     });
   } finally { db.close(); }
 }
+function quotationFingerprint(record) {
+  const copy = {...record};
+  ['browserSavedAt','sourceFileName','sync','contentHash'].forEach(key => delete copy[key]);
+  const source = JSON.stringify(copy);
+  let hash = 2166136261;
+  for (let i=0;i<source.length;i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash,16777619); }
+  return (hash >>> 0).toString(16).padStart(8,'0');
+}
+function getQuotationSyncId() {
+  const key = 'quotationCreatorSyncIdV2';
+  let id = localStorage.getItem(key);
+  if (!id) { id = 'sync-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10); localStorage.setItem(key,id); }
+  return id;
+}
+function withQuotationMetadata(record, previous=null) {
+  const now = new Date().toISOString();
+  const saved = {...record};
+  saved.id = saved.id || 'quotation-' + Date.now();
+  saved.revision = Math.max(0,Number(previous?.revision || saved.revision || 0)) + 1;
+  saved.updatedAt = now;
+  saved.updatedBy = 'browser';
+  saved.contentHash = quotationFingerprint(saved);
+  saved.sync = {...(previous?.sync || saved.sync || {}),syncId:getQuotationSyncId(),lastSyncedRevision:previous?.sync?.lastSyncedRevision ?? null};
+  return saved;
+}
 async function saveBrowserQuotation(record) {
-  const saved = {...record, id:record.id || `quotation-${Date.now()}`, browserSavedAt:new Date().toISOString()};
+  const id = record.id || 'quotation-' + Date.now();
+  const previous = await browserQuoteRequest('readonly',store => store.get(id)).catch(() => null);
+  const saved = {...withQuotationMetadata(record,previous),browserSavedAt:new Date().toISOString()};
   await browserQuoteRequest('readwrite',store => store.put(saved));
   activeQuotationId = saved.id;
   await refreshBrowserQuotations();
@@ -1079,9 +1106,14 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function quotationPayload(record) {
+  const quotation = record.contentHash ? record : withQuotationMetadata(record);
   return JSON.stringify({
-    format:'AmplifonEditableQuotation', version:1,
-    savedAt:new Date().toISOString(), quotation:record
+    format:'AmplifonEditableQuotation',
+    version:2,
+    schemaVersion:2,
+    savedAt:new Date().toISOString(),
+    sync:{syncId:quotation.sync?.syncId || getQuotationSyncId(),revision:quotation.revision,updatedAt:quotation.updatedAt,contentHash:quotation.contentHash},
+    quotation
   },null,2);
 }
 async function saveQuotation() {
@@ -1216,6 +1248,7 @@ async function openEditableQuotationFile(file,handle=null) {
     }
     if (!confirm(`Open ${record.number}${record.customer ? ' for ' + record.customer : ''}? Any unsaved changes currently on screen will be replaced.`)) return;
     const item = {...record,id:record.id || `file-${Date.now()}`};
+    if (!item.revision) { item.revision = 1; item.updatedAt = payload?.savedAt || new Date(file.lastModified || Date.now()).toISOString(); item.updatedBy = 'legacy-import'; item.contentHash = quotationFingerprint(item); }
     loadQuotation(item);
     activeQuotationFileHandle = handle;
     activeQuotationFileName = handle ? handle.name : null;
