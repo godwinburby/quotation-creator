@@ -31,6 +31,13 @@ button:hover{filter:brightness(.96)}
 .document{background:#fff;color:var(--ink);padding:22px;border:1px solid #d8dee8;box-shadow:0 2px 10px #0000000a}
 .doc-header{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:12px}
 .doc-company{font-size:23px;font-weight:700;letter-spacing:.4px;color:var(--navy)}
+.doc-logo{display:block;max-width:145px;max-height:65px;width:auto;height:auto;object-fit:contain;margin:0 0 9px}.doc-logo[hidden]{display:none}
+.customer-acceptance{margin:15px 28px 0;padding:12px 15px;border:1px solid #dce6ed;border-radius:7px;background:#fbfcfe;font-size:11px;line-height:1.5}
+.customer-acceptance>strong{color:#123b66;letter-spacing:.6px;font-size:10px}
+.customer-acceptance p{margin:7px 0 0;color:#394b5e}
+.acceptance-lines{display:grid;grid-template-columns:1.3fr 1fr .7fr;gap:18px;margin-top:23px}
+.acceptance-lines>div{border-top:1px solid #8b9aaa;padding-top:5px;min-height:22px;color:#536477;font-size:10px}
+@media(max-width:650px){.customer-acceptance{margin:13px 15px 0}.acceptance-lines{grid-template-columns:1fr;gap:17px}}
 .doc-address{font-size:13px;white-space:pre-line;margin-top:8px}
 .doc-phone{font-size:13px;margin-top:4px}
 .doc-title{text-align:center;margin:17px 0}
@@ -60,11 +67,18 @@ button:hover{filter:brightness(.96)}
 .doc-footer{text-align:center;border-top:1px solid var(--navy);padding-top:9px;margin-top:16px;font-size:12px}
 @media(max-width:650px){body{padding:10px}.panel{padding:13px}.action-buttons button{flex:1 1 100%;min-width:0}.grid2{grid-template-columns:1fr}.document{padding:14px}.doc-company{font-size:17px}.qtable{font-size:9px}.qtable th,.qtable td{padding:6px 3px}.calc{font-size:10px}.calc strong{font-size:12px}}
 
+.business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
+.business-profile-details>summary::-webkit-details-marker{display:none}
+.business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
+.business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
+.business-profile-details[open]>summary:after{content:"−"}
+.business-profile-details[open]>summary{margin-bottom:12px}
+.business-profile-details:not([open])>summary{margin:0}
 /* Corporate quotation document theme: navy, teal and restrained gold */
 :root{--navy:#123b66;--ink:#203044;--line:#d8e2eb;--muted:#64748b;--blue:#176b87;--green:#18794e;--amber:#946200;--red:#b42318}
 .document{position:relative;overflow:hidden;padding:0;border:1px solid #d6e1eb;border-radius:12px;box-shadow:0 8px 26px #123b6612;background:#fff}
 .doc-header{position:relative;text-align:left;padding:25px 28px 19px 30px;border:0;border-bottom:1px solid #dce6ef;background:linear-gradient(112deg,#f5fbfd 0%,#fff 58%,#edf5fa 100%);min-height:112px}
-.doc-header:after{content:"";position:absolute;right:0;top:0;width:31%;height:7px;background:linear-gradient(90deg,#d9ad55,#e9c979);border-bottom-left-radius:12px}
+/* Removed decorative gold accent: it was not part of the printed quotation. */
 .doc-company{font-size:25px;letter-spacing:.1px;color:#123b66;line-height:1.2;padding-right:170px}
 .doc-address{font-size:12px;color:#536477;margin-top:7px;line-height:1.45}
 .doc-phone{font-size:12px;color:#176b87;font-weight:700;margin-top:4px}
@@ -75,6 +89,11 @@ button:hover{filter:brightness(.96)}
 .prepared{margin:0 28px 16px;padding:13px 15px;border:1px solid #dce6ed;border-radius:8px;background:#fbfcfe;font-size:12px}
 .prepared-title{color:#176b87;font-size:10px;letter-spacing:1px;margin-bottom:7px}
 .prepared-row{margin-top:4px}
+.prepared-details{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.prepared-contact{padding-left:18px;border-left:1px solid #dce6ed}
+.prepared-details.no-age{grid-template-columns:1fr;gap:0}
+.prepared-details.no-age .prepared-contact{padding-left:0;border-left:0}
+@media(max-width:650px){.prepared-details{grid-template-columns:1fr;gap:5px}.prepared-contact{padding-left:0;border-left:0}}
 .qtable{width:calc(100% - 56px);margin:0 28px 15px;font-size:11px;border:1px solid #d5e0e9;border-radius:6px;overflow:hidden}
 .qtable th{background:#123b66;padding:10px 7px;border-right:1px solid #31577b;font-size:10px;letter-spacing:.2px}
 .qtable th:last-child{border-right:0}
@@ -92,7 +111,74 @@ button:hover{filter:brightness(.96)}
 .signature{color:#425466}
 .signline{border-color:#8b9aaa}
 .doc-footer{margin:15px 28px 0;padding:10px 0 15px;border-top:1px solid #dce6ed;color:#64748b;font-size:10px}
-@media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
+@media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-logo{max-width:110px;max-height:48px}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
+
+
+@media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
+/* Desktop workspace: clear two-column editor and persistent quotation preview. */
+@media (min-width: 1100px) {
+  html, body { height:100%; }
+  body { height:100vh; min-height:620px; padding:14px 18px; overflow:hidden; }
+  .app {
+    max-width:1600px;
+    height:calc(100vh - 28px);
+    display:grid;
+    grid-template-columns:minmax(0, 1.08fr) minmax(0, .92fr);
+    grid-template-rows:auto minmax(0, 1fr);
+    gap:14px;
+    overflow:hidden;
+  }
+  .app > h1 { grid-column:1 / -1; grid-row:1; margin:0; padding:2px 0 10px; }
+  .editor-workspace {
+    grid-column:1; grid-row:2;
+    min-width:0; min-height:0;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:0 7px 14px 0;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .editor-workspace > section.panel {
+    flex:none; min-width:0; margin:0;
+    padding:15px 16px;
+    overflow:visible;
+  }
+  .editor-workspace > section.panel h2 { margin-bottom:10px; }
+  .editor-workspace > section.panel input,
+  .editor-workspace > section.panel textarea,
+  .editor-workspace > section.panel select { padding:8px 9px; }
+  .editor-workspace > section.panel .action-group { padding:10px; margin-top:8px; }
+  .editor-workspace > section.panel .action-buttons { gap:7px; }
+  .editor-workspace > section.panel .action-buttons button { min-width:120px; flex:1 1 auto; }
+  .editor-workspace > section.panel .row { gap:8px; }
+  .app > #document {
+    grid-column:2; grid-row:2;
+    min-width:0; min-height:0; height:100%;
+    margin:0; overflow-y:auto; overscroll-behavior:contain;
+    position:sticky; top:0; align-self:start;
+  }
+  .app > #document .doc-header { padding:22px 24px 16px; min-height:0; }
+  .app > #document .doc-company { font-size:22px; }
+  .app > #document .doc-logo { max-width:125px;max-height:52px; }
+  .app > #document .doc-title { padding:14px 24px 11px; }
+  .app > #document .doc-title strong { font-size:23px; }
+  .app > #document .doc-meta { margin:0 24px 12px; padding:10px 12px; }
+  .app > #document .prepared { margin:0 24px 13px; padding:11px 13px; }
+  .app > #document .qtable { width:calc(100% - 48px); margin:0 24px 13px; font-size:11px; }
+  .app > #document .qtable th, .app > #document .qtable td { padding:9px 6px; }
+  .app > #document > .totals { margin:0 24px 13px auto; }
+  .app > #document .terms { margin:13px 24px 0; padding-top:11px; font-size:11px; }
+  .app > #document .thanks { margin:13px 24px 0; padding:10px 12px; }
+  .app > #document .signature-row { margin:12px 24px 0; }
+  .app > #document .signline { margin-top:34px; }
+  .app > #document .customer-acceptance { margin:13px 24px 0; }
+  .app > #document .doc-footer { margin:13px 24px 0; padding:9px 0 12px; }
+}
+@media (min-width: 1100px) and (max-height: 760px) {
+  .editor-workspace { gap:9px; }
+  .editor-workspace > section.panel { padding:11px 13px; }
+  .app > #document .doc-header { padding-top:15px; padding-bottom:11px; }
+  .app > #document .prepared { padding:8px 11px; }
+  .app > #document .terms { font-size:10.5px; line-height:1.5; }
+}
 
 @media print{
  @page{size:A4;margin:8mm}
@@ -100,6 +186,7 @@ button:hover{filter:brightness(.96)}
  body *{visibility:hidden!important}
  .app > :not(#document){display:none!important}
  #document,#document *{visibility:visible!important}
+ #document .preview-actions{display:none!important}
  #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:auto;page-break-after:auto}
  .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
@@ -125,70 +212,71 @@ button:hover{filter:brightness(.96)}
 <div class="app">
 <h1>Quotation Creator</h1>
 
+<div class="editor-workspace">
 <section class="panel">
-<h2>Company details</h2>
+<details class="business-profile-details">
+<summary>Business profile</summary>
+<p class="muted" style="margin:0 0 12px">Set your company details, logo, currency, quotation terms and authorised signatory here. Select <strong>Save Business Profile</strong> to keep your changes in this browser. Use <strong>Export Business Profile JSON</strong> to create a portable backup, or <strong>Import Business Profile JSON</strong> to restore it on this or another device.</p>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
-<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="success" id="saveCompany">Save company details</button><button id="restoreCompany">Restore defaults</button></div>
+<div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="muted" id="logoStatus" aria-live="polite" style="margin-top:5px">No logo selected.</div><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button></div></div>
+<div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
+<div class="field"><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
+<button type="button" id="restoreTerms" style="margin-top:8px;border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
+<div class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite"></div>
+</div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Authorised signatory</h3>
+<div class="grid2">
+<div class="field"><label for="author">Name (optional)</label><input id="author" placeholder="Signatory name"></div>
+<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
+</div>
+</div>
+<div class="row" style="justify-content:flex-start;margin-top:14px"><button class="success" id="saveCompany">Save Business Profile</button><button id="restoreCompany">Restore defaults</button></div>
 <div class="muted" id="companyStatus" style="margin-top:6px" aria-live="polite"></div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 6px;color:var(--navy);font-size:15px">Business Profile Backup</h3>
+<p class="muted">Export or restore your complete business profile, including logo, currency, terms and authorised signatory, in one JSON file.</p>
+<div class="row" style="justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+<button type="button" class="secondary" id="exportBusinessSettings">Export Business Profile JSON</button>
+<button type="button" class="secondary" id="importBusinessSettings">Import Business Profile JSON</button>
+<input type="file" id="businessSettingsFile" accept=".json,application/json" style="display:none">
+</div>
+<p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains business defaults only, not customer or quotation details.</p>
+</div>
+</details>
 </section>
 
 <section class="panel">
-<h2>Quotation information</h2>
+<h2>Customer</h2>
 <div class="grid2">
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
 <div class="field"><label for="valid">Valid until</label><input id="valid" type="date"></div>
-<div class="field" style="display:flex;align-items:end"><button type="button" class="primary" id="newQuote" style="width:100%">New quotation</button></div>
+<div class="field" style="display:flex;align-items:end;gap:7px"><button type="button" class="primary" id="newQuote" style="width:100%">New quotation</button><button type="button" class="danger" id="clearQuote" style="width:100%">Clear quotation</button></div>
 </div>
 <p class="muted">A new quotation number is assigned when you select “New quotation”.</p>
-</section>
-
-<section class="panel" id="archivePanel">
-<h2>Quotation files</h2>
-<div class="action-group"><h3>Folder and quotation</h3><div class="action-buttons">
-<button type="button" class="secondary" id="chooseSaveFolder">Choose quotation folder</button>
-<button type="button" class="primary" id="openQuotation">Open quotation</button>
-<button type="button" class="success" id="saveQuotation">Save quotation</button>
-<button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
-</div></div>
-<div class="action-group"><h3>Copy and backup</h3><div class="action-buttons">
-<button type="button" class="secondary" id="duplicateQuotation">Duplicate quotation</button>
-<button type="button" class="secondary" id="backupQuotations">Export backup</button>
-<button type="button" class="warning" id="restoreQuotations">Restore backup</button>
-</div></div>
-<div class="action-group"><h3>Delete</h3><div class="action-buttons"><button type="button" class="danger" id="deleteQuotation">Delete quotation</button></div></div>
-<input type="file" id="quotationFile" accept=".json,application/json" style="display:none">
-<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
-<div class="row" style="margin-top:10px">
-<select id="quotationFiles" aria-label="Saved quotation files" style="flex:1;min-width:220px">
-<option value="">Choose a saved quotation…</option>
-</select>
-<button type="button" id="refreshQuotationFiles">Refresh list</button>
-</div>
-<p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
-<p class="muted" id="archiveStatus" aria-live="polite">Save quotation writes the editable JSON file to the selected folder.</p>
-</section>
-
-<section class="panel">
-<h2>Customer details</h2>
+<div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
 <div class="field"><label for="customer">Customer name</label><input id="customer" placeholder="Customer name"></div>
 <div class="field" style="margin-top:10px"><label for="custAddress">Address</label><textarea id="custAddress" rows="2" placeholder="Customer address"></textarea></div>
 <div class="grid2" style="margin-top:10px">
 <div class="field"><label for="custPhone">Phone</label><input id="custPhone" placeholder="Phone number"></div>
 <div class="field"><label for="age">Age (optional)</label><input id="age" type="number" min="1" placeholder="Age"></div>
 </div>
+</div>
 </section>
 
 <section class="panel">
-<div class="row"><h2 style="margin:0">Products and live calculator</h2><button class="primary" id="addProduct">+ Add product</button></div>
+<div class="row"><h2 style="margin:0">Products &amp; pricing</h2><button class="primary" id="addProduct">+ Add product</button></div>
 <div style="margin-top:12px">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
 <input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
 Show quantity and unit price in customer quotation
 </label>
-<p class="muted" style="margin:5px 0 0">When unchecked, these two columns are hidden only in the quotation preview and printed/PDF copy. Calculations remain unchanged.</p>
+<p class="muted" style="margin:5px 0 0">When unchecked, these columns are hidden only in the quotation preview and printed/PDF copy. Calculations remain unchanged.</p>
 </div>
 <div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
@@ -201,9 +289,36 @@ Show quantity and unit price in customer quotation
 </div>
 </section>
 
+<section class="panel" id="archivePanel">
+<h2>File Management &amp; Finalisation</h2>
+<div class="action-buttons">
+<button type="button" class="secondary" id="chooseSaveFolder">Open saved folder</button>
+<button type="button" class="secondary" id="changeSaveFolder">Choose different folder</button>
+<button type="button" class="primary" id="openQuotation">Open quotation</button>
+<button type="button" class="success" id="saveQuotation">Save quotation</button>
+<button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
+</div>
+<div class="row" style="margin-top:10px">
+<select id="quotationFiles" aria-label="Saved quotation files" style="flex:1;min-width:220px">
+<option value="">Choose a saved quotation…</option>
+</select>
+<button type="button" id="refreshQuotationFiles">Refresh list</button>
+</div>
+<div class="action-buttons" style="margin-top:10px">
+<button type="button" class="secondary" id="backupQuotations">Export backup</button>
+<button type="button" class="warning" id="restoreQuotations">Restore backup</button>
+<button type="button" class="danger" id="deleteQuotation">Delete quotation</button>
+</div>
+<input type="file" id="quotationFile" accept=".json,application/json" style="display:none">
+<input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+<p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
+<p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p>
+</section>
+</div>
+
 <section id="document" class="document">
 <header class="doc-header">
-<div class="doc-company" id="docCompany"></div>
+<img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
 <div class="doc-phone" id="docPhone"></div>
 </header>
@@ -214,14 +329,20 @@ Show quantity and unit price in customer quotation
 </div>
 <section class="prepared">
 <div class="prepared-title">PREPARED FOR</div>
-<div class="prepared-row"><strong>Customer:</strong> <span id="docCustomer"></span></div>
-<div class="prepared-row" id="ageRow" hidden><strong>Age:</strong> <span id="docAge"></span></div>
-<div class="prepared-row"><strong>Address:</strong><div id="docCustAddress" style="white-space:pre-line;margin-top:4px"></div></div>
-<div class="prepared-row"><strong>Phone:</strong> <span id="docCustPhone"></span></div>
+<div class="prepared-details">
+  <div class="prepared-primary">
+    <div class="prepared-row"><strong>Customer:</strong> <span id="docCustomer"></span></div>
+    <div class="prepared-row"><strong>Address:</strong><div id="docCustAddress" style="white-space:pre-line;margin-top:4px"></div></div>
+  </div>
+  <div class="prepared-contact">
+    <div class="prepared-row" id="ageRow" hidden><strong>Age:</strong> <span id="docAge"></span></div>
+    <div class="prepared-row"><strong>Phone:</strong> <span id="docCustPhone"></span></div>
+  </div>
+</div>
 </section>
 <table class="qtable" id="quotationTable">
 <colgroup><col><col><col><col><col><col><col></colgroup>
-<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price (₹)</th><th class="num">Amount (₹)</th><th class="num">Discount (₹)</th><th class="num">Net (₹)</th></tr></thead>
+<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead>
 <tbody id="quotationLines"></tbody>
 </table>
 <div class="totals">
@@ -241,38 +362,9 @@ Show quantity and unit price in customer quotation
 </div>
 </div>
 </div>
+<section class="customer-acceptance"><strong>CUSTOMER ACCEPTANCE</strong><p>I/We accept this quotation and agree to the terms and conditions stated above.</p><div class="acceptance-lines"><div><span>Customer signature</span></div><div><span>Name</span></div><div><span>Date</span></div></div></section>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
-</section>
-
-<section class="panel">
-<h2>Terms &amp; Conditions</h2>
-<div class="field"><label for="termsText">Quotation terms and conditions</label><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
-<div class="row" style="justify-content:flex-start;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-  <button type="button" class="success" id="saveTerms">Save terms &amp; conditions</button>
-  <button type="button" id="restoreTerms" style="border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
-</div>
-<p class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite">Terms are saved in this browser and applied to new quotations.</p>
-</section>
-
-<section class="panel" id="businessSettingsPanel">
-<h2>Business settings file</h2>
-<p class="muted">Save your company details and terms &amp; conditions together in one portable JSON file. You can load it later on this or another device.</p>
-<div class="row" style="justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
-  <button type="button" class="success" id="exportBusinessSettings">Save business settings to file</button>
-  <button type="button" class="secondary" id="importBusinessSettings">Load business settings file</button>
-  <input type="file" id="businessSettingsFile" accept=".json,application/json" style="display:none">
-</div>
-<p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains company name, address, phone number and terms &amp; conditions only. It does not contain quotation or customer information.</p>
-</section>
-
-<section class="panel">
-<h2>Authorised signatory</h2>
-<div class="grid2">
-<div class="field"><label for="author">Name (optional)</label><input id="author" placeholder="Signatory name"></div>
-<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
-</div>
-<button class="primary" id="printQuote" style="width:100%;margin-top:12px">Print / Save as PDF</button>
-<p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
+<div class="preview-actions"><button class="primary" id="printQuote">Print / Save as PDF</button><p class="muted">Save the PDF alongside your quotation JSON if you wish.</p></div>
 </section>
 </div>
 
@@ -286,6 +378,7 @@ const defaults = {
   phone: '+91 XXXXX XXXXX'
 };
 const COMPANY_KEY = 'amplifonQuotationCompanyDetailsV1';
+let companyLogoData = '';
 const TERMS_KEY = 'amplifonQuotationTermsV1';
 const SEQUENCE_KEY = 'quotationSequenceV1';
 let activeQuotationId = null;
@@ -298,9 +391,8 @@ let quotationNumber = '';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[ch]));
-const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
-  minimumFractionDigits:2, maximumFractionDigits:2
-});
+const CURRENCY_LOCALES = {INR:'en-IN',USD:'en-US',EUR:'de-DE',GBP:'en-GB',AED:'en-AE',SAR:'en-SA',SGD:'en-SG',AUD:'en-AU',CAD:'en-CA'};
+const money = value => { const code=$('currency')?.value || 'INR'; try { return new Intl.NumberFormat(CURRENCY_LOCALES[code] || 'en-IN',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value || 0)); } catch (_) { return Number(value || 0).toFixed(2)+' '+code; } };
 const localDate = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -337,12 +429,19 @@ function nextNumber() {
   return `QT-${year}-${String(sequence[year]).padStart(3,'0')}`;
 }
 function saveCompany() {
-  const details = {name:$('company').value, address:$('address').value, phone:$('phone').value};
+  const details = {
+    name:$('company').value, address:$('address').value, phone:$('phone').value,
+    logo:companyLogoData, currency:$('currency').value || 'INR',
+    terms:$('termsText').value, author:$('author').value, role:$('role').value
+  };
   try {
     localStorage.setItem(COMPANY_KEY, JSON.stringify(details));
-    $('companyStatus').textContent = 'Company details saved in this browser.';
+    localStorage.setItem(TERMS_KEY, details.terms);
+    localStorage.setItem('quotationCurrencyV1', details.currency);
+    $('companyStatus').textContent = 'Business Profile saved in this browser.';
+    $('termsStatus').textContent = 'Terms & conditions saved with the Business Profile.';
   } catch (_) {
-    $('companyStatus').textContent = 'Unable to save company details in this browser.';
+    $('companyStatus').textContent = 'Unable to save the Business Profile in this browser.';
   }
   renderDocument();
 }
@@ -353,35 +452,31 @@ function loadCompany() {
       $('company').value = saved.name || defaults.name;
       $('address').value = saved.address || defaults.address;
       $('phone').value = saved.phone || defaults.phone;
+      companyLogoData = typeof saved.logo === 'string' ? saved.logo : '';
+      $('logoStatus').textContent = companyLogoData ? 'A saved logo is active. Choose another file to replace it.' : 'No logo selected.';
+      if (typeof saved.currency === 'string') $('currency').value = saved.currency;
+      if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
+      if (typeof saved.author === 'string') $('author').value = saved.author;
+      if (typeof saved.role === 'string') $('role').value = saved.role;
     }
   } catch (_) {}
 }
-function saveTerms() {
-  try {
-    localStorage.setItem(TERMS_KEY, $('termsText').value);
-    $('termsStatus').textContent = 'Terms & Conditions saved in this browser.';
-  } catch (_) {
-    $('termsStatus').textContent = 'Unable to save terms in this browser.';
-  }
-  renderDocument();
-}
 function loadTerms() {
-  const previousBuiltInTerms = 'This quotation is valid until the date specified above. Product availability and final purchase terms are subject to confirmation at the time of order.';
-  // Recognise older built-in defaults so they are replaced, while preserving user-written terms.
-  const previousOdsTerms = '1. Hearing aids Warranty period – 3 years\\n2. This offer price is valid only for 10 days';
-  const previousUpdatedTerms = '1. Hearing aids warranty period – 2 years.\\n2. Charger and accessories warranty period – 1 year.\\n3. Quotation validity – 15 days from the quotation date.';
-  const previousSingleLineTerms = '1. Hearing aids warranty: 2 years. 2. Charger and accessories warranty: 1 year. 3. Quotation validity: 15 days from the quotation date. Prices and availability are subject to confirmation thereafter.';
   const defaultTerms = getDefaultTerms();
   try {
+    const savedProfile = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
+    // The consolidated Business Profile is authoritative when it contains terms.
+    if (savedProfile && typeof savedProfile.terms === 'string') {
+      $('termsText').value = savedProfile.terms;
+      return;
+    }
+    // Migrate terms saved by older versions of the app.
     const savedTerms = localStorage.getItem(TERMS_KEY);
-    $('termsText').value = savedTerms === null || savedTerms === previousBuiltInTerms || savedTerms === previousOdsTerms || savedTerms === previousUpdatedTerms || savedTerms === previousSingleLineTerms
-      ? defaultTerms
-      : savedTerms;
+    $('termsText').value = savedTerms === null ? defaultTerms : savedTerms;
   } catch (_) {
     $('termsText').value = defaultTerms;
   }
 }
-
 
 function getDefaultTerms() {
   return [
@@ -393,7 +488,7 @@ function getDefaultTerms() {
 }
 function restoreDefaultTerms() {
   $('termsText').value = getDefaultTerms();
-  $('termsStatus').textContent = 'Default terms restored in the editor. Select Save terms & conditions to save them in this browser.';
+  $('termsStatus').textContent = 'Default terms restored in the editor. Save the Business Profile to keep this change.';
   renderDocument();
 }
 
@@ -402,8 +497,11 @@ function exportBusinessSettings() {
     format: 'quotation-creator-business-settings',
     version: 1,
     exportedAt: new Date().toISOString(),
-    company: { name: $('company').value, address: $('address').value, phone: $('phone').value },
-    terms: $('termsText').value
+    company: { name: $('company').value, address: $('address').value, phone: $('phone').value, logo: companyLogoData },
+    currency: $('currency').value || 'INR',
+    terms: $('termsText').value,
+    author: $('author').value,
+    role: $('role').value
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -427,10 +525,14 @@ async function importBusinessSettings(file) {
     $('company').value = typeof payload.company.name === 'string' ? payload.company.name : '';
     $('address').value = typeof payload.company.address === 'string' ? payload.company.address : '';
     $('phone').value = typeof payload.company.phone === 'string' ? payload.company.phone : '';
+    companyLogoData = typeof payload.company.logo === 'string' ? payload.company.logo : '';
+    $('logoStatus').textContent = companyLogoData ? 'Logo restored from Business Profile JSON.' : 'No logo selected.';
+    $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
     $('termsText').value = payload.terms;
+    $('author').value = typeof payload.author === 'string' ? payload.author : '';
+    $('role').value = typeof payload.role === 'string' ? payload.role : '';
     saveCompany();
-    saveTerms();
-    $('businessSettingsStatus').textContent = 'Business settings loaded and saved in this browser. The quotation preview has been updated.';
+    $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
   } catch (error) {
     $('businessSettingsStatus').textContent = error.message || 'Could not load this business settings file.';
   }
@@ -445,17 +547,17 @@ function renderProductEditors() {
       <div class="field" style="margin-top:9px"><label>Product description</label><input data-field="description" value="${escapeHtml(p.description)}" placeholder="Product description"></div>
       <div class="grid2" style="margin-top:9px">
         <div class="field"><label>Quantity</label><input data-field="qty" type="number" min="1" step="1" value="${p.qty}"></div>
-        <div class="field"><label>Unit price (₹)</label><input data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
+        <div class="field"><label class="unit-price-label">Unit price</label><input data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
       </div>
       <div class="grid2" style="margin-top:9px">
         <div class="field"><label>Discount method</label>
           <select data-field="mode">
-            <option value="amount" ${p.mode==='amount'?'selected':''}>Fixed discount (₹)</option>
+            <option value="amount" ${p.mode==='amount'?'selected':''}>Fixed discount</option>
             <option value="percent" ${p.mode==='percent'?'selected':''}>Discount percentage (%)</option>
-            <option value="final" ${p.mode==='final'?'selected':''}>Final line amount (₹)</option>
+            <option value="final" ${p.mode==='final'?'selected':''}>Final line amount</option>
           </select>
         </div>
-        <div class="field"><label class="discount-label">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount (₹)':'Discount (₹)'}</label>
+        <div class="field"><label class="discount-label">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
           <input data-field="discount" type="number" min="0" step="0.01" value="${p.discount}">
           <div class="effective-percent" style="display:${p.mode==='final'?'block':'none'};font-size:12px;color:var(--navy);font-weight:700;margin-top:5px">Discount percentage: 0.00%</div>
         </div>
@@ -470,6 +572,14 @@ function renderProductEditors() {
 function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
+  const currencyCode=$('currency').value || 'INR';
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount','Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
+  $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
+  $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
+  $('productEditors').querySelectorAll('.discount-label').forEach(el=>{const mode=el.closest('.product-card')?.querySelector('[data-field="mode"]')?.value;el.textContent=mode==='percent'?'Discount (%)':mode==='final'?'Final amount ('+currencyCode+')':'Discount ('+currencyCode+')';});
+  $('docLogo').src = companyLogoData || '';
+  $('docLogo').hidden = !companyLogoData;
   $('docCompany').textContent = $('company').value;
   $('docFooterCompany').textContent = $('company').value;
   $('docAddress').textContent = $('address').value;
@@ -481,6 +591,7 @@ function renderDocument() {
   $('docValid').textContent = formatQuotationDate($('valid').value);
   $('docCustomer').textContent = $('customer').value;
   $('ageRow').hidden = !$('age').value;
+  document.querySelector('.prepared-details').classList.toggle('no-age', !$('age').value.trim());
   $('docAge').textContent = $('age').value;
   $('docCustAddress').textContent = $('custAddress').value;
   $('docCustPhone').textContent = $('custPhone').value;
@@ -529,11 +640,12 @@ function newQuotation() {
   activeQuotationFileName = null;
   quotationNumber = nextNumber();
   $('number').value = quotationNumber;
+  $('currency').value = $('currency').value || localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('date').value = localDate();
   $('valid').value = addDays($('date').value, 15);
 
   // Clear quotation-specific details; keep company defaults and saved terms.
-  ['customer','age','custAddress','custPhone','author','role'].forEach(id => {
+  ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
   products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
@@ -552,6 +664,7 @@ function currentQuotationData() {
     company: $('company').value,
     address: $('address').value,
     phone: $('phone').value,
+    companyLogo: companyLogoData,
     customer: $('customer').value,
     age: $('age').value,
     custAddress: $('custAddress').value,
@@ -560,6 +673,7 @@ function currentQuotationData() {
     role: $('role').value,
     terms: $('termsText').value,
     showQtyPrice: $('showQtyPrice').checked,
+    currency: $('currency').value || 'INR',
     products: products.map(p => ({
       description: String(p.description || ''),
       qty: Number(p.qty) || 0,
@@ -573,12 +687,15 @@ function currentQuotationData() {
 function loadQuotation(record) {
   activeQuotationId = record.id || `quotation-${Date.now()}`;
   quotationNumber = record.number || '';
+  $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('number').value = quotationNumber;
   $('date').value = record.date || localDate();
   $('valid').value = record.valid || addDays($('date').value, 15);
   $('company').value = record.company || defaults.name;
   $('address').value = record.address || defaults.address;
   $('phone').value = record.phone || defaults.phone;
+  companyLogoData = typeof record.companyLogo === 'string' ? record.companyLogo : '';
+  $('logoStatus').textContent = companyLogoData ? 'Logo included with this quotation.' : 'No logo selected.';
   $('customer').value = record.customer || '';
   $('age').value = record.age || '';
   $('custAddress').value = record.custAddress || '';
@@ -687,31 +804,26 @@ async function restoreSavedQuotationFolder() {
       return;
     }
 
-    // Restore the remembered folder as soon as the page loads.
+    // Restore silently on page load only when Chrome has retained permission.
+    // requestPermission() needs a user gesture in browsers that have reset or
+    // downgraded the permission, so it must remain in the button-click flow.
     quotationFolderHandle = handle;
     activeQuotationFileHandle = null;
+    activeQuotationFileName = null;
+    activeQuotationId = null;
 
-    let permission = await handle.queryPermission({mode:'readwrite'});
-    if (permission !== 'granted') {
-      // Ask the browser to renew access automatically. Some browser versions
-      // require a user gesture; if so, the catch below leaves a clear message.
-      try {
-        permission = await handle.requestPermission({mode:'readwrite'});
-      } catch (permissionError) {
-        permission = 'prompt';
-      }
-    }
-
+    const permission = await handle.queryPermission({mode:'readwrite'});
     if (permission === 'granted') {
-      $('folderStatus').textContent = `Quotation folder restored automatically: ${handle.name}.`;
+      $('folderStatus').textContent = `Reconnecting to saved quotation folder: ${handle.name}…`;
       await refreshQuotationFiles();
-    } else {
-      $('folderStatus').textContent =
-        `Remembered quotation folder: ${handle.name}. Chrome/Edge requires permission to be renewed before files can be accessed.`;
+      return;
     }
+
+    $('folderStatus').textContent =
+      `Folder remembered: ${handle.name}. Chrome needs you to click “Open saved folder” to renew access.`;
   } catch (error) {
     $('folderStatus').textContent =
-      'The remembered quotation folder could not be restored. Select it again to reconnect.';
+      'The remembered quotation folder could not be restored. Click “Open saved folder” to reconnect, or choose a different folder.';
   }
 }
 
@@ -720,56 +832,59 @@ async function chooseQuotationFolder() {
     $('folderStatus').textContent = 'Direct folder saving is unavailable in this browser context. Open this app in current Chrome or Edge, or use the JSON download fallback.';
     return;
   }
-
   try {
-    // If a folder was previously saved, reconnect to that exact folder first.
-    // Open the folder picker only when no remembered folder handle exists.
-    let handle = null;
-    try { handle = await getStoredQuotationFolderHandle(); } catch (_) {}
-
+    // Reuse the remembered folder when available; ask for permission only if needed.
+    let handle = quotationFolderHandle;
+    if (!handle) {
+      try { handle = await getStoredQuotationFolderHandle(); } catch (_) {}
+    }
     if (handle) {
       let permission = await handle.queryPermission({mode:'readwrite'});
+      if (permission !== 'granted') permission = await handle.requestPermission({mode:'readwrite'});
       if (permission !== 'granted') {
-        permission = await handle.requestPermission({mode:'readwrite'});
-      }
-
-      if (permission === 'granted') {
-        quotationFolderHandle = handle;
-        activeQuotationFileHandle = null;
-        $('folderStatus').textContent = `Last selected quotation folder reconnected: ${handle.name}.`;
-        await refreshQuotationFiles();
+        $('folderStatus').textContent = 'Access to the remembered folder was not granted. Use “Choose different folder” to select another location.';
         return;
       }
-
-      // Do not unexpectedly open the folder picker and ask the user to locate
-      // a folder that the app has already remembered.
       quotationFolderHandle = handle;
-      $('folderStatus').textContent =
-        `The last selected folder (${handle.name}) is remembered, but Chrome/Edge has not granted write access. Allow the browser permission request and click Choose quotation folder again.`;
+      activeQuotationFileHandle = null;
+      activeQuotationFileName = null;
+      activeQuotationId = null;
+      $('folderStatus').textContent = `Saved quotation folder opened: ${handle.name}.`;
+      await refreshQuotationFiles();
       return;
     }
+    // No remembered folder exists yet, so the first click opens the picker.
+    await chooseDifferentQuotationFolder();
+  } catch (error) {
+    if (error.name !== 'AbortError') $('folderStatus').textContent = `Could not open saved folder: ${error.message || error.name || 'Error'}`;
+  }
+}
 
-    // First-time setup: ask the user to choose a folder and remember it.
-    handle = await window.showDirectoryPicker({mode:'readwrite'});
+async function chooseDifferentQuotationFolder() {
+  if (!window.showDirectoryPicker) {
+    $('folderStatus').textContent = 'Direct folder saving is unavailable in this browser context. Open this app in current Chrome or Edge, or use the JSON download fallback.';
+    return;
+  }
+  try {
+    const handle = await window.showDirectoryPicker({mode:'readwrite'});
     const permission = await handle.requestPermission({mode:'readwrite'});
     if (permission !== 'granted') {
-      $('folderStatus').textContent = 'Write permission was not granted. Click Choose quotation folder and allow access.';
+      $('folderStatus').textContent = 'Write permission was not granted. Choose the folder again and allow access.';
       return;
     }
-
     quotationFolderHandle = handle;
     activeQuotationFileHandle = null;
+    activeQuotationFileName = null;
+    activeQuotationId = null;
     try {
       await storeQuotationFolderHandle(handle);
-      $('folderStatus').textContent = `Quotation folder ready: ${handle.name}. It will be remembered by this browser.`;
+      $('folderStatus').textContent = `New quotation folder selected: ${handle.name}. This replaces the previously remembered folder for this browser.`;
     } catch (storageError) {
       $('folderStatus').textContent = `Folder ready: ${handle.name}, but the browser could not remember it (${storageError.message || 'storage unavailable'}).`;
     }
     await refreshQuotationFiles();
   } catch (error) {
-    if (error.name !== 'AbortError') {
-      $('folderStatus').textContent = `Folder access failed (${error.message || error.name || 'Error'}).`;
-    }
+    if (error.name !== 'AbortError') $('folderStatus').textContent = `Folder selection failed: ${error.message || error.name || 'Error'}`;
   }
 }
 
@@ -818,32 +933,35 @@ async function saveQuotation() {
 async function saveQuotationAs() {
   try {
     const record = currentQuotationData();
+    record.id = `quotation-${Date.now()}`;
+    record.number = await generateUniqueQuotationNumber();
+    record.date = localDate();
+    record.valid = addDays(record.date, 15);
+    $('number').value = record.number;
+    $('date').value = record.date;
+    $('valid').value = record.valid;
+    activeQuotationId = null;
+    activeQuotationFileHandle = null;
+    activeQuotationFileName = null;
     const filename = `${safeFilePart(record.number)} - ${safeFilePart(record.customer)}.json`;
     const contents = quotationPayload(record);
     if (quotationFolderHandle) {
       const permission = await quotationFolderHandle.queryPermission({mode:'readwrite'});
       if (permission !== 'granted') throw new Error('Folder write permission has expired. Click Choose quotation folder again and grant access.');
-      const numberConflict = await findQuotationNumberConflict(record.number);
-      if (numberConflict) throw new Error(`Quotation number "${record.number}" is already used in "${numberConflict}". Choose a unique quotation number.`);
-      try {
-        await quotationFolderHandle.getFileHandle(filename);
-        throw new Error(`A file named "${filename}" already exists. Change the quotation number or customer name, then try again.`);
-      } catch (error) {
-        if (error.name !== 'NotFoundError') throw error;
-      }
       const handle = await quotationFolderHandle.getFileHandle(filename,{create:true});
       const writable = await handle.createWritable();
       await writable.write(contents);
       await writable.close();
       activeQuotationFileHandle = handle;
       activeQuotationFileName = handle.name || filename;
-      activeQuotationId = record.id || `quotation-${Date.now()}`;
-      $('archiveStatus').textContent = `Saved as a new file: ${activeQuotationFileName}.`;
+      activeQuotationId = record.id;
+      $('archiveStatus').textContent = `Saved as a new quotation: ${activeQuotationFileName}.`;
       await refreshQuotationFiles();
     } else {
       downloadBlob(new Blob([contents],{type:'application/json'}),filename);
       $('archiveStatus').textContent = `New quotation JSON download started: ${filename}.`;
     }
+    renderDocument();
   } catch (error) {
     $('archiveStatus').textContent = `Save As failed: ${error.message || error.name || 'Unknown error'}`;
   }
@@ -875,18 +993,6 @@ async function deleteQuotation() {
   } catch (error) {
     $('archiveStatus').textContent = `Delete failed: ${error.message || error.name || 'Unknown error'}`;
   }
-}
-async function duplicateQuotation() {
-  const copy = currentQuotationData();
-  copy.id = `quotation-${Date.now()}`;
-  try { copy.number = await generateUniqueQuotationNumber(); }
-  catch (error) { $('archiveStatus').textContent = `Duplicate failed: ${error.message}`; return; }
-  copy.date = localDate();
-  copy.valid = addDays(copy.date, 15);
-  loadQuotation(copy);
-  activeQuotationFileHandle = null;
-  activeQuotationFileName = null;
-  $('archiveStatus').textContent = `Duplicate prepared as ${copy.number}. The original file is unchanged. Select Save as new quotation to store the copy.`;
 }
 async function exportQuotationBackup() {
   if (!quotationFolderHandle) {
@@ -1032,7 +1138,6 @@ async function importArchiveFile(file) {
 }
 
 $('saveCompany').addEventListener('click', saveCompany);
-$('saveTerms').addEventListener('click', saveTerms);
 $('restoreTerms').addEventListener('click', restoreDefaultTerms);
 $('exportBusinessSettings').addEventListener('click', exportBusinessSettings);
 $('importBusinessSettings').addEventListener('click', () => $('businessSettingsFile').click());
@@ -1042,12 +1147,48 @@ $('businessSettingsFile').addEventListener('change', event => {
   event.target.value = '';
 });
 $('termsText').addEventListener('input', renderDocument);
+$('companyLogoFile').addEventListener('change', async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2 * 1024 * 1024) throw new Error('Please choose a logo smaller than 2 MB.');
+    const type = file.type || (file.name.toLowerCase().endsWith('.svg') ? 'image/svg+xml' : '');
+    if (!['image/png','image/jpeg','image/svg+xml'].includes(type)) throw new Error('Choose a PNG, JPG or SVG image.');
+    if (type === 'image/svg+xml') {
+      const parsed = new DOMParser().parseFromString(await file.text(),'image/svg+xml');
+      if (parsed.querySelector('parsererror') || parsed.documentElement.tagName.toLowerCase() !== 'svg') throw new Error('The SVG file is invalid.');
+      parsed.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video').forEach(node => node.remove());
+      parsed.querySelectorAll('*').forEach(node => [...node.attributes].forEach(attr => {
+        const n=attr.name.toLowerCase(), v=attr.value.trim();
+        if(n.startsWith('on') || ((n==='href'||n.endsWith(':href'))&&!v.startsWith('#')&&!v.startsWith('data:image/'))) node.removeAttribute(attr.name);
+        if((n==='style'||n==='fill'||n==='stroke')&&/url\s*\(\s*['"]?https?:/i.test(v)) node.removeAttribute(attr.name);
+      }));
+      companyLogoData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(parsed.documentElement));
+    } else {
+      companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
+    }
+    saveCompany(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
+  } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
+  event.target.value='';
+});
+$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveCompany();$('logoStatus').textContent='Logo removed from the Business Profile.';});
 $('restoreCompany').addEventListener('click', () => {
   $('company').value = defaults.name;
   $('address').value = defaults.address;
   $('phone').value = defaults.phone;
-  $('companyStatus').textContent = 'Defaults restored in the fields. Select Save company details to save them.';
+  $('currency').value = 'INR';
+  $('termsText').value = getDefaultTerms();
+  $('author').value = '';
+  $('role').value = '';
+  companyLogoData = '';
+  $('logoStatus').textContent = 'No logo selected.';
+  $('companyStatus').textContent = 'Defaults restored in the fields. Select Save Business Profile to save them.';
   renderDocument();
+});
+$('clearQuote').addEventListener('click', () => {
+  if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
+  newQuotation();
+  $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation number has been assigned.';
 });
 $('newQuote').addEventListener('click', () => {
   try {
@@ -1081,7 +1222,7 @@ $('productEditors').addEventListener('change', event => {
   if (field === 'mode') {
     card.querySelector('.discount-label').textContent =
       product.mode === 'percent' ? 'Discount (%)' :
-      product.mode === 'final' ? 'Final amount (₹)' : 'Discount (₹)';
+      product.mode === 'final' ? 'Final amount (' + $('currency').value + ')' : 'Discount (' + $('currency').value + ')';
   }
   renderDocument();
 });
@@ -1099,6 +1240,7 @@ $('productEditors').addEventListener('click', event => {
   });
 });
 $('showQtyPrice').checked = localStorage.getItem('amplifonQuotationShowQtyPriceV1') !== 'false';
+$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
 $('showQtyPrice').addEventListener('change', () => {
   try {
     localStorage.setItem('amplifonQuotationShowQtyPriceV1', String($('showQtyPrice').checked));
@@ -1108,12 +1250,12 @@ $('showQtyPrice').addEventListener('change', () => {
 
 
 $('chooseSaveFolder').addEventListener('click', chooseQuotationFolder);
+$('changeSaveFolder').addEventListener('click', chooseDifferentQuotationFolder);
 $('openQuotation').addEventListener('click', openSelectedQuotation);
 $('quotationFiles').addEventListener('change', () => { if ($('quotationFiles').value) openSelectedQuotation(); });
 $('saveQuotation').addEventListener('click', saveQuotation);
 $('saveQuotationAs').addEventListener('click', saveQuotationAs);
 $('deleteQuotation').addEventListener('click', deleteQuotation);
-$('duplicateQuotation').addEventListener('click', duplicateQuotation);
 $('backupQuotations').addEventListener('click', exportQuotationBackup);
 $('restoreQuotations').addEventListener('click', () => $('backupFile').click());
 $('backupFile').addEventListener('change', event => {
