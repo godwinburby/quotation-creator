@@ -1439,8 +1439,29 @@ button:hover {
   #viewToggle { display: block; position: fixed; left: 10px; width: calc(40% - 15px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 6px; font-size: 15px; background: #123b66; border-color: #123b66; color: #fff; box-shadow: 0 4px 16px #0004; }
   #printQuoteTop { position: fixed; left: calc(40% + 5px); right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 8px; font-size: 13px; }
   .preview-toolbar { flex-wrap: wrap; }
-  .preview-share-actions { gap: 6px; }
-  .preview-share-actions button { min-width: 0; padding: 7px 9px; font-size: 12px; }
+  .preview-share-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 7px;
+  }
+  .preview-share-actions button {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  #shareStatus {
+    display: block;
+    margin: 7px 12px 12px !important;
+    padding: 0 2px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #607080;
+  }
   body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
   body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
   body:not(.show-preview) #document .preview-toolbar strong { display: none; }
