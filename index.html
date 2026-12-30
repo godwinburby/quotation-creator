@@ -227,7 +227,7 @@ button:hover{filter:brightness(.96)}
 }
 
 @media print{
- @page{size:A4;margin:9mm}
+ @page{size:A4;margin:8mm}
  html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
  body{font-size:11px!important;line-height:1.4!important}
  body *{visibility:hidden!important}
@@ -238,55 +238,66 @@ button:hover{filter:brightness(.96)}
  #document .doc-header{padding:15px 20px 12px!important;min-height:0!important}
  #document .doc-logo{max-width:115px!important;max-height:42px!important;margin:0 0 6px!important}
  #document .doc-company{font-size:20px!important;line-height:1.2!important;padding-right:0!important}
- #document .doc-address,#document .doc-phone{font-size:10px!important;margin-top:4px!important;line-height:1.35!important}
+ #document .doc-address,#document .doc-phone{font-size:10.5px!important;margin-top:4px!important;line-height:1.4!important}
  #document .doc-title{padding:12px 20px 9px!important;gap:10px!important}
  #document .doc-title strong{font-size:21px!important}
  #document .doc-title div{font-size:9px!important;padding:5px 8px!important}
- #document .doc-meta{margin:0 20px 10px!important;padding:8px 11px!important;font-size:10px!important;line-height:1.55!important}
+ #document .doc-meta{margin:0 20px 10px!important;padding:8px 11px!important;font-size:10.5px!important;line-height:1.55!important}
  #document .prepared{margin:0 20px 12px!important;padding:10px 12px!important;font-size:10.5px!important;line-height:1.4!important}
- #document .prepared-title{font-size:9px!important;margin-bottom:5px!important}
+ #document .prepared-title{font-size:10px!important;margin-bottom:5px!important}
  #document .prepared-row{margin-top:3px!important;line-height:1.4!important}
  #document .prepared-details{gap:14px!important}
  #document .qtable{width:calc(100% - 40px)!important;margin:0 20px 12px!important;font-size:10.5px!important}
- #document .qtable th{padding:8px 6px!important;font-size:9px!important}
+ #document .qtable th{padding:8px 6px!important;font-size:9.5px!important}
  #document .qtable td{padding:7px 6px!important;line-height:1.35!important}
  #document .qtable thead{display:table-header-group}
  #document .qtable tr{break-inside:avoid!important;page-break-inside:avoid!important}
  #document>.totals{margin:0 20px 12px auto!important;padding:7px 11px!important;max-width:300px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #document .total-line{padding:4px 0!important}
  #document .final-line{margin:4px -11px -7px!important;padding:9px 11px!important;font-size:12px!important}
- #document .terms{margin:12px 20px 0!important;padding:10px 12px 0!important;font-size:10.5px!important;line-height:1.45!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .terms{margin:12px 20px 0!important;padding:10px 12px 0!important;font-size:12px!important;line-height:1.5!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #document .terms strong{padding:3px 6px!important}
- #document #docTermsText{margin:6px 0 0!important;line-height:1.45!important}
+ #document #docTermsText{margin:6px 0 0!important;line-height:1.5!important;white-space:pre-line!important}
  #document .thanks{margin:11px 20px 0!important;padding:8px 11px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #document .signature-row{margin:10px 20px 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #document .signline{margin-top:28px!important;padding-top:4px!important}
- #document .signature{font-size:9px!important}
- #document .customer-acceptance{margin:11px 20px 0!important;padding:9px 12px!important;font-size:9.5px!important;line-height:1.4!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .signature{font-size:10.5px!important}
+ #document .customer-acceptance{margin:11px 20px 0!important;padding:10px 12px!important;font-size:11px!important;line-height:1.45!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #document .customer-acceptance p{margin:6px 0 0!important}
  #document .acceptance-lines{gap:14px!important;margin-top:17px!important}
- #document .acceptance-lines>div{min-height:20px!important;padding-top:4px!important;font-size:9px!important}
- #document .doc-footer{margin:11px 20px 0!important;padding:7px 0 9px!important;font-size:9px!important}
+ #document .acceptance-lines>div{min-height:22px!important;padding-top:5px!important;font-size:10.5px!important}
+ #document .doc-footer{margin:11px 20px 0!important;padding:7px 0 9px!important;font-size:10.5px!important}
  .qtable th,.document .final-line,.doc-title div,.thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
 }
 
- /* When the quotation fits on one sheet, distribute its sections vertically
-    so the page is used naturally instead of leaving a large blank footer area. */
- @page{size:A4;margin:8mm}
- #document{
-   min-height:calc(297mm - 16mm)!important;
-   display:flex!important;
-   flex-direction:column!important;
-   justify-content:space-between!important;
+ /* Distribute a short quotation vertically only when it fits on one sheet.
+    Longer quotations retain normal block flow and paginate naturally. */
+ @media print{
+   #document.print-single-page{
+     height:281mm!important;
+     min-height:281mm!important;
+     max-height:281mm!important;
+     box-sizing:border-box!important;
+     display:flex!important;
+     flex-direction:column!important;
+     justify-content:space-between!important;
+   }
+   #document.print-single-page .qtable{margin-top:0!important;margin-bottom:0!important}
+   #document.print-single-page>.totals{margin-top:0!important;margin-bottom:0!important}
+   #document.print-single-page .terms,
+   #document.print-single-page .thanks,
+   #document.print-single-page .signature-row,
+   #document.print-single-page .customer-acceptance{margin-top:0!important}
+   /* Anchor the final footer to the bottom of the printable A4 area.
+      This prevents a short quotation from leaving unused space below it. */
+   #document.print-single-page .doc-footer{
+     margin-top:0!important;
+     margin-bottom:0!important;
+     padding-bottom:0!important;
+   }
  }
- #document .qtable{margin-top:0!important;margin-bottom:0!important}
- #document>.totals{margin-top:0!important;margin-bottom:0!important}
- #document .terms{margin-top:0!important}
- #document .thanks{margin-top:0!important}
- #document .signature-row{margin-top:0!important}
- #document .customer-acceptance{margin-top:0!important}
- #document .doc-footer{margin-top:0!important}
+ #docTermsText{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -751,6 +762,11 @@ function renderProductEditors() {
       </div>
     </div>`).join('');
 }
+function formatTermsForDocument(value) {
+  // Older saved profiles may contain numbered terms in one paragraph.
+  // Split them for display without changing the saved Business Profile text.
+  return String(value || '').replace(/\s+(?=\d+\.\s)/g, '\n').trim();
+}
 function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
@@ -760,6 +776,7 @@ function renderDocument() {
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
   $('productEditors').querySelectorAll('.discount-label').forEach(el=>{const mode=el.closest('.product-card')?.querySelector('[data-field="mode"]')?.value;el.textContent=mode==='percent'?'Discount (%)':mode==='final'?'Final amount ('+currencyCode+')':'Discount ('+currencyCode+')';});
+  $('docTermsText').textContent = formatTermsForDocument($('termsText').value);
   $('docLogo').src = companyLogoData || '';
   $('docLogo').hidden = !companyLogoData;
   $('docCompany').textContent = $('company').value;
@@ -1113,7 +1130,24 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
-$('printQuoteTop').addEventListener('click', () => window.print());
+$('printQuoteTop').addEventListener('click', () => {
+  const doc = $('document');
+  // Measure the visible quotation sections themselves. The desktop preview
+  // is a scroll pane, so its scrollHeight is not a reliable print measurement.
+  const sections = Array.from(doc.children).filter(el =>
+    !el.classList.contains('preview-toolbar') &&
+    getComputedStyle(el).display !== 'none'
+  );
+  const contentHeight = sections.reduce((total, el) => {
+    const style = getComputedStyle(el);
+    return total + el.getBoundingClientRect().height +
+      (parseFloat(style.marginTop) || 0) +
+      (parseFloat(style.marginBottom) || 0);
+  }, 0);
+  const printableHeight = (297 - 16) * 96 / 25.4;
+  doc.classList.toggle('print-single-page', contentHeight <= printableHeight);
+  window.print();
+});
 
 loadCompany();
 loadTerms();
