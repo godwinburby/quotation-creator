@@ -210,6 +210,7 @@ button:hover{filter:brightness(.96)}
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
 <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="success" id="saveCompany">Save company details</button><button id="restoreCompany">Restore defaults</button></div>
 <div class="muted" id="companyStatus" style="margin-top:6px" aria-live="polite"></div>
+<div class="field" style="margin-bottom:10px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
 <details style="margin-top:12px;border-top:1px solid #e0e5ec;padding-top:10px">
 <summary style="cursor:pointer;font-weight:700;color:var(--navy)">Business settings file</summary>
 <p class="muted">Export or load your company details and terms together in a portable JSON file.</p>
@@ -224,8 +225,7 @@ button:hover{filter:brightness(.96)}
 </section>
 
 <section class="panel">
-<h2>Quotation &amp; customer</h2>
-<div class="field" style="margin-bottom:10px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
+<h2>Customer</h2>
 <div class="grid2">
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
@@ -263,8 +263,26 @@ Show quantity and unit price in customer quotation
 </div>
 </section>
 
+<section class="panel">
+<h2>Terms &amp; Conditions</h2>
+<div class="field"><label for="termsText">Terms &amp; conditions</label><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
+<div class="row" style="justify-content:flex-start;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
+<button type="button" class="success" id="saveTerms">Save terms</button>
+<button type="button" id="restoreTerms" style="border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
+</div>
+<p class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite">Terms are saved in this browser and applied to new quotations.</p>
+<div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
+<div class="grid2">
+<div class="field"><label for="author">Authorised signatory name (optional)</label><input id="author" placeholder="Signatory name"></div>
+<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
+</div>
+
+<p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
+</div>
+</section>
+
 <section class="panel" id="archivePanel">
-<h2>File management</h2>
+<h2>File Management &amp; Finalisation</h2>
 <div class="action-buttons">
 <button type="button" class="secondary" id="chooseSaveFolder">Open saved folder</button>
 <button type="button" class="secondary" id="changeSaveFolder">Choose different folder</button>
@@ -287,24 +305,6 @@ Show quantity and unit price in customer quotation
 <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
 <p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p>
-</section>
-
-<section class="panel">
-<h2>Finalisation</h2>
-<div class="field"><label for="termsText">Terms &amp; conditions</label><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
-<div class="row" style="justify-content:flex-start;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-<button type="button" class="success" id="saveTerms">Save terms</button>
-<button type="button" id="restoreTerms" style="border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
-</div>
-<p class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite">Terms are saved in this browser and applied to new quotations.</p>
-<div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
-<div class="grid2">
-<div class="field"><label for="author">Authorised signatory name (optional)</label><input id="author" placeholder="Signatory name"></div>
-<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
-</div>
-
-<p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
-</div>
 </section>
 </div>
 
