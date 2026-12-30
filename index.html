@@ -704,7 +704,6 @@ button:hover {
   font-size: 10px;
 }
 #pricePicker {
-  display:flex;
   flex-direction:column;
   overflow:hidden;
   width:min(820px,calc(100vw - 28px));
@@ -716,6 +715,7 @@ button:hover {
   box-shadow:0 18px 60px #102a4380;
   color:var(--ink);
 }
+#pricePicker[open] {display:flex}
 #pricePicker::backdrop {background:#14283dcc;backdrop-filter:blur(2px)}
 #pricePicker .manager-head {flex:none}
 #pricePicker .manager-body {
