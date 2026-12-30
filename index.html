@@ -806,6 +806,34 @@ button:hover {
   border-top: 1px solid #e1e8ef;
   background: #f8fafc;
 }
+.app-toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 10000; display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(460px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 13px 16px; border: 1px solid #cbd5e1; border-radius: 11px;
+  background: #fff; color: #1e293b; box-shadow: 0 8px 28px #102a4330;
+  font-size: 13px; font-weight: 650; line-height: 1.4;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.app-toast:not([hidden]) { opacity: 1; transform: translate(-50%, 0); }
+.app-toast::before {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px;
+  border-radius: 50%; font-size: 14px; font-weight: 800; content: "✓";
+  background: #dcfce7; color: #166534;
+}
+.app-toast.error { border-color: #fecaca; }
+.app-toast.error::before { content: "!"; background: #fee2e2; color: #b91c1c; }
+.app-toast.info::before { content: "i"; background: #dbeafe; color: #1d4ed8; }
+.dirty-state {
+  display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 4px;
+  font-size: 11px; font-weight: 700; color: #166534;
+}
+.dirty-state[data-state="dirty"] { color: #a16207; }
+.dirty-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+@media(max-width:650px) {
+  .app-toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
 .editor-toolbar {
   display: block;
 }
@@ -1591,6 +1619,7 @@ button:hover {
 </head>
 <body>
 <div class="app">
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 <h1>Quotation Creator</h1>
 
 <div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
@@ -1603,6 +1632,7 @@ button:hover {
     <button type="button" class="secondary" id="manageQuotations">Manage quotes (0)</button>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations stay in this browser. Download individual quotations or back up the full collection below.</p>
+<p class="dirty-state" id="quotationDirtyState" data-state="clean" aria-live="polite">All changes saved</p>
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
 </div>
 <dialog id="pricePicker" aria-labelledby="pricePickerTitle">
@@ -1833,6 +1863,36 @@ Show discount percentage
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+let toastTimer = 0;
+function notify(message, type = 'success', duration) {
+  const toast = $('appToast');
+  if (!toast) return;
+  const activeDialog = document.querySelector('dialog[open]');
+  const destination = activeDialog || document.querySelector('.app') || document.body;
+  if (toast.parentElement !== destination) destination.appendChild(toast);
+  toast.className = 'app-toast ' + (type === 'error' ? 'error' : type === 'info' ? 'info' : 'success');
+  toast.textContent = String(message || '');
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    const app = document.querySelector('.app');
+    if (app && toast.parentElement !== app) app.appendChild(toast);
+  }, duration || (type === 'error' ? 5200 : 3400));
+}
+function flashButton(button, label, duration = 1400) {
+  if (!button) return;
+  const original = button.dataset.feedbackOriginal || button.textContent;
+  button.dataset.feedbackOriginal = original;
+  button.textContent = label;
+  clearTimeout(Number(button.dataset.feedbackTimer) || 0);
+  const timer = setTimeout(() => {
+    button.textContent = original;
+    delete button.dataset.feedbackTimer;
+  }, duration);
+  button.dataset.feedbackTimer = String(timer);
+}
 const defaults = {
   name: 'Your Company Name',
   address: 'Your Business Address\nCity, State – PIN Code',
@@ -2586,7 +2646,17 @@ function snapshot() {
   delete data.number;
   return JSON.stringify(data);
 }
-function markClean() { cleanSnapshot = snapshot(); }
+function updateDirtyState() {
+  const status = $('quotationDirtyState');
+  if (!status) return;
+  const dirty = isDirty();
+  status.textContent = dirty ? 'Unsaved changes' : 'All changes saved';
+  status.dataset.state = dirty ? 'dirty' : 'clean';
+}
+function markClean() {
+  cleanSnapshot = snapshot();
+  updateDirtyState();
+}
 function isDirty() { return cleanSnapshot !== '' && snapshot() !== cleanSnapshot; }
 function loadQuotation(record) {
   fieldsNotFromProfile = true;
