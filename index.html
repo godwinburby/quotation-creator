@@ -257,6 +257,20 @@ button:hover {
   gap: 12px;
   padding: 5px 0;
 }
+.document .total-line[hidden] {
+  display: none !important;
+}
+.effective-percent {
+  display: block;
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #eaf2f8;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
 .final-line {
   border-top: 2px solid var(--navy);
   margin-top: 5px;
@@ -307,46 +321,23 @@ button:hover {
   color: #536477;
   font-size: 10px;
 }
-.qtable col:nth-child(1) {
-  width: 6%;
-}
-.qtable col:nth-child(2) {
-  width: 25%;
-}
-.qtable col:nth-child(3) {
-  width: 7%;
-}
-.qtable col:nth-child(4) {
-  width: 14%;
-}
-.qtable col:nth-child(5) {
-  width: 16%;
-}
-.qtable col:nth-child(6) {
-  width: 15%;
-}
-.qtable col:nth-child(7) {
-  width: 17%;
-}
-.qtable.hide-qty-price col:nth-child(1) {
-  width: 7%;
-}
-.qtable.hide-qty-price col:nth-child(2) {
-  width: 37%;
-}
-.qtable.hide-qty-price col:nth-child(5) {
-  width: 18%;
-}
-.qtable.hide-qty-price col:nth-child(6),
-.qtable.hide-qty-price col:nth-child(7) {
-  width: 19%;
-}
-.qtable.hide-qty-price col:nth-child(3),
-.qtable.hide-qty-price col:nth-child(4),
-.qtable.hide-qty-price th:nth-child(3),
-.qtable.hide-qty-price td:nth-child(3),
-.qtable.hide-qty-price th:nth-child(4),
-.qtable.hide-qty-price td:nth-child(4) {
+.qtable col:nth-child(1) { width: 5%; }
+.qtable col:nth-child(2) { width: 19%; }
+.qtable col:nth-child(3) { width: 6%; }
+.qtable col:nth-child(4) { width: 11%; }
+.qtable col:nth-child(5) { width: 13%; }
+.qtable col:nth-child(6) { width: 10%; }
+.qtable col:nth-child(7) { width: 16%; }
+.qtable col:nth-child(8) { width: 20%; }
+.qtable.hide-qty col:nth-child(3),
+.qtable.hide-qty th:nth-child(3),
+.qtable.hide-qty td:nth-child(3),
+.qtable.hide-unit-price col:nth-child(4),
+.qtable.hide-unit-price th:nth-child(4),
+.qtable.hide-unit-price td:nth-child(4),
+.qtable.hide-discount-percent col:nth-child(6),
+.qtable.hide-discount-percent th:nth-child(6),
+.qtable.hide-discount-percent td:nth-child(6) {
   display: none;
 }
 .qtable .num {
@@ -612,10 +603,14 @@ button:hover {
 .qtable th {
   color: #fff;
   background: #123b66;
-  padding: 10px 7px;
+  padding: 8px 4px;
   border-right: 1px solid #31577b;
-  font-size: 10px;
-  letter-spacing: .2px;
+  font-size: 9.5px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 .qtable th:last-child {
   border-right: 0;
@@ -1210,6 +1205,9 @@ button:hover {
   #document .preview-toolbar {
     display: none !important;
   }
+  #document #shareStatus {
+    display: none !important;
+  }
   #document .doc-title div {
     font-size: 9px !important;
     padding: 5px 8px !important;
@@ -1438,8 +1436,139 @@ button:hover {
 /* Phone layout: switch between the form and the preview */
 #viewToggle { display: none; }
 @media screen and (max-width:650px) {
-  #viewToggle { display: block; position: fixed; left: 10px; width: calc(40% - 15px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 30; padding: 14px 6px; font-size: 15px; background: #123b66; border-color: #123b66; color: #fff; box-shadow: 0 4px 16px #0004; }
-  #printQuoteTop { left: calc(40% + 5px); }
+  .editor-toolbar {
+    display: block;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .editor-toolbar-main {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    overflow: visible;
+  }
+  .editor-toolbar-main button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 8px 6px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  .editor-toolbar-status {
+    display: block;
+    margin: 8px 2px 0;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #607080;
+    text-align: left;
+  }
+  .editor-toolbar-status p {
+    margin: 3px 0 0 !important;
+  }
+  #viewToggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 10px;
+    width: calc(50% - 15px);
+    height: 48px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    box-sizing: border-box;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    background: #123b66;
+    border-color: #123b66;
+    color: #fff;
+    box-shadow: 0 4px 16px #0004;
+  }
+  #printQuoteTop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: calc(50% + 5px);
+    right: 10px;
+    width: calc(50% - 15px);
+    height: 48px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    box-sizing: border-box;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #document .preview-toolbar {
+    display: block !important;
+    position: relative;
+    overflow: visible;
+  }
+  #document .preview-share-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  #document .preview-share-actions button,
+  #document #shareWhatsapp,
+  #document #copyQuotationMessage {
+    display: flex !important;
+    visibility: visible !important;
+    position: static !important;
+    float: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    flex: none !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+    line-height: 1.2;
+  }
+  #document #shareHelp {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    margin: 7px 12px 8px !important;
+    padding: 0 2px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #607080;
+  }
+  #document #shareStatus {
+    display: block !important;
+    visibility: visible !important;
+    margin: 0 12px 10px !important;
+    padding: 0 2px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #607080;
+  }
+  #document #shareStatus:empty { display: none !important; }
+  #printQuoteTop {
+    position: fixed !important;
+    display: flex !important;
+  }
   body:not(.show-preview) #document { border: 0; box-shadow: none; background: transparent; }
   body:not(.show-preview) #document > :not(.preview-toolbar) { display: none; }
   body:not(.show-preview) #document .preview-toolbar strong { display: none; }
@@ -1563,18 +1692,36 @@ button:hover {
 <div class="workspace-section-content">
 <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="secondary" id="browsePriceList">Browse price list</button><button class="primary" id="addProduct">+ Add blank product</button></div>
 <div style="margin-top:12px">
+<div style="display:flex;gap:14px;flex-wrap:wrap">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-<input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
-Show quantity and unit price in customer quotation
+<input id="showQty" type="checkbox" checked style="width:auto;margin:0">
+Show quantity
 </label>
-<p class="muted" style="margin:5px 0 0">When unchecked, these columns are hidden only in the quotation preview and printed/PDF copy. Calculations remain unchanged.</p>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600">
+<input id="showUnitPrice" type="checkbox" checked style="width:auto;margin:0">
+Show unit price
+</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600">
+<input id="showDiscountPercent" type="checkbox" checked style="width:auto;margin:0">
+Show discount percentage
+</label>
+</div>
+<p class="muted" style="margin:5px 0 0">These settings affect only the customer-facing quotation. Discount amount, gross amount and net amount are always shown. Calculations and the WhatsApp message are unchanged.</p>
 </div>
 <div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
-<strong style="color:var(--navy)">Quotation totals</strong>
+<strong style="color:var(--navy)">Quotation summary display</strong>
+<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:9px">
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showGrossAmount" type="checkbox" checked style="width:auto;margin:0">Show gross amount</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showTotalDiscountPercent" type="checkbox" checked style="width:auto;margin:0">Show total discount percentage</label>
+<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input id="showTotalDiscountValue" type="checkbox" checked style="width:auto;margin:0">Show total discount value</label>
+</div>
+<p class="muted" style="margin:5px 0 10px">These options affect the customer-facing quotation only. Net quotation value is always displayed.</p>
+<strong style="color:var(--navy)">Quotation totals (editor)</strong>
 <div class="totals">
 <div class="total-line"><span>Gross amount</span><strong id="editGross">₹0.00</strong></div>
-<div class="total-line"><span>Total discounts</span><strong id="editDiscount">₹0.00</strong></div>
+<div class="total-line"><span>Total discount percentage</span><strong id="editDiscountPercent">0.00%</strong></div>
+<div class="total-line"><span>Total discount value</span><strong id="editDiscount">₹0.00</strong></div>
 <div class="total-line final-line"><strong>Final quotation amount</strong><strong id="editTotal">₹0.00</strong></div>
 </div>
 </div>
@@ -1614,8 +1761,14 @@ Show quantity and unit price in customer quotation
 <section id="document" class="document">
 <div class="preview-toolbar">
   <strong>Quotation preview</strong>
-  <button type="button" class="success" id="printQuoteTop">Print / Save as PDF</button>
+  <div class="action-buttons preview-share-actions">
+    <button type="button" class="success" id="shareWhatsapp">Share via WhatsApp</button>
+    <button type="button" class="secondary" id="copyQuotationMessage">Copy message</button>
+  </div>
+  <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
 </div>
+<p class="muted" id="shareHelp" style="margin:7px 28px 4px">Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
+<p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <header class="doc-header">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
@@ -1640,14 +1793,15 @@ Show quantity and unit price in customer quotation
 </div>
 </section>
 <table class="qtable" id="quotationTable">
-<colgroup><col><col><col><col><col><col><col></colgroup>
-<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead>
+<colgroup><col><col><col><col><col><col><col><col></colgroup>
+<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount %</th><th class="num">Discount Value</th><th class="num">Net</th></tr></thead>
 <tbody id="quotationLines"></tbody>
 </table>
 <div class="table-fill" aria-hidden="true"></div>
 <div class="totals">
-<div class="total-line"><span>Gross amount</span><strong id="docGross"></strong></div>
-<div class="total-line"><span>Product discounts</span><strong id="docDiscount"></strong></div>
+<div class="total-line" id="docGrossRow"><span>Gross amount</span><strong id="docGross"></strong></div>
+<div class="total-line" id="docDiscountPercentRow"><span>Total discount percentage</span><strong id="docDiscountPercent"></strong></div>
+<div class="total-line" id="docDiscountRow"><span>Total discount value</span><strong id="docDiscount"></strong></div>
 <div class="total-line final-line"><strong>NET QUOTATION VALUE</strong><strong id="docTotal"></strong></div>
 </div>
 <section class="terms"><strong>TERMS &amp; CONDITIONS</strong><p id="docTermsText"></p></section>
@@ -2177,7 +2331,7 @@ function renderProductEditors() {
         </div>
         <div class="field"><label class="discount-label" for="p${index}-discount">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
           <input id="p${index}-discount" data-field="discount" type="number" min="0" step="0.01" value="${p.discount ?? ''}">
-          <div class="effective-percent" style="display:${p.mode==='final'?'block':'none'};font-size:12px;color:var(--navy);font-weight:700;margin-top:5px">Discount percentage: 0.00%</div>
+          <div class="effective-percent">Effective discount: 0.00%</div>
         </div>
       </div>
       <div class="calc">
@@ -2188,10 +2342,17 @@ function renderProductEditors() {
     </div>`).join('');
 }
 function renderDocument() {
-  const showQtyPrice = $('showQtyPrice').checked;
-  $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
+  const showQty = $('showQty').checked;
+  const showUnitPrice = $('showUnitPrice').checked;
+  const showDiscountPercent = $('showDiscountPercent').checked;
+  const showGrossAmount = $('showGrossAmount').checked;
+  const showTotalDiscountPercent = $('showTotalDiscountPercent').checked;
+  const showTotalDiscountValue = $('showTotalDiscountValue').checked;
+  $('quotationTable').classList.toggle('hide-qty', !showQty);
+  $('quotationTable').classList.toggle('hide-unit-price', !showUnitPrice);
+  $('quotationTable').classList.toggle('hide-discount-percent', !showDiscountPercent);
   const currencyCode=$('currency').value || 'INR';
-  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount','Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index===3)th.textContent='Unit Price ('+currencyCode+')';else if(index===4)th.textContent='Amount ('+currencyCode+')';else if(index===5)th.textContent='Discount %';else if(index===6)th.textContent='Discount Value ('+currencyCode+')';else if(index===7)th.textContent='Net ('+currencyCode+')';});
   $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
   $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
@@ -2230,9 +2391,8 @@ function renderDocument() {
       card.querySelector('.net-value').textContent = money(result.net);
       const percentageHint = card.querySelector('.effective-percent');
       if (percentageHint) {
-        percentageHint.style.display = p.mode === 'final' ? 'block' : 'none';
         const effectivePercent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
-        percentageHint.textContent = `Discount percentage: ${effectivePercent.toFixed(2)}%`;
+        percentageHint.textContent = `Effective discount: ${effectivePercent.toFixed(2)}%`;
       }
     }
     return `<tr>
@@ -2241,14 +2401,20 @@ function renderDocument() {
       <td class="num">${p.qty}</td>
       <td class="num">${money(p.price)}</td>
       <td class="num">${money(result.gross)}</td>
+      <td class="num">${result.gross > 0 ? ((result.discount / result.gross) * 100).toFixed(2) + "%" : "0.00%"}</td>
       <td class="num">${money(result.discount)}</td>
       <td class="num">${money(result.net)}</td>
     </tr>`;
   }).join('');
+  $('docGrossRow').hidden = !showGrossAmount;
+  $('docDiscountPercentRow').hidden = !showTotalDiscountPercent;
+  $('docDiscountRow').hidden = !showTotalDiscountValue;
   $('docGross').textContent = money(grossTotal);
+  $('docDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('docDiscount').textContent = money(discountTotal);
   $('docTotal').textContent = money(netTotal);
   $('editGross').textContent = money(grossTotal);
+  $('editDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('editDiscount').textContent = money(discountTotal);
   $('editTotal').textContent = money(netTotal);
 }
@@ -2278,6 +2444,95 @@ async function newQuotation() {
 
 
 
+function quotationWhatsappMessage() {
+  const data = currentQuotationData();
+  const visibleProducts = data.products.filter(p => String(p.description || '').trim());
+  let grossTotal = 0, discountTotal = 0, netTotal = 0;
+  const lines = [];
+  const alignedLines = items => {
+    const width = Math.max(...items.map(item => item[0].length));
+    const fence = String.fromCharCode(96).repeat(3);
+    return fence + '\\n' +
+      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\\n') +
+      '\\n' + fence;
+  };
+
+  lines.push('*QUOTATION*');
+  if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
+  lines.push('');
+  lines.push(data.customer.trim() ? 'Dear ' + data.customer.trim() + ',' : 'Dear Customer,');
+  lines.push('');
+  lines.push('Thank you for your interest. Please find your quotation below.');
+  lines.push('');
+  const quotationDetails = [];
+  if (data.number) quotationDetails.push(['Quotation No', data.number]);
+  if (data.date) quotationDetails.push(['Date', formatQuotationDate(data.date)]);
+  if (data.valid) quotationDetails.push(['Valid Until', formatQuotationDate(data.valid)]);
+  if (quotationDetails.length) lines.push(alignedLines(quotationDetails));
+  lines.push('');
+  lines.push('*PRODUCT & PRICING DETAILS*');
+  if (!visibleProducts.length) lines.push('No products have been added to this quotation.');
+  visibleProducts.forEach((p, index) => {
+    const result = calculate(p);
+    grossTotal += result.gross;
+    discountTotal += result.discount;
+    netTotal += result.net;
+    const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
+    lines.push('');
+    lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
+    lines.push(alignedLines([
+      ['Quantity', String(p.qty)],
+      ['Unit Price', money(p.price)],
+      ['Gross Amount', money(result.gross)],
+      ['Discount', money(result.discount) + ' (' + percent.toFixed(2) + '%)'],
+      ['Net Amount', money(result.net)]
+    ]));
+  });
+  lines.push('');
+  lines.push('*QUOTATION SUMMARY*');
+  lines.push(alignedLines([
+    ['Gross Total', money(grossTotal)],
+    ['Total Discount', money(discountTotal)],
+    ['Net Quotation Value', money(netTotal)]
+  ]));
+  lines.push('');
+  lines.push('We hope this quotation meets your requirements. Please contact us if you need any clarification.');
+  if (data.company.trim()) lines.push('');
+  if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
+  if (data.phone.trim()) lines.push('Phone: ' + data.phone.trim());
+  if (data.address.trim()) lines.push(data.address.trim());
+  return lines.join('\\n');
+}
+function whatsappShareUrl(message, phone) {
+  const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
+  const international = /^\+[1-9]\d{7,14}$/.test(digits) ? digits.slice(1) : '';
+  return international
+    ? 'https://wa.me/' + international + '?text=' + encodeURIComponent(message)
+    : 'https://wa.me/?text=' + encodeURIComponent(message);
+}
+async function copyQuotationMessage() {
+  const message = quotationWhatsappMessage();
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(message);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = message;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Clipboard unavailable');
+    }
+    $('shareStatus').textContent = 'Quotation message copied. You can paste it into WhatsApp or another app.';
+  } catch (_) {
+    $('shareStatus').textContent = 'Could not copy automatically. Use Share via WhatsApp instead.';
+  }
+}
+
 function currentQuotationData() {
   return {
     id: activeQuotationId || `quotation-${Date.now()}`,
@@ -2295,7 +2550,12 @@ function currentQuotationData() {
     author: $('author').value,
     role: $('role').value,
     terms: $('termsText').value,
-    showQtyPrice: $('showQtyPrice').checked,
+    showQty: $('showQty').checked,
+    showUnitPrice: $('showUnitPrice').checked,
+    showDiscountPercent: $('showDiscountPercent').checked,
+    showGrossAmount: $('showGrossAmount').checked,
+    showTotalDiscountPercent: $('showTotalDiscountPercent').checked,
+    showTotalDiscountValue: $('showTotalDiscountValue').checked,
     currency: $('currency').value || 'INR',
     products: products.map(p => ({
       description: String(p.description || ''),
@@ -2338,7 +2598,13 @@ function loadQuotation(record) {
   $('author').value = record.author || '';
   $('role').value = record.role || '';
   if (typeof record.terms === 'string') $('termsText').value = record.terms;
-  $('showQtyPrice').checked = record.showQtyPrice !== false;
+  const legacyPricingVisibility = record.showQtyPrice !== false;
+  $('showQty').checked = typeof record.showQty === 'boolean' ? record.showQty : legacyPricingVisibility;
+  $('showUnitPrice').checked = typeof record.showUnitPrice === 'boolean' ? record.showUnitPrice : legacyPricingVisibility;
+  $('showDiscountPercent').checked = typeof record.showDiscountPercent === 'boolean' ? record.showDiscountPercent : legacyPricingVisibility;
+  $('showGrossAmount').checked = record.showGrossAmount !== false;
+  $('showTotalDiscountPercent').checked = record.showTotalDiscountPercent !== false;
+  $('showTotalDiscountValue').checked = record.showTotalDiscountValue !== false;
   products = Array.isArray(record.products) && record.products.length
     ? record.products.map(p => ({
         description: String(p.description || ''),
@@ -2602,13 +2868,16 @@ $('productEditors').addEventListener('click', event => {
     renderDocument();
   });
 });
-$('showQtyPrice').checked = localStorage.getItem('quotationShowQtyPriceV1') !== 'false';
+const legacyPricingVisibility = localStorage.getItem('quotationShowQtyPriceV1') !== 'false';
+$('showQty').checked = localStorage.getItem('quotationShowQuantityV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowQuantityV1') !== 'false';
+$('showUnitPrice').checked = localStorage.getItem('quotationShowUnitPriceV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowUnitPriceV1') !== 'false';
+$('showDiscountPercent').checked = localStorage.getItem('quotationShowDiscountPercentV1') === null ? legacyPricingVisibility : localStorage.getItem('quotationShowDiscountPercentV1') !== 'false';
 $('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
-$('showQtyPrice').addEventListener('change', () => {
-  try {
-    localStorage.setItem('quotationShowQtyPriceV1', String($('showQtyPrice').checked));
-  } catch (_) {}
-  renderDocument();
+[['showQty','quotationShowQuantityV1'],['showUnitPrice','quotationShowUnitPriceV1'],['showDiscountPercent','quotationShowDiscountPercentV1'],['showGrossAmount','quotationShowGrossAmountV1'],['showTotalDiscountPercent','quotationShowTotalDiscountPercentV1'],['showTotalDiscountValue','quotationShowTotalDiscountValueV1']].forEach(([id,key]) => {
+  $(id).addEventListener('change', () => {
+    try { localStorage.setItem(key, String($(id).checked)); } catch (_) {}
+    renderDocument();
+  });
 });
 
 
@@ -2737,6 +3006,18 @@ $('clearPrices').addEventListener('click', () => {
   if (confirm('Remove every product from the price list?')) { storePrices([]); $('priceStatus').textContent = 'Price list cleared.'; }
 });
 $('currency').addEventListener('change', renderPrices);
+
+$('shareWhatsapp').addEventListener('click', () => {
+  const data = currentQuotationData();
+  const message = quotationWhatsappMessage();
+  const url = whatsappShareUrl(message, data.custPhone);
+  const popup = window.open(url, '_blank');
+  if (popup) popup.opener = null;
+  $('shareStatus').textContent = popup
+    ? (url.includes('wa.me/?') ? 'WhatsApp opened. Choose the customer or chat to send the quotation.' : 'WhatsApp opened with the customer chat and quotation message ready.')
+    : 'The browser blocked the WhatsApp window. Allow pop-ups for this app and try again.';
+});
+$('copyQuotationMessage').addEventListener('click', copyQuotationMessage);
 
 $('printQuoteTop').addEventListener('click', () => {
   commitNumber($('number').value);
