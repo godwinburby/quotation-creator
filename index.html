@@ -2076,10 +2076,13 @@ function saveCompany() {
     localStorage.setItem('quotationCurrencyV1', details.currency);
     $('companyStatus').textContent = 'Business Profile saved in this browser.';
     $('termsStatus').textContent = 'Terms & conditions saved with the Business Profile.';
-  } catch (_) {
+    renderDocument();
+    return true;
+  } catch (error) {
     $('companyStatus').textContent = 'Unable to save the Business Profile in this browser.';
+    notify('Business Profile could not be saved: ' + (error.message || error), 'error');
+    return false;
   }
-  renderDocument();
 }
 function loadCompany() {
   try {
@@ -2117,10 +2120,13 @@ function saveProfileLogo() {
   try {
     const stored = JSON.parse(localStorage.getItem(COMPANY_KEY) || '{}');
     localStorage.setItem(COMPANY_KEY, JSON.stringify({...stored, logo:companyLogoData}));
-  } catch (_) {
+    renderDocument();
+    return true;
+  } catch (error) {
     $('companyStatus').textContent = 'Unable to save the logo in this browser.';
+    notify('Unable to save the logo: ' + (error.message || error), 'error');
+    return false;
   }
-  renderDocument();
 }
 function loadTerms() {
   const defaultTerms = getDefaultTerms();
@@ -2151,6 +2157,7 @@ function restoreDefaultTerms() {
   $('termsText').value = getDefaultTerms();
   $('termsStatus').textContent = 'Default terms restored in the editor. Save the Business Profile to keep this change.';
   renderDocument();
+  notify('Default terms restored. Save the Business Profile to keep this change.', 'info');
 }
 
 function exportBusinessSettings() {
@@ -2174,6 +2181,7 @@ function exportBusinessSettings() {
   link.remove();
   URL.revokeObjectURL(url);
   $('businessSettingsStatus').textContent = 'Business settings file created. Keep it somewhere safe; it contains your business contact details.';
+  notify('Business Profile export started. Keep the JSON file somewhere safe.');
 }
 
 async function importBusinessSettings(file) {
@@ -2195,8 +2203,10 @@ async function importBusinessSettings(file) {
     saveCompany();
     fieldsNotFromProfile = false;
     $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
+    notify('Business Profile imported successfully.');
   } catch (error) {
     $('businessSettingsStatus').textContent = error.message || 'Could not load this business settings file.';
+    notify('Business Profile import failed: ' + (error.message || error), 'error');
   }
 }
 
@@ -2785,8 +2795,10 @@ async function openEditableQuotationFile(file){
 
 $('saveCompany').addEventListener('click', () => {
   if (fieldsNotFromProfile && !confirm('These fields may show the details saved with an earlier quotation. Replace your Business Profile with them?')) return;
-  saveCompany();
-  fieldsNotFromProfile = false;
+  if (saveCompany()) {
+    fieldsNotFromProfile = false;
+    notify('Business Profile saved successfully.');
+  }
 });
 $('restoreTerms').addEventListener('click', restoreDefaultTerms);
 $('exportBusinessSettings').addEventListener('click', exportBusinessSettings);
@@ -2817,11 +2829,23 @@ $('companyLogoFile').addEventListener('change', async event => {
     } else {
       companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
     }
-    saveProfileLogo(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
-  } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
+    if (saveProfileLogo()) {
+      $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
+      notify('Business logo saved successfully.');
+    }
+  } catch(error) {
+    $('logoStatus').textContent=error.message||'Could not load this logo.';
+    notify('Could not load the logo: ' + (error.message || error), 'error');
+  }
   event.target.value='';
 });
-$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveProfileLogo();$('logoStatus').textContent='Logo removed from the Business Profile.';});
+$('removeCompanyLogo').addEventListener('click',()=>{
+  companyLogoData='';
+  if (saveProfileLogo()) {
+    $('logoStatus').textContent='Logo removed from the Business Profile.';
+    notify('Business logo removed.','info');
+  }
+});
 $('restoreCompany').addEventListener('click', () => {
   $('company').value = defaults.name;
   $('address').value = defaults.address;
@@ -2834,6 +2858,7 @@ $('restoreCompany').addEventListener('click', () => {
   $('logoStatus').textContent = 'No logo selected.';
   $('companyStatus').textContent = 'Defaults restored in the fields. Select Save Business Profile to save them.';
   renderDocument();
+  notify('Default business details restored. Save the Business Profile to keep them.', 'info');
 });
 $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
