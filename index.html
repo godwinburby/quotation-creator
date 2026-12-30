@@ -1112,20 +1112,17 @@ async function restoreQuotationBackup(file) {
   } catch (error) { $('archiveStatus').textContent = `Restore failed: ${error.message || error}`; }
 }
 async function refreshQuotationFiles() {
-  const select = $('quotationFiles');
-  select.innerHTML = '<option value="">Choose a saved quotation…</option>';
   if (!quotationFolderHandle) return;
   try {
+    let count = 0;
     for await (const [name,handle] of quotationFolderHandle.entries()) {
-      if (handle.kind === 'file' && name.toLowerCase().endsWith('.json')) {
-        const option = document.createElement('option');
-        option.value = name; option.textContent = name;
-        select.appendChild(option);
-      }
+      if (handle.kind === 'file' && name.toLowerCase().endsWith('.json')) count++;
     }
-    $('folderStatus').textContent = `Quotation folder: ${quotationFolderHandle.name} · ${select.options.length-1} JSON file(s)`;
+    $('folderStatus').textContent = `Browser storage remains the primary list · Optional folder: ${quotationFolderHandle.name} (${count} JSON file(s)). Use Import JSON to open a folder file.`;
+    await refreshBrowserQuotations();
   } catch (_) {
-    $('folderStatus').textContent = 'Could not list files in the selected folder. Check folder permission.';
+    $('folderStatus').textContent = 'Could not list the optional folder. Browser-stored quotations remain available.';
+    await refreshBrowserQuotations();
   }
 }
 async function openSelectedQuotation() {
