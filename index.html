@@ -116,6 +116,24 @@ button:hover{filter:brightness(.96)}
 
 
 @media (min-width:1100px){.preview-actions{margin:14px 28px 18px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
+
+/* Persistent workspace action bars */
+.editor-toolbar{display:none}
+.preview-toolbar{display:none}
+@media(min-width:1100px){
+ .editor-toolbar{display:block;position:sticky;top:0;z-index:20;flex:none;background:#f5f8fc;border:1px solid #d6e0ea;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px #172b4d12}
+ .editor-toolbar-main,.editor-toolbar-files{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ .editor-toolbar-main button{flex:1 1 auto;min-width:0;padding:9px 10px}
+ .editor-toolbar-files{margin-top:8px}
+ .editor-toolbar-files label{font-size:11px;font-weight:700;color:#526174;white-space:nowrap}
+ .editor-toolbar-files select{flex:1 1 150px;min-width:120px;padding:8px}
+ .editor-toolbar-files button{padding:8px 10px;white-space:nowrap}
+ .editor-toolbar-status{font-size:11px;color:var(--muted);margin-top:5px}
+ .editor-toolbar-status p{margin:2px 0}
+ .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;margin:0;padding:10px 16px;background:#f5f8fc;border-bottom:1px solid #d6e0ea;box-shadow:0 3px 10px #172b4d10}
+ .preview-toolbar strong{font-size:15px;color:var(--navy)}
+ .preview-toolbar button{padding:9px 13px;white-space:nowrap}
+}
 /* Desktop workspace: clear two-column editor and persistent quotation preview. */
 @media (min-width: 1100px) {
   html, body { height:100%; }
@@ -213,7 +231,24 @@ button:hover{filter:brightness(.96)}
 <div class="app">
 <h1>Quotation Creator</h1>
 
-<div class="editor-workspace">
+<div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
+  <div class="editor-toolbar-main">
+    <button type="button" class="primary" id="newQuote">＋ New</button>
+    <button type="button" class="success" id="saveQuotation">Save quotation</button>
+    <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
+    <button type="button" class="danger" id="deleteQuotation">Delete</button>
+  </div>
+  <div class="editor-toolbar-files">
+    <label for="quotationFiles">Saved quotation</label>
+    <select id="quotationFiles" aria-label="Saved quotation files"><option value="">Choose a saved quotation…</option></select>
+    <button type="button" id="openQuotation" class="secondary" aria-label="Open selected quotation">Open</button>
+    <button type="button" id="refreshQuotationFiles" class="secondary" aria-label="Refresh saved quotations" title="Refresh saved quotations">↻</button>
+    <button type="button" class="secondary" id="chooseSaveFolder">Open folder</button>
+    <button type="button" class="secondary" id="changeSaveFolder">Change folder</button>
+  </div>
+  <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
+<p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p></div>
+</div>
 <section class="panel">
 <details class="business-profile-details">
 <summary><span class="business-profile-title">Business profile <span class="business-profile-hint">— Company details, logo, currency, terms &amp; signatory</span></span></summary>
@@ -291,33 +326,21 @@ Show quantity and unit price in customer quotation
 </section>
 
 <section class="panel" id="archivePanel">
-<h2>File Management &amp; Finalisation</h2>
+<h2>Backup &amp; maintenance</h2>
 <div class="action-buttons">
-<button type="button" class="secondary" id="chooseSaveFolder">Open saved folder</button>
-<button type="button" class="secondary" id="changeSaveFolder">Choose different folder</button>
-<button type="button" class="primary" id="openQuotation">Open quotation</button>
-<button type="button" class="success" id="saveQuotation">Save quotation</button>
-<button type="button" class="secondary" id="saveQuotationAs">Save as new quotation</button>
-</div>
-<div class="row" style="margin-top:10px">
-<select id="quotationFiles" aria-label="Saved quotation files" style="flex:1;min-width:220px">
-<option value="">Choose a saved quotation…</option>
-</select>
-<button type="button" id="refreshQuotationFiles">Refresh list</button>
-</div>
-<div class="action-buttons" style="margin-top:10px">
 <button type="button" class="secondary" id="backupQuotations">Export backup</button>
 <button type="button" class="warning" id="restoreQuotations">Restore backup</button>
-<button type="button" class="danger" id="deleteQuotation">Delete quotation</button>
 </div>
 <input type="file" id="quotationFile" accept=".json,application/json" style="display:none">
 <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
-<p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Choose a folder to store and browse editable quotation JSON files.</p>
-<p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the currently opened JSON file.</p>
 </section>
 </div>
 
 <section id="document" class="document">
+<div class="preview-toolbar">
+  <strong>Quotation preview</strong>
+  <button type="button" class="success" id="printQuoteTop">Print / Save as PDF</button>
+</div>
 <header class="doc-header">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
@@ -365,7 +388,7 @@ Show quantity and unit price in customer quotation
 </div>
 <section class="customer-acceptance"><strong>CUSTOMER ACCEPTANCE</strong><p>I/We accept this quotation and agree to the terms and conditions stated above.</p><div class="acceptance-lines"><div><span>Customer signature</span></div><div><span>Name</span></div><div><span>Date</span></div></div></section>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
-<div class="preview-actions"><button class="primary" id="printQuote">Print / Save as PDF</button><p class="muted">Save the PDF alongside your quotation JSON if you wish.</p></div>
+
 </section>
 </div>
 
@@ -1271,7 +1294,7 @@ $('quotationFile').addEventListener('change', event => {
   event.target.value = '';
 });
 
-$('printQuote').addEventListener('click', () => window.print());
+$('printQuoteTop').addEventListener('click', () => window.print());
 
 loadCompany();
 loadTerms();
