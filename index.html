@@ -762,31 +762,26 @@ async function restoreSavedQuotationFolder() {
       return;
     }
 
-    // Restore the remembered folder as soon as the page loads.
+    // Restore silently on page load only when Chrome has retained permission.
+    // requestPermission() needs a user gesture in browsers that have reset or
+    // downgraded the permission, so it must remain in the button-click flow.
     quotationFolderHandle = handle;
     activeQuotationFileHandle = null;
+    activeQuotationFileName = null;
+    activeQuotationId = null;
 
-    let permission = await handle.queryPermission({mode:'readwrite'});
-    if (permission !== 'granted') {
-      // Ask the browser to renew access automatically. Some browser versions
-      // require a user gesture; if so, the catch below leaves a clear message.
-      try {
-        permission = await handle.requestPermission({mode:'readwrite'});
-      } catch (permissionError) {
-        permission = 'prompt';
-      }
-    }
-
+    const permission = await handle.queryPermission({mode:'readwrite'});
     if (permission === 'granted') {
-      $('folderStatus').textContent = `Quotation folder restored automatically: ${handle.name}.`;
+      $('folderStatus').textContent = `Reconnecting to saved quotation folder: ${handle.name}…`;
       await refreshQuotationFiles();
-    } else {
-      $('folderStatus').textContent =
-        `Remembered quotation folder: ${handle.name}. Chrome/Edge requires permission to be renewed before files can be accessed.`;
+      return;
     }
+
+    $('folderStatus').textContent =
+      `Folder remembered: ${handle.name}. Chrome needs you to click “Open saved folder” to renew access.`;
   } catch (error) {
     $('folderStatus').textContent =
-      'The remembered quotation folder could not be restored. Select it again to reconnect.';
+      'The remembered quotation folder could not be restored. Click “Open saved folder” to reconnect, or choose a different folder.';
   }
 }
 
