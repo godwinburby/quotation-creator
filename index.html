@@ -1840,6 +1840,15 @@ Show discount percentage
 </div>
 <p class="muted" id="shareHelp" style="margin:7px 28px 4px">Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
+<dialog id="copyMessageDialog" aria-labelledby="copyMessageTitle" style="width:min(560px,calc(100vw - 28px));max-width:none;padding:18px;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)">
+  <h2 id="copyMessageTitle" style="margin:0 0 8px;color:var(--navy);font-size:17px">Copy quotation message</h2>
+  <p class="muted" style="margin:0 0 10px">Automatic copying is unavailable in this browser. Select the message below, then choose Copy from your device menu.</p>
+  <textarea id="copyMessageFallbackText" rows="10" readonly aria-label="Quotation message to copy" style="width:100%;min-height:180px;white-space:pre;overflow:auto"></textarea>
+  <div class="action-buttons" style="justify-content:flex-end;margin-top:12px">
+    <button type="button" class="secondary" id="selectCopyMessageFallback">Select message</button>
+    <button type="button" class="primary" id="closeCopyMessageDialog">Done</button>
+  </div>
+</dialog>
 <header class="doc-header" id="docHeader">
 <img id="docLogo" class="doc-logo" alt="Business logo" hidden><div class="doc-company" id="docCompany"></div>
 <div class="doc-address" id="docAddress"></div>
@@ -2583,11 +2592,12 @@ function quotationWhatsappMessage() {
   let grossTotal = 0, discountTotal = 0, netTotal = 0;
   const lines = [];
   const alignedLines = items => {
+    if (!items.length) return '';
     const width = Math.max(...items.map(item => item[0].length));
     const fence = String.fromCharCode(96).repeat(3);
-    return fence + '\\n' +
-      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\\n') +
-      '\\n' + fence;
+    return fence + '\n' +
+      items.map(([label, value]) => label.padEnd(width) + ' : ' + value).join('\n') +
+      '\n' + fence;
   };
 
   lines.push('*QUOTATION*');
@@ -2613,28 +2623,31 @@ function quotationWhatsappMessage() {
     const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
     lines.push('');
     lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
-    lines.push(alignedLines([
-      ['Quantity', String(p.qty)],
-      ['Unit Price', money(p.price)],
-      ['Gross Amount', money(result.gross)],
-      ['Discount', money(result.discount) + ' (' + percent.toFixed(2) + '%)'],
-      ['Net Amount', money(result.net)]
-    ]));
+    const productDetails = [];
+    if (data.showQty) productDetails.push(['Quantity', String(p.qty)]);
+    if (data.showUnitPrice) productDetails.push(['Unit Price', money(p.price)]);
+    productDetails.push(['Gross Amount', money(result.gross)]);
+    productDetails.push(['Discount', money(result.discount) + (data.showDiscountPercent ? ' (' + percent.toFixed(2) + '%)' : '')]);
+    productDetails.push(['Net Amount', money(result.net)]);
+    lines.push(alignedLines(productDetails));
   });
   lines.push('');
   lines.push('*QUOTATION SUMMARY*');
-  lines.push(alignedLines([
-    ['Gross Total', money(grossTotal)],
-    ['Total Discount', money(discountTotal)],
-    ['Net Quotation Value', money(netTotal)]
-  ]));
+  const summaryDetails = [];
+  if (data.showGrossAmount) summaryDetails.push(['Gross Total', money(grossTotal)]);
+  if (data.showTotalDiscountPercent) {
+    summaryDetails.push(['Total Discount %', grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%']);
+  }
+  if (data.showTotalDiscountValue) summaryDetails.push(['Total Discount', money(discountTotal)]);
+  summaryDetails.push(['Net Quotation Value', money(netTotal)]);
+  lines.push(alignedLines(summaryDetails));
   lines.push('');
   lines.push('We hope this quotation meets your requirements. Please contact us if you need any clarification.');
   if (data.company.trim()) lines.push('');
   if (data.company.trim()) lines.push('*' + data.company.trim() + '*');
   if (data.phone.trim()) lines.push('Phone: ' + data.phone.trim());
   if (data.address.trim()) lines.push(data.address.trim());
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function whatsappShareUrl(message, phone) {
   const digits = String(phone || '').trim().replace(/[\s().-]/g, '');
@@ -2646,25 +2659,21 @@ function whatsappShareUrl(message, phone) {
 async function copyQuotationMessage() {
   const message = quotationWhatsappMessage();
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(message);
-    } else {
-      const field = document.createElement('textarea');
-      field.value = message;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.appendChild(field);
-      field.select();
-      const copied = document.execCommand('copy');
-      field.remove();
-      if (!copied) throw new Error('Clipboard unavailable');
+    if (!navigator.clipboard || !window.isSecureContext) {
+      throw new Error('Clipboard access is unavailable in this browser context.');
     }
+    await navigator.clipboard.writeText(message);
     $('shareStatus').textContent = 'Quotation message copied. You can paste it into WhatsApp or another app.';
     notify('Quotation message copied. Ready to paste.');
-  } catch (_) {
-    $('shareStatus').textContent = 'Could not copy automatically. Use Share via WhatsApp instead.';
-    notify('Could not copy the quotation message. Try Share via WhatsApp.', 'error');
+  } catch (error) {
+    const dialog = $('copyMessageDialog');
+    $('copyMessageFallbackText').value = message;
+    $('shareStatus').textContent = 'Automatic copy is unavailable. Select and copy the message from the text box.';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    $('copyMessageFallbackText').focus();
+    $('copyMessageFallbackText').select();
+    notify('Select the quotation text and use your device’s Copy command.', 'info');
   }
 }
 
@@ -3271,6 +3280,11 @@ $('shareWhatsapp').addEventListener('click', () => {
   else notify('The browser blocked WhatsApp. Allow pop-ups and try again.', 'error');
 });
 $('copyQuotationMessage').addEventListener('click', copyQuotationMessage);
+$('selectCopyMessageFallback').addEventListener('click', () => {
+  $('copyMessageFallbackText').focus();
+  $('copyMessageFallbackText').select();
+});
+$('closeCopyMessageDialog').addEventListener('click', () => $('copyMessageDialog').close());
 
 $('printQuoteTop').addEventListener('click', () => {
   commitNumber($('number').value);
