@@ -95,6 +95,7 @@ button:hover{filter:brightness(.96)}
 @media(max-width:650px){.doc-header{padding:20px 15px 15px}.doc-company{font-size:19px;padding-right:0}.doc-title{padding:14px 15px 10px;align-items:flex-start;flex-direction:column}.doc-title strong{font-size:21px}.doc-meta{margin:0 15px 12px}.prepared{margin:0 15px 13px}.qtable{width:calc(100% - 30px);margin:0 15px 12px}.document>.totals{margin:0 15px 12px}.terms{margin:13px 15px 0}.thanks{margin:13px 15px 0}.signature-row{margin:12px 15px 0}.doc-footer{margin:13px 15px 0}}
 
 
+@media (min-width:1100px){.preview-actions{grid-column:2;grid-row:3;align-self:start;margin-top:-4px}.preview-actions button{width:100%;padding:12px 16px;font-size:14px}.preview-actions p{margin:6px 0 0;text-align:center}}
 /* Desktop workspace: clear two-column editor and persistent quotation preview. */
 @media (min-width: 1100px) {
   html, body { height:100%; }
@@ -211,6 +212,7 @@ button:hover{filter:brightness(.96)}
 
 <section class="panel">
 <h2>Quotation &amp; customer</h2>
+<div class="field" style="margin-bottom:10px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
 <div class="grid2">
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
@@ -286,7 +288,7 @@ Show quantity and unit price in customer quotation
 <div class="field"><label for="author">Authorised signatory name (optional)</label><input id="author" placeholder="Signatory name"></div>
 <div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
 </div>
-<button class="primary" id="printQuote" style="width:100%;margin-top:12px">Print / Save as PDF</button>
+
 <p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
 </div>
 </section>
@@ -312,7 +314,7 @@ Show quantity and unit price in customer quotation
 </section>
 <table class="qtable" id="quotationTable">
 <colgroup><col><col><col><col><col><col><col></colgroup>
-<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price (₹)</th><th class="num">Amount (₹)</th><th class="num">Discount (₹)</th><th class="num">Net (₹)</th></tr></thead>
+<thead><tr><th class="num">No.</th><th class="desc">Product</th><th class="num">Qty</th><th class="num">Unit Price</th><th class="num">Amount</th><th class="num">Discount</th><th class="num">Net</th></tr></thead>
 <tbody id="quotationLines"></tbody>
 </table>
 <div class="totals">
@@ -334,6 +336,7 @@ Show quantity and unit price in customer quotation
 </div>
 <footer class="doc-footer"><strong id="docFooterCompany" style="color:var(--navy)"></strong><div id="docFooterPhone"></div></footer>
 </section>
+<div class="preview-actions"><button class="primary" id="printQuote">Print / Save as PDF</button><p class="muted">Save the PDF alongside your quotation JSON if you wish.</p></div>
 </div>
 
 <script>
@@ -358,9 +361,8 @@ let quotationNumber = '';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[ch]));
-const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
-  minimumFractionDigits:2, maximumFractionDigits:2
-});
+const CURRENCY_LOCALES = {INR:'en-IN',USD:'en-US',EUR:'de-DE',GBP:'en-GB',AED:'en-AE',SAR:'en-SA',SGD:'en-SG',AUD:'en-AU',CAD:'en-CA'};
+const money = value => { const code=$('currency')?.value || 'INR'; try { return new Intl.NumberFormat(CURRENCY_LOCALES[code] || 'en-IN',{style:'currency',currency:code,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value || 0)); } catch (_) { return Number(value || 0).toFixed(2)+' '+code; } };
 const localDate = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -505,17 +507,17 @@ function renderProductEditors() {
       <div class="field" style="margin-top:9px"><label>Product description</label><input data-field="description" value="${escapeHtml(p.description)}" placeholder="Product description"></div>
       <div class="grid2" style="margin-top:9px">
         <div class="field"><label>Quantity</label><input data-field="qty" type="number" min="1" step="1" value="${p.qty}"></div>
-        <div class="field"><label>Unit price (₹)</label><input data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
+        <div class="field"><label class="unit-price-label">Unit price</label><input data-field="price" type="number" min="0" step="0.01" value="${p.price}"></div>
       </div>
       <div class="grid2" style="margin-top:9px">
         <div class="field"><label>Discount method</label>
           <select data-field="mode">
-            <option value="amount" ${p.mode==='amount'?'selected':''}>Fixed discount (₹)</option>
+            <option value="amount" ${p.mode==='amount'?'selected':''}>Fixed discount</option>
             <option value="percent" ${p.mode==='percent'?'selected':''}>Discount percentage (%)</option>
-            <option value="final" ${p.mode==='final'?'selected':''}>Final line amount (₹)</option>
+            <option value="final" ${p.mode==='final'?'selected':''}>Final line amount</option>
           </select>
         </div>
-        <div class="field"><label class="discount-label">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount (₹)':'Discount (₹)'}</label>
+        <div class="field"><label class="discount-label">${p.mode==='percent'?'Discount (%)':p.mode==='final'?'Final amount':'Discount'}</label>
           <input data-field="discount" type="number" min="0" step="0.01" value="${p.discount}">
           <div class="effective-percent" style="display:${p.mode==='final'?'block':'none'};font-size:12px;color:var(--navy);font-weight:700;margin-top:5px">Discount percentage: 0.00%</div>
         </div>
@@ -530,6 +532,12 @@ function renderProductEditors() {
 function renderDocument() {
   const showQtyPrice = $('showQtyPrice').checked;
   $('quotationTable').classList.toggle('hide-qty-price', !showQtyPrice);
+  const currencyCode=$('currency').value || 'INR';
+  $('quotationTable').querySelectorAll('thead th').forEach((th,index)=>{if(index>=3)th.textContent=['Unit Price','Amount','Discount','Net'][index-3]+' ('+currencyCode+')';});
+  $('productEditors').querySelectorAll('.unit-price-label').forEach(el=>el.textContent='Unit price ('+currencyCode+')');
+  $('productEditors').querySelectorAll('[data-field="mode"] option[value="amount"]').forEach(el=>el.textContent='Fixed discount ('+currencyCode+')');
+  $('productEditors').querySelectorAll('[data-field="mode"] option[value="final"]').forEach(el=>el.textContent='Final line amount ('+currencyCode+')');
+  $('productEditors').querySelectorAll('.discount-label').forEach(el=>{const mode=el.closest('.product-card')?.querySelector('[data-field="mode"]')?.value;el.textContent=mode==='percent'?'Discount (%)':mode==='final'?'Final amount ('+currencyCode+')':'Discount ('+currencyCode+')';});
   $('docCompany').textContent = $('company').value;
   $('docFooterCompany').textContent = $('company').value;
   $('docAddress').textContent = $('address').value;
@@ -589,6 +597,7 @@ function newQuotation() {
   activeQuotationFileName = null;
   quotationNumber = nextNumber();
   $('number').value = quotationNumber;
+  $('currency').value = localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('date').value = localDate();
   $('valid').value = addDays($('date').value, 15);
 
@@ -620,6 +629,7 @@ function currentQuotationData() {
     role: $('role').value,
     terms: $('termsText').value,
     showQtyPrice: $('showQtyPrice').checked,
+    currency: $('currency').value || 'INR',
     products: products.map(p => ({
       description: String(p.description || ''),
       qty: Number(p.qty) || 0,
@@ -633,6 +643,7 @@ function currentQuotationData() {
 function loadQuotation(record) {
   activeQuotationId = record.id || `quotation-${Date.now()}`;
   quotationNumber = record.number || '';
+  $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('number').value = quotationNumber;
   $('date').value = record.date || localDate();
   $('valid').value = record.valid || addDays($('date').value, 15);
@@ -1150,6 +1161,7 @@ $('productEditors').addEventListener('click', event => {
   });
 });
 $('showQtyPrice').checked = localStorage.getItem('amplifonQuotationShowQtyPriceV1') !== 'false';
+$('currency').addEventListener('change', () => { try { localStorage.setItem('quotationCurrencyV1',$('currency').value); } catch (_) {} renderDocument(); });
 $('showQtyPrice').addEventListener('change', () => {
   try {
     localStorage.setItem('amplifonQuotationShowQtyPriceV1', String($('showQtyPrice').checked));
