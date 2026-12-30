@@ -227,32 +227,67 @@ button:hover{filter:brightness(.96)}
 }
 
 @media print{
- @page{size:A4;margin:8mm}
- body{padding:0;background:#fff}
+ @page{size:A4;margin:9mm}
+ html,body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ body{font-size:11px!important;line-height:1.4!important}
  body *{visibility:hidden!important}
  .app > :not(#document){display:none!important}
  #document,#document *{visibility:visible!important}
  #document .preview-actions,#document .preview-toolbar{display:none!important}
- #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:auto;page-break-after:auto}
- .qtable th,.document .final-line,.doc-title div,.thanks{font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #document{display:block!important;position:static!important;left:auto;top:auto;width:100%;max-width:none;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;break-after:auto;page-break-after:auto}
+ #document .doc-header{padding:15px 20px 12px!important;min-height:0!important}
+ #document .doc-logo{max-width:115px!important;max-height:42px!important;margin:0 0 6px!important}
+ #document .doc-company{font-size:20px!important;line-height:1.2!important;padding-right:0!important}
+ #document .doc-address,#document .doc-phone{font-size:10px!important;margin-top:4px!important;line-height:1.35!important}
+ #document .doc-title{padding:12px 20px 9px!important;gap:10px!important}
+ #document .doc-title strong{font-size:21px!important}
+ #document .doc-title div{font-size:9px!important;padding:5px 8px!important}
+ #document .doc-meta{margin:0 20px 10px!important;padding:8px 11px!important;font-size:10px!important;line-height:1.55!important}
+ #document .prepared{margin:0 20px 12px!important;padding:10px 12px!important;font-size:10.5px!important;line-height:1.4!important}
+ #document .prepared-title{font-size:9px!important;margin-bottom:5px!important}
+ #document .prepared-row{margin-top:3px!important;line-height:1.4!important}
+ #document .prepared-details{gap:14px!important}
+ #document .qtable{width:calc(100% - 40px)!important;margin:0 20px 12px!important;font-size:10.5px!important}
+ #document .qtable th{padding:8px 6px!important;font-size:9px!important}
+ #document .qtable td{padding:7px 6px!important;line-height:1.35!important}
+ #document .qtable thead{display:table-header-group}
+ #document .qtable tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ #document>.totals{margin:0 20px 12px auto!important;padding:7px 11px!important;max-width:300px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .total-line{padding:4px 0!important}
+ #document .final-line{margin:4px -11px -7px!important;padding:9px 11px!important;font-size:12px!important}
+ #document .terms{margin:12px 20px 0!important;padding:10px 12px 0!important;font-size:10.5px!important;line-height:1.45!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .terms strong{padding:3px 6px!important}
+ #document #docTermsText{margin:6px 0 0!important;line-height:1.45!important}
+ #document .thanks{margin:11px 20px 0!important;padding:8px 11px!important;font-size:10.5px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .signature-row{margin:10px 20px 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .signline{margin-top:28px!important;padding-top:4px!important}
+ #document .signature{font-size:9px!important}
+ #document .customer-acceptance{margin:11px 20px 0!important;padding:9px 12px!important;font-size:9.5px!important;line-height:1.4!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #document .customer-acceptance p{margin:6px 0 0!important}
+ #document .acceptance-lines{gap:14px!important;margin-top:17px!important}
+ #document .acceptance-lines>div{min-height:20px!important;padding-top:4px!important;font-size:9px!important}
+ #document .doc-footer{margin:11px 20px 0!important;padding:7px 0 9px!important;font-size:9px!important}
+ .qtable th,.document .final-line,.doc-title div,.thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .qtable td{font-weight:700!important;color:#172b4d!important}
 }
-#docTermsText { white-space: pre-line; }
 
-/* Readability refinements: customer details, product table and terms */
-.prepared{font-size:13px;line-height:1.55}
-.prepared-row{line-height:1.55}
-.qtable{font-size:12px}
-.qtable th{font-size:10.5px;padding:11px 8px}
-.qtable td{padding:11px 8px;line-height:1.5}
-.terms{font-size:12px;line-height:1.65}
-#docTermsText{line-height:1.65}
-@media(max-width:650px){
- .prepared{font-size:12px;line-height:1.5}
- .qtable{font-size:10px}
- .qtable th,.qtable td{padding:7px 4px}
- .terms{font-size:11px;line-height:1.6}
-}</style>
+ /* When the quotation fits on one sheet, distribute its sections vertically
+    so the page is used naturally instead of leaving a large blank footer area. */
+ @page{size:A4;margin:8mm}
+ #document{
+   min-height:calc(297mm - 16mm)!important;
+   display:flex!important;
+   flex-direction:column!important;
+   justify-content:space-between!important;
+ }
+ #document .qtable{margin-top:0!important;margin-bottom:0!important}
+ #document>.totals{margin-top:0!important;margin-bottom:0!important}
+ #document .terms{margin-top:0!important}
+ #document .thanks{margin-top:0!important}
+ #document .signature-row{margin-top:0!important}
+ #document .customer-acceptance{margin-top:0!important}
+ #document .doc-footer{margin-top:0!important}
+</style>
 </head>
 <body>
 <div class="app">
