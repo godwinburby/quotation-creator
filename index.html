@@ -69,6 +69,16 @@ button:hover{filter:brightness(.96)}
 
 .business-profile-details>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
 .business-profile-details>summary::-webkit-details-marker{display:none}
+.workspace-section>summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:15px;font-weight:700;color:var(--navy);margin:0;min-height:34px}
+.workspace-section>summary::-webkit-details-marker{display:none}
+.workspace-section>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue);flex:none}
+.workspace-section>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1;flex:none}
+.workspace-section[open]>summary:after{content:"−"}
+.workspace-section[open]>summary{margin-bottom:12px}
+.workspace-section-title{display:inline}
+.workspace-section-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px}
+.workspace-section-content{min-width:0}
+
 .business-profile-details>summary .business-profile-hint{font-size:11px;font-weight:400;color:#8492a3;margin-left:4px;vertical-align:baseline}
 .business-profile-details>summary:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:var(--blue)}
 .business-profile-details>summary:after{content:"＋";margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #cbd8e3;border-radius:6px;background:#f5f9fc;color:var(--navy);font-size:17px;line-height:1}
@@ -287,7 +297,9 @@ button:hover{filter:brightness(.96)}
 </section>
 
 <section class="panel">
-<h2>Customer</h2>
+<details class="workspace-section" open>
+<summary><span class="workspace-section-title">Customer <span class="workspace-section-hint">— Quotation dates and customer information</span></span></summary>
+<div class="workspace-section-content">
 <div class="grid2">
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
@@ -303,10 +315,15 @@ button:hover{filter:brightness(.96)}
 <div class="field"><label for="age">Age (optional)</label><input id="age" type="number" min="1" placeholder="Age"></div>
 </div>
 </div>
+</div>
+</details>
 </section>
 
 <section class="panel">
-<div class="row"><h2 style="margin:0">Products &amp; pricing</h2><button class="primary" id="addProduct">+ Add product</button></div>
+<details class="workspace-section" open>
+<summary><span class="workspace-section-title">Products &amp; pricing <span class="workspace-section-hint">— Items, quantities, prices and discounts</span></span></summary>
+<div class="workspace-section-content">
+<div class="row" style="justify-content:flex-end"><button class="primary" id="addProduct">+ Add product</button></div>
 <div style="margin-top:12px">
 <label style="display:flex;align-items:center;gap:8px;font-weight:600">
 <input id="showQtyPrice" type="checkbox" checked style="width:auto;margin:0">
@@ -323,16 +340,21 @@ Show quantity and unit price in customer quotation
 <div class="total-line final-line"><strong>Final quotation amount</strong><strong id="editTotal">₹0.00</strong></div>
 </div>
 </div>
+</details>
 </section>
 
 <section class="panel" id="archivePanel">
-<h2>Backup &amp; maintenance</h2>
+<details class="workspace-section">
+<summary><span class="workspace-section-title">Backup &amp; maintenance <span class="workspace-section-hint">— Export or restore quotation files</span></span></summary>
+<div class="workspace-section-content">
 <div class="action-buttons">
 <button type="button" class="secondary" id="backupQuotations">Export backup</button>
 <button type="button" class="warning" id="restoreQuotations">Restore backup</button>
 </div>
 <input type="file" id="quotationFile" accept=".json,application/json" style="display:none">
 <input type="file" id="backupFile" accept=".json,application/json" style="display:none">
+</div>
+</details>
 </section>
 </div>
 
