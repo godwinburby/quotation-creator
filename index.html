@@ -31,7 +31,7 @@ button:hover{filter:brightness(.96)}
 .document{background:#fff;color:var(--ink);padding:22px;border:1px solid #d8dee8;box-shadow:0 2px 10px #0000000a}
 .doc-header{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:12px}
 .doc-company{font-size:23px;font-weight:700;letter-spacing:.4px;color:var(--navy)}
-.doc-logo{display:block;max-width:145px;max-height:65px;width:auto;height:auto;object-fit:contain;margin:0 0 9px}
+.doc-logo{display:block;max-width:145px;max-height:65px;width:auto;height:auto;object-fit:contain;margin:0 0 9px}.doc-logo[hidden]{display:none}
 .customer-acceptance{margin:15px 28px 0;padding:12px 15px;border:1px solid #dce6ed;border-radius:7px;background:#fbfcfe;font-size:11px;line-height:1.5}
 .customer-acceptance>strong{color:#123b66;letter-spacing:.6px;font-size:10px}
 .customer-acceptance p{margin:7px 0 0;color:#394b5e}
@@ -216,10 +216,11 @@ button:hover{filter:brightness(.96)}
 <section class="panel">
 <details class="business-profile-details">
 <summary>Business profile</summary>
+<p class="muted" style="margin:0 0 12px">Set your company details, logo, currency, quotation terms and authorised signatory here. Select <strong>Save Business Profile</strong> to keep your changes in this browser. Use <strong>Export Business Profile JSON</strong> to create a portable backup, or <strong>Import Business Profile JSON</strong> to restore it on this or another device.</p>
 <div class="field"><label for="company">Company name</label><input id="company" placeholder="Your Company Name"></div>
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
-<div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button><span class="muted" id="logoStatus" aria-live="polite">No logo selected.</span></div></div>
+<div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="muted" id="logoStatus" aria-live="polite" style="margin-top:5px">No logo selected.</div><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button></div></div>
 <div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
 <div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
 <h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
@@ -452,7 +453,7 @@ function loadCompany() {
       $('address').value = saved.address || defaults.address;
       $('phone').value = saved.phone || defaults.phone;
       companyLogoData = typeof saved.logo === 'string' ? saved.logo : '';
-      $('logoStatus').textContent = companyLogoData ? 'Logo saved in this browser.' : 'No logo selected.';
+      $('logoStatus').textContent = companyLogoData ? 'A saved logo is active. Choose another file to replace it.' : 'No logo selected.';
       if (typeof saved.currency === 'string') $('currency').value = saved.currency;
       if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
       if (typeof saved.author === 'string') $('author').value = saved.author;
@@ -525,7 +526,7 @@ async function importBusinessSettings(file) {
     $('address').value = typeof payload.company.address === 'string' ? payload.company.address : '';
     $('phone').value = typeof payload.company.phone === 'string' ? payload.company.phone : '';
     companyLogoData = typeof payload.company.logo === 'string' ? payload.company.logo : '';
-    $('logoStatus').textContent = companyLogoData ? 'Logo loaded from settings file.' : 'No logo selected.';
+    $('logoStatus').textContent = companyLogoData ? 'Logo restored from Business Profile JSON.' : 'No logo selected.';
     $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
@@ -694,7 +695,7 @@ function loadQuotation(record) {
   $('address').value = record.address || defaults.address;
   $('phone').value = record.phone || defaults.phone;
   companyLogoData = typeof record.companyLogo === 'string' ? record.companyLogo : '';
-  $('logoStatus').textContent = companyLogoData ? 'Logo loaded with quotation.' : 'No logo selected.';
+  $('logoStatus').textContent = companyLogoData ? 'Logo included with this quotation.' : 'No logo selected.';
   $('customer').value = record.customer || '';
   $('age').value = record.age || '';
   $('custAddress').value = record.custAddress || '';
@@ -1166,7 +1167,7 @@ $('companyLogoFile').addEventListener('change', async event => {
     } else {
       companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
     }
-    saveCompany(); $('logoStatus').textContent='Logo saved with the Business Profile and added to the quotation.';
+    saveCompany(); $('logoStatus').textContent='Logo selected and saved with the Business Profile. The file picker may still display “No file chosen”; the saved logo is shown here and in the preview.';
   } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
   event.target.value='';
 });
