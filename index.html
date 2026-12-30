@@ -2729,29 +2729,55 @@ function hasCustomer() {
   return false;
 }
 async function saveQuotation(){
- if(!hasCustomer())return;
- try{const record=currentQuotationData();if(!record.id)record.id=`quotation-${Date.now()}`;await saveBrowserQuotation(record);markClean();$('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';}
- catch(error){$('archiveStatus').textContent=`Save failed: ${error.message||error}`;}
+ if(!hasCustomer()){notify('Enter the customer name before saving.','error');return;}
+ try{
+  const record=currentQuotationData();
+  if(!record.id)record.id=`quotation-${Date.now()}`;
+  await saveBrowserQuotation(record);
+  markClean();
+  $('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';
+  flashButton($('saveQuotation'),'Saved ✓');
+  notify('Quotation ' + (record.number || '') + ' saved successfully.');
+ } catch(error){
+  $('archiveStatus').textContent=`Save failed: ${error.message||error}`;
+  notify('Quotation could not be saved: ' + (error.message || error), 'error');
+ }
 }
 async function saveQuotationAs(){
- if(!hasCustomer())return;
- try{const record=currentQuotationData();record.id=`quotation-${Date.now()}`;record.number=await peekNumber();record.date=localDate();record.valid=addDays(record.date,15);
- $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;await saveBrowserQuotation(record);renderDocument();markClean();$('archiveStatus').textContent='Saved as a new quotation in browser storage.';}
- catch(error){$('archiveStatus').textContent=`Save As failed: ${error.message||error}`;}
+ if(!hasCustomer()){notify('Enter the customer name before saving.','error');return;}
+ try{
+  const record=currentQuotationData();
+  record.id=`quotation-${Date.now()}`;
+  record.number=await peekNumber();
+  record.date=localDate();
+  record.valid=addDays(record.date,15);
+  $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;
+  await saveBrowserQuotation(record);
+  renderDocument();markClean();
+  $('archiveStatus').textContent='Saved as a new quotation in browser storage.';
+  flashButton($('saveQuotationAs'),'Created ✓');
+  notify('New quotation ' + record.number + ' created and saved.');
+ } catch(error){
+  $('archiveStatus').textContent=`Save As failed: ${error.message||error}`;
+  notify('Could not create quotation: ' + (error.message || error), 'error');
+ }
 }
 async function deleteQuotation(id){
  if(!id)return;
  try {
   const record=await browserQuoteRequest('readonly',store=>store.get(id));
-  if(!record)return;
+  if(!record)throw new Error('Saved quotation not found.');
   if(!confirm(`Permanently delete quotation ${record.number||''} for ${record.customer||'this customer'} from this browser? Exported JSON files are not affected.`))return;
   await browserQuoteRequest('readwrite',store=>store.delete(id));
   if(activeQuotationId===id){activeQuotationId=null;newQuotation();}
   await refreshBrowserQuotations();
   $('archiveStatus').textContent='Deleted '+(record.number||'quotation')+' from browser storage. Any exported JSON copy remains unchanged.';
- } catch(error) {$('archiveStatus').textContent='Delete failed: '+(error.message||error);}
+  notify('Quotation ' + (record.number || '') + ' deleted successfully.');
+ } catch(error) {
+  $('archiveStatus').textContent='Delete failed: '+(error.message||error);
+  notify('Could not delete quotation: ' + (error.message || error), 'error');
+ }
 }
-
 async function exportQuotationBackup() {
   try {
     const quotations = await browserQuoteRequest('readonly',store => store.getAll());
@@ -2764,35 +2790,65 @@ async function exportQuotationBackup() {
     const filename = `Quotation-Creator-Backup-${localDate()}.json`;
     downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),filename);
     $('archiveStatus').textContent = `Backup created with ${quotations.length} quotation(s): ${filename}`;
-  } catch (error) { $('archiveStatus').textContent = `Backup failed: ${error.message || error}`; }
+    notify('Backup created with ' + quotations.length + ' quotation(s).');
+  } catch (error) {
+    $('archiveStatus').textContent = `Backup failed: ${error.message || error}`;
+    notify('Backup failed: ' + (error.message || error), 'error');
+  }
 }
 async function restoreQuotationBackup(file){
- try{const payload=JSON.parse(await file.text()),incoming=payload&&payload.format==='QuotationCreatorBackup'?payload.quotations:(Array.isArray(payload)?payload:payload.quotations);
- if(!Array.isArray(incoming))throw new Error('This is not a recognised quotation backup.');
- const existing=await browserQuoteRequest('readonly',store=>store.getAll()),byId=new Map(existing.map(x=>[x.id,x]));let imported=0,skipped=0;
- for(const record of incoming){if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
- const id=record.id||`restore-${Date.now()}-${imported}`;if(byId.has(id)&&!confirm(`Quotation ${record.number} already exists. Replace it with the backup copy?`)){skipped++;continue;}
- const clean={...record,id};delete clean.browserSavedAt;delete clean.sourceFileName;await browserQuoteRequest('readwrite',store=>store.put(clean));imported++;}
- if(payload.profile&&typeof payload.profile==='object'&&confirm('This backup includes a business profile. Replace the current profile with it?')){
- localStorage.setItem(COMPANY_KEY,JSON.stringify(payload.profile));
- if(payload.profile.currency)localStorage.setItem('quotationCurrencyV1',payload.profile.currency);
- if(!activeQuotationId&&!isDirty()){applyProfile();renderDocument();markClean();}
- else fieldsNotFromProfile=true;}
- if(Array.isArray(payload.priceList)&&payload.priceList.length)mergePrices(payload.priceList);
- await refreshBrowserQuotations();$('archiveStatus').textContent=`Restore complete: ${imported} quotation(s) imported or replaced; ${skipped} skipped.`;
- }catch(error){$('archiveStatus').textContent=`Restore failed: ${error.message||error}`;}
+ try {
+  const payload=JSON.parse(await file.text());
+  const incoming=payload&&payload.format==='QuotationCreatorBackup'?payload.quotations:(Array.isArray(payload)?payload:payload.quotations);
+  if(!Array.isArray(incoming))throw new Error('This is not a recognised quotation backup.');
+  const existing=await browserQuoteRequest('readonly',store=>store.getAll());
+  const byId=new Map(existing.map(x=>[x.id,x]));
+  let imported=0,skipped=0;
+  for(const record of incoming){
+    if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products)){skipped++;continue;}
+    const id=record.id||`restore-${Date.now()}-${imported}`;
+    if(byId.has(id)&&!confirm(`Quotation ${record.number} already exists. Replace it with the backup copy?`)){skipped++;continue;}
+    const clean={...record,id};delete clean.browserSavedAt;delete clean.sourceFileName;
+    await browserQuoteRequest('readwrite',store=>store.put(clean));imported++;
+  }
+  if(payload.profile&&typeof payload.profile==='object'&&confirm('This backup includes a business profile. Replace the current profile with it?')){
+    localStorage.setItem(COMPANY_KEY,JSON.stringify(payload.profile));
+    if(payload.profile.currency)localStorage.setItem('quotationCurrencyV1',payload.profile.currency);
+    if(!activeQuotationId&&!isDirty()){applyProfile();renderDocument();markClean();}
+    else fieldsNotFromProfile=true;
+  }
+  if(Array.isArray(payload.priceList)&&payload.priceList.length)mergePrices(payload.priceList);
+  await refreshBrowserQuotations();
+  $('archiveStatus').textContent=`Restore complete: ${imported} quotation(s) imported or replaced; ${skipped} skipped.`;
+  notify('Backup restored: ' + imported + ' quotation(s) imported or replaced; ' + skipped + ' skipped.');
+ } catch(error){
+  $('archiveStatus').textContent=`Restore failed: ${error.message||error}`;
+  notify('Backup restore failed: ' + (error.message || error), 'error');
+ }
 }
 async function openEditableQuotationFile(file){
- try{const payload=JSON.parse(await file.text()),record=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;
- if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products))throw new Error('Invalid quotation file');
- const existing=await browserQuoteRequest('readonly',store=>store.getAll()),match=existing.find(x=>x.id===record.id||String(x.number)===String(record.number)),item={...record};
- if(match){if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;else{item.id=`quotation-${Date.now()}`;item.number=await peekNumber();}}
- else item.id=item.id||`quotation-${Date.now()}`;
- if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
- delete item.browserSavedAt;delete item.sourceFileName;await saveBrowserQuotation(item);loadQuotation(item);activeQuotationId=item.id;
- }catch(error){$('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;}
+ try {
+  const payload=JSON.parse(await file.text());
+  const record=payload&&payload.format==='AmplifonEditableQuotation'?payload.quotation:payload;
+  if(!record||typeof record!=='object'||!record.number||!Array.isArray(record.products))throw new Error('Invalid quotation file');
+  const existing=await browserQuoteRequest('readonly',store=>store.getAll());
+  const match=existing.find(x=>x.id===record.id||String(x.number)===String(record.number));
+  const item={...record};
+  if(match){
+    if(confirm(`Quotation ${record.number} already exists. Replace the saved copy? Choose Cancel to import as a separate quotation.`))item.id=match.id;
+    else{item.id=`quotation-${Date.now()}`;item.number=await peekNumber();}
+  } else item.id=item.id||`quotation-${Date.now()}`;
+  if(!confirm(`Import quotation ${item.number}${item.customer?' for '+item.customer:''} into this browser? Unsaved changes currently on screen will be replaced.`))return;
+  delete item.browserSavedAt;delete item.sourceFileName;
+  await saveBrowserQuotation(item);
+  loadQuotation(item);activeQuotationId=item.id;
+  $('archiveStatus').textContent='Quotation imported and opened.';
+  notify('Quotation ' + (item.number || '') + ' imported successfully.');
+ } catch(error){
+  $('archiveStatus').textContent=`Could not import this quotation: ${error.message||error}`;
+  notify('Quotation import failed: ' + (error.message || error), 'error');
+ }
 }
-
 $('saveCompany').addEventListener('click', () => {
   if (fieldsNotFromProfile && !confirm('These fields may show the details saved with an earlier quotation. Replace your Business Profile with them?')) return;
   if (saveCompany()) {
