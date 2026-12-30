@@ -80,6 +80,9 @@ button:hover{filter:brightness(.96)}
 .prepared{margin:0 28px 16px;padding:13px 15px;border:1px solid #dce6ed;border-radius:8px;background:#fbfcfe;font-size:12px}
 .prepared-title{color:#176b87;font-size:10px;letter-spacing:1px;margin-bottom:7px}
 .prepared-row{margin-top:4px}
+.prepared-details{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.prepared-contact{padding-left:18px;border-left:1px solid #dce6ed}
+@media(max-width:650px){.prepared-details{grid-template-columns:1fr;gap:5px}.prepared-contact{padding-left:0;border-left:0}}
 .qtable{width:calc(100% - 56px);margin:0 28px 15px;font-size:11px;border:1px solid #d5e0e9;border-radius:6px;overflow:hidden}
 .qtable th{background:#123b66;padding:10px 7px;border-right:1px solid #31577b;font-size:10px;letter-spacing:.2px}
 .qtable th:last-child{border-right:0}
@@ -316,10 +319,16 @@ Show quantity and unit price in customer quotation
 </div>
 <section class="prepared">
 <div class="prepared-title">PREPARED FOR</div>
-<div class="prepared-row"><strong>Customer:</strong> <span id="docCustomer"></span></div>
-<div class="prepared-row" id="ageRow" hidden><strong>Age:</strong> <span id="docAge"></span></div>
-<div class="prepared-row"><strong>Address:</strong><div id="docCustAddress" style="white-space:pre-line;margin-top:4px"></div></div>
-<div class="prepared-row"><strong>Phone:</strong> <span id="docCustPhone"></span></div>
+<div class="prepared-details">
+  <div class="prepared-primary">
+    <div class="prepared-row"><strong>Customer:</strong> <span id="docCustomer"></span></div>
+    <div class="prepared-row"><strong>Address:</strong><div id="docCustAddress" style="white-space:pre-line;margin-top:4px"></div></div>
+  </div>
+  <div class="prepared-contact">
+    <div class="prepared-row" id="ageRow" hidden><strong>Age:</strong> <span id="docAge"></span></div>
+    <div class="prepared-row"><strong>Phone:</strong> <span id="docCustPhone"></span></div>
+  </div>
+</div>
 </section>
 <table class="qtable" id="quotationTable">
 <colgroup><col><col><col><col><col><col><col></colgroup>
