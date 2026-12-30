@@ -220,19 +220,32 @@ button:hover{filter:brightness(.96)}
 <div class="field" style="margin-top:10px"><label for="address">Address</label><textarea id="address" rows="2" placeholder="Your Business Address, City, State – PIN Code"></textarea></div>
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
 <div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button><span class="muted" id="logoStatus" aria-live="polite">No logo selected.</span></div></div>
-<div class="row" style="justify-content:flex-start;margin-top:10px"><button class="success" id="saveCompany">Save company details</button><button id="restoreCompany">Restore defaults</button></div>
+<div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
+<div class="field"><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
+<button type="button" id="restoreTerms" style="margin-top:8px;border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
+<div class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite"></div>
+</div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Authorised signatory</h3>
+<div class="grid2">
+<div class="field"><label for="author">Name (optional)</label><input id="author" placeholder="Signatory name"></div>
+<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
+</div>
+</div>
+<div class="row" style="justify-content:flex-start;margin-top:14px"><button class="success" id="saveCompany">Save Business Profile</button><button id="restoreCompany">Restore defaults</button></div>
 <div class="muted" id="companyStatus" style="margin-top:6px" aria-live="polite"></div>
-<div class="field" style="margin-bottom:10px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
-<details style="margin-top:12px;border-top:1px solid #e0e5ec;padding-top:10px">
-<summary style="cursor:pointer;font-weight:700;color:var(--navy)">Business settings file</summary>
-<p class="muted">Export or load your company details and terms together in a portable JSON file.</p>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
+<h3 style="margin:0 0 6px;color:var(--navy);font-size:15px">Business Profile Backup</h3>
+<p class="muted">Export or restore your complete business profile, including logo, currency, terms and authorised signatory, in one JSON file.</p>
 <div class="row" style="justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
-<button type="button" class="success" id="exportBusinessSettings">Save business settings to file</button>
-<button type="button" class="secondary" id="importBusinessSettings">Load business settings file</button>
+<button type="button" class="secondary" id="exportBusinessSettings">Export Business Profile JSON</button>
+<button type="button" class="secondary" id="importBusinessSettings">Import Business Profile JSON</button>
 <input type="file" id="businessSettingsFile" accept=".json,application/json" style="display:none">
 </div>
-<p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains company details and terms only, not quotation or customer information.</p>
-</details>
+<p class="muted" id="businessSettingsStatus" style="margin-top:6px" aria-live="polite">This file contains business defaults only, not customer or quotation details.</p>
+</div>
 </details>
 </section>
 
@@ -272,24 +285,6 @@ Show quantity and unit price in customer quotation
 <div class="total-line"><span>Total discounts</span><strong id="editDiscount">₹0.00</strong></div>
 <div class="total-line final-line"><strong>Final quotation amount</strong><strong id="editTotal">₹0.00</strong></div>
 </div>
-</div>
-</section>
-
-<section class="panel">
-<h2>Quotation Details &amp; Terms</h2>
-<div class="field"><label for="termsText">Terms &amp; conditions</label><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
-<div class="row" style="justify-content:flex-start;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-<button type="button" class="success" id="saveTerms">Save terms</button>
-<button type="button" id="restoreTerms" style="border:1px solid #9aa8ba;background:#eef2f7;color:#172b4d;font-weight:700">Restore default terms</button>
-</div>
-<p class="muted" id="termsStatus" style="margin-top:6px" aria-live="polite">Terms are saved in this browser and applied to new quotations.</p>
-<div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
-<div class="grid2">
-<div class="field"><label for="author">Authorised signatory name (optional)</label><input id="author" placeholder="Signatory name"></div>
-<div class="field"><label for="role">Designation (optional)</label><input id="role" placeholder="Designation"></div>
-</div>
-
-<p class="muted">To keep the PDF with the editable JSON, choose the same save folder in your browser's Print / Save as PDF dialog.</p>
 </div>
 </section>
 
@@ -433,12 +428,19 @@ function nextNumber() {
   return `QT-${year}-${String(sequence[year]).padStart(3,'0')}`;
 }
 function saveCompany() {
-  const details = {name:$('company').value, address:$('address').value, phone:$('phone').value, logo:companyLogoData};
+  const details = {
+    name:$('company').value, address:$('address').value, phone:$('phone').value,
+    logo:companyLogoData, currency:$('currency').value || 'INR',
+    terms:$('termsText').value, author:$('author').value, role:$('role').value
+  };
   try {
     localStorage.setItem(COMPANY_KEY, JSON.stringify(details));
-    $('companyStatus').textContent = 'Company details saved in this browser.';
+    localStorage.setItem(TERMS_KEY, details.terms);
+    localStorage.setItem('quotationCurrencyV1', details.currency);
+    $('companyStatus').textContent = 'Business Profile saved in this browser.';
+    $('termsStatus').textContent = 'Terms & conditions saved with the Business Profile.';
   } catch (_) {
-    $('companyStatus').textContent = 'Unable to save company details in this browser.';
+    $('companyStatus').textContent = 'Unable to save the Business Profile in this browser.';
   }
   renderDocument();
 }
@@ -451,17 +453,12 @@ function loadCompany() {
       $('phone').value = saved.phone || defaults.phone;
       companyLogoData = typeof saved.logo === 'string' ? saved.logo : '';
       $('logoStatus').textContent = companyLogoData ? 'Logo saved in this browser.' : 'No logo selected.';
+      if (typeof saved.currency === 'string') $('currency').value = saved.currency;
+      if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
+      if (typeof saved.author === 'string') $('author').value = saved.author;
+      if (typeof saved.role === 'string') $('role').value = saved.role;
     }
   } catch (_) {}
-}
-function saveTerms() {
-  try {
-    localStorage.setItem(TERMS_KEY, $('termsText').value);
-    $('termsStatus').textContent = 'Terms & Conditions saved in this browser.';
-  } catch (_) {
-    $('termsStatus').textContent = 'Unable to save terms in this browser.';
-  }
-  renderDocument();
 }
 function loadTerms() {
   const previousBuiltInTerms = 'This quotation is valid until the date specified above. Product availability and final purchase terms are subject to confirmation at the time of order.';
@@ -491,7 +488,7 @@ function getDefaultTerms() {
 }
 function restoreDefaultTerms() {
   $('termsText').value = getDefaultTerms();
-  $('termsStatus').textContent = 'Default terms restored in the editor. Select Save terms & conditions to save them in this browser.';
+  $('termsStatus').textContent = 'Default terms restored in the editor. Save the Business Profile to keep this change.';
   renderDocument();
 }
 
@@ -502,7 +499,9 @@ function exportBusinessSettings() {
     exportedAt: new Date().toISOString(),
     company: { name: $('company').value, address: $('address').value, phone: $('phone').value, logo: companyLogoData },
     currency: $('currency').value || 'INR',
-    terms: $('termsText').value
+    terms: $('termsText').value,
+    author: $('author').value,
+    role: $('role').value
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -530,9 +529,10 @@ async function importBusinessSettings(file) {
     $('logoStatus').textContent = companyLogoData ? 'Logo loaded from settings file.' : 'No logo selected.';
     $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
     $('termsText').value = payload.terms;
+    $('author').value = typeof payload.author === 'string' ? payload.author : '';
+    $('role').value = typeof payload.role === 'string' ? payload.role : '';
     saveCompany();
-    saveTerms();
-    $('businessSettingsStatus').textContent = 'Business settings loaded and saved in this browser. The quotation preview has been updated.';
+    $('businessSettingsStatus').textContent = 'Business Profile imported and saved in this browser. The quotation preview has been updated.';
   } catch (error) {
     $('businessSettingsStatus').textContent = error.message || 'Could not load this business settings file.';
   }
@@ -645,7 +645,7 @@ function newQuotation() {
   $('valid').value = addDays($('date').value, 15);
 
   // Clear quotation-specific details; keep company defaults and saved terms.
-  ['customer','age','custAddress','custPhone','author','role'].forEach(id => {
+  ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
   products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
@@ -1138,7 +1138,6 @@ async function importArchiveFile(file) {
 }
 
 $('saveCompany').addEventListener('click', saveCompany);
-$('saveTerms').addEventListener('click', saveTerms);
 $('restoreTerms').addEventListener('click', restoreDefaultTerms);
 $('exportBusinessSettings').addEventListener('click', exportBusinessSettings);
 $('importBusinessSettings').addEventListener('click', () => $('businessSettingsFile').click());
@@ -1168,18 +1167,22 @@ $('companyLogoFile').addEventListener('change', async event => {
     } else {
       companyLogoData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the logo file.'));reader.readAsDataURL(file);});
     }
-    saveCompany(); $('logoStatus').textContent='Logo saved in this browser and added to the quotation.';
+    saveCompany(); $('logoStatus').textContent='Logo saved with the Business Profile and added to the quotation.';
   } catch(error) { $('logoStatus').textContent=error.message||'Could not load this logo.'; }
   event.target.value='';
 });
-$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveCompany();$('logoStatus').textContent='Logo removed.';});
+$('removeCompanyLogo').addEventListener('click',()=>{companyLogoData='';saveCompany();$('logoStatus').textContent='Logo removed from the Business Profile.';});
 $('restoreCompany').addEventListener('click', () => {
   $('company').value = defaults.name;
   $('address').value = defaults.address;
   $('phone').value = defaults.phone;
+  $('currency').value = 'INR';
+  $('termsText').value = getDefaultTerms();
+  $('author').value = '';
+  $('role').value = '';
   companyLogoData = '';
   $('logoStatus').textContent = 'No logo selected.';
-  $('companyStatus').textContent = 'Defaults restored in the fields. Select Save company details to save them.';
+  $('companyStatus').textContent = 'Defaults restored in the fields. Select Save Business Profile to save them.';
   renderDocument();
 });
 $('clearQuote').addEventListener('click', () => {
