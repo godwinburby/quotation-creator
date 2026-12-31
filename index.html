@@ -1699,6 +1699,62 @@ button:hover {
   body.show-preview .editor-workspace { display: none; }
 }
 
+/* Compact mobile top action controls */
+@media screen and (max-width:650px) {
+  .editor-toolbar { padding: 7px 8px !important; margin-bottom: 9px !important; }
+  .editor-toolbar-main {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto !important;
+    gap: 6px !important;
+    align-items: stretch !important;
+  }
+  .editor-toolbar-main > button {
+    min-height: 38px !important;
+    padding: 7px 8px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+  .mobile-more-actions { position: relative; min-width: 66px; }
+  .mobile-more-actions > summary {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 38px; padding: 7px 9px; border: 1px solid #cbd7e3;
+    border-radius: 7px; background: #edf2f7; color: #123b66;
+    font-size: 13px; font-weight: 700; cursor: pointer; list-style: none;
+  }
+  .mobile-more-actions > summary::-webkit-details-marker { display: none; }
+  .mobile-more-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 120;
+    display: grid; grid-template-columns: 1fr; gap: 5px;
+    width: min(230px, calc(100vw - 36px)); padding: 8px;
+    border: 1px solid #d6e0ea; border-radius: 10px;
+    background: #fff; box-shadow: 0 8px 28px #102a4330;
+  }
+  .mobile-more-menu button { width: 100%; min-height: 38px; margin: 0; font-size: 13px; }
+  .editor-toolbar-status { margin-top: 5px !important; }
+  .editor-toolbar-status #folderStatus,
+  .editor-toolbar-status #archiveStatus { display: none; }
+  .editor-toolbar-status #quotationDirtyState { margin: 3px 0 0; }
+  #document .preview-toolbar {
+    display: flex !important; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 10px; margin: 0;
+  }
+  #document .preview-toolbar strong { display: block !important; font-size: 14px; }
+  #document .preview-share-actions {
+    display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 6px !important; width: auto !important; flex: 1 1 auto !important;
+    margin: 0 !important;
+  }
+  #document .preview-share-actions button,
+  #document #shareWhatsapp,
+  #document #copyQuotationMessage {
+    min-height: 36px !important; height: 36px !important;
+    padding: 6px 7px !important; font-size: 11px !important;
+    white-space: normal !important;
+  }
+  #document #shareHelp { display: none !important; }
+  #document #printQuoteTop { display: none !important; }
+}
+
 #editPriceDialog {width:min(440px,calc(100vw - 28px));max-width:none;padding:0;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)}
 #editPriceDialog::backdrop {background:#14283dcc;backdrop-filter:blur(2px)}
 #editPriceDialog .manager-body {padding:18px}
@@ -1718,12 +1774,17 @@ button:hover {
 
 <div class="editor-workspace"><div class="editor-toolbar" aria-label="Quotation actions">
   <div class="editor-toolbar-main">
-    <button type="button" class="primary" id="newQuote">＋ New quote</button>
-    <button type="button" class="success" id="saveQuotation">Save quote</button>
-    <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
-    <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
-    <button type="button" class="secondary" id="importCurrentQuotation">Import quote</button>
-    <button type="button" class="secondary" id="manageQuotations">Manage quotes (0)</button>
+    <button type="button" class="primary" id="newQuote">＋ New</button>
+    <button type="button" class="success" id="saveQuotation">Save</button>
+    <details class="mobile-more-actions">
+      <summary aria-label="More quotation actions">More <span aria-hidden="true">⋮</span></summary>
+      <div class="mobile-more-menu">
+        <button type="button" class="secondary" id="saveQuotationAs">Save as new</button>
+        <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
+        <button type="button" class="secondary" id="importCurrentQuotation">Import quote</button>
+        <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
+      </div>
+    </details>
   </div>
   <div class="editor-toolbar-status"><p class="muted" id="folderStatus" aria-live="polite" style="margin-top:8px">Saved quotations stay in this browser. Download individual quotations or back up the full collection below.</p>
 <p class="dirty-state" id="quotationDirtyState" data-state="clean" aria-live="polite">All changes saved</p>
