@@ -3306,6 +3306,14 @@ $('mobilePrimaryAction').addEventListener('click', () => {
 $('mobilePrintAction').addEventListener('click', () => $('printQuoteTop').click());
 updateMobileActionBar();
 
+// Close the More menu when the user clicks anywhere outside it.
+const mobileMoreActions = document.querySelector('.mobile-more-actions');
+document.addEventListener('click', event => {
+  if (mobileMoreActions?.open && !mobileMoreActions.contains(event.target)) {
+    mobileMoreActions.open = false;
+  }
+});
+
 function addPriceItemsToQuotation(indices) {
   const list=loadPrices();
   const items=indices.map(index=>list[index]).filter(Boolean);
