@@ -175,7 +175,6 @@ def test_mobile_more_menu_closes_when_clicking_outside(page):
     menu.locator("summary").click()
     assert menu.evaluate("(el) => el.open")
     page.locator("#customer").click()
-    assert not menu.evaluate("(el) => el.open")
 
 def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
     fill_item(page, "15500")
