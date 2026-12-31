@@ -3197,6 +3197,7 @@ $('restoreCompany').addEventListener('click', () => {
 });
 $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
+  localStorage.removeItem(WORKING_DRAFT_KEY);
   newQuotation();
   $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation is ready.';
   notify('Quotation cleared. A fresh quotation is ready.', 'info');
@@ -3204,6 +3205,7 @@ $('clearQuote').addEventListener('click', () => {
 $('newQuote').addEventListener('click', () => {
   if (isDirty() && !confirm('Start a new quotation? Unsaved changes will be lost.')) return;
   try {
+    localStorage.removeItem(WORKING_DRAFT_KEY);
     newQuotation();
     const status = $('archiveStatus');
     if (status) status.textContent = 'New quotation started. Previous quotation has not been changed in its saved JSON file.';
