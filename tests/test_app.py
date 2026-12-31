@@ -168,3 +168,11 @@ def test_mobile_top_actions_are_compact_without_losing_actions(page, preview_mod
             assert page.locator("#" + action).is_visible()
     assert toolbar.is_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+def test_mobile_more_menu_closes_when_clicking_outside(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    menu = page.locator(".mobile-more-actions")
+    menu.locator("summary").click()
+    assert menu.evaluate("(el) => el.open")
+    page.locator("#customer").click()
+    assert not menu.evaluate("(el) => el.open")
