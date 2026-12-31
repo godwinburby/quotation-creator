@@ -279,12 +279,13 @@ def test_mobile_preview_toolbar_sticks_with_compact_help_text(page):
     page.set_viewport_size({"width": 390, "height": 844})
     click(page, "viewToggle")
     toolbar = page.locator("#document .preview-sticky-header")
-    help_text = page.locator("#shareHelp")
+    help_text = page.locator("#previewToolbarHelp")
 
     assert toolbar.is_visible()
     assert help_text.is_visible()
     assert "WhatsApp" in help_text.inner_text()
-    assert "Copy" in help_text.inner_text()
+    assert "copy" in help_text.inner_text().lower()
+    assert page.locator("#shareHelp").is_hidden()
     assert toolbar.evaluate("(el) => getComputedStyle(el).position") == "sticky"
     assert toolbar.bounding_box()["height"] <= 120
 
