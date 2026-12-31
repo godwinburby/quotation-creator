@@ -1699,6 +1699,31 @@ button:hover {
   body.show-preview .editor-workspace { display: none; }
 }
 
+/* Desktop: show secondary editor actions directly; keep the More menu for mobile. */
+@media screen and (min-width:651px) {
+  .mobile-more-actions { display: contents; }
+  .mobile-more-actions > summary { display: none; }
+  .mobile-more-actions:not([open]) > .mobile-more-menu { display: flex !important; }
+  .mobile-more-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .mobile-more-menu button {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+  }
+}
+
 /* Compact mobile top action controls */
 @media screen and (max-width:650px) {
   .editor-toolbar { padding: 7px 8px !important; margin-bottom: 9px !important; }
@@ -1783,6 +1808,7 @@ button:hover {
         <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
         <button type="button" class="secondary" id="importCurrentQuotation">Import quote</button>
         <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
+        <button type="button" class="danger" id="clearQuote">Clear quote</button>
       </div>
     </details>
   </div>
@@ -1861,7 +1887,7 @@ button:hover {
 <div class="field"><label for="number">Quotation number</label><input id="number"></div>
 <div class="field"><label for="date">Quotation date</label><input id="date" type="date"></div>
 <div class="field"><label for="valid">Valid until</label><input id="valid" type="date"></div>
-<div class="field" style="display:flex;align-items:end"><button type="button" class="danger" id="clearQuote" style="width:100%">Clear quotation</button></div>
+
 </div>
 <p class="muted">A quotation number is reserved when you save, download or print.</p>
 <div style="border-top:1px solid #e0e5ec;margin-top:12px;padding-top:12px">
@@ -3306,10 +3332,20 @@ $('mobilePrimaryAction').addEventListener('click', () => {
 $('mobilePrintAction').addEventListener('click', () => $('printQuoteTop').click());
 updateMobileActionBar();
 
-// Close the More menu when the user clicks anywhere outside it.
+// Keep secondary actions permanently expanded on desktop; use the collapsible menu on mobile.
 const mobileMoreActions = document.querySelector('.mobile-more-actions');
+const syncMoreActionsForViewport = () => {
+  if (!mobileMoreActions) return;
+  mobileMoreActions.open = window.matchMedia('(min-width: 651px)').matches;
+};
+syncMoreActionsForViewport();
+window.matchMedia('(min-width: 651px)').addEventListener('change', syncMoreActionsForViewport);
+window.addEventListener('resize', syncMoreActionsForViewport);
+
+// On mobile, close the More menu when the user clicks outside it.
 document.addEventListener('click', event => {
-  if (mobileMoreActions?.open && !mobileMoreActions.contains(event.target)) {
+  if (mobileMoreActions?.open && window.matchMedia('(max-width: 650px)').matches &&
+      !mobileMoreActions.contains(event.target)) {
     mobileMoreActions.open = false;
   }
 });
