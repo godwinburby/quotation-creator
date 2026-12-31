@@ -176,3 +176,20 @@ def test_mobile_more_menu_closes_when_clicking_outside(page):
     assert menu.evaluate("(el) => el.open")
     page.locator("#customer").click()
     assert not menu.evaluate("(el) => el.open")
+
+def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
+    fill_item(page, "15500")
+    page.fill("#customer", "Test Customer")
+    page.set_viewport_size({"width": 390, "height": 844})
+    menu = page.locator(".mobile-more-actions")
+    menu.locator("summary").click()
+    clear_button = page.locator("#clearQuote")
+    assert clear_button.count() == 1
+    assert clear_button.is_visible()
+    assert clear_button.inner_text() == "Clear quote"
+    assert clear_button.evaluate("(el) => el.closest('.editor-toolbar-main') !== null")
+    assert page.locator(".workspace-section").filter(has=page.locator("#customer")).locator("#clearQuote").count() == 0
+    clear_button.click()
+    assert page.input_value("#customer") == ""
+    assert page.locator("[data-field=description]").first.input_value() == ""
+    assert not menu.evaluate("(el) => el.open")
