@@ -3381,6 +3381,9 @@ window.addEventListener('pagehide', () => {
     } catch (_) {}
   }
 });
+window.addEventListener('beforeunload', event => {
+  if (activeQuotationId && isDirty()) { event.preventDefault(); event.returnValue = ''; }
+});
 
 function updateMobileActionBar() {
   const preview = document.body.classList.contains('show-preview');
