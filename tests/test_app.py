@@ -145,3 +145,26 @@ def test_print_fits_one_page_without_app_text(page, items):
     pdf = PdfReader(io.BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
     assert len(pdf.pages) == 1
     assert "Share opens" not in pdf.pages[0].extract_text()
+
+@pytest.mark.parametrize("preview_mode", [False, True])
+def test_mobile_top_actions_are_compact_without_losing_actions(page, preview_mode):
+    page.set_viewport_size({"width": 390, "height": 844})
+    if preview_mode:
+        click(page, "viewToggle")
+        toolbar = page.locator("#document .preview-toolbar")
+        assert page.locator("#shareWhatsapp").is_visible()
+        assert page.locator("#copyQuotationMessage").is_visible()
+        assert page.locator("#shareHelp").is_hidden()
+        buttons = [page.locator("#shareWhatsapp"), page.locator("#copyQuotationMessage")]
+        assert all(button.bounding_box()["height"] <= 40 for button in buttons)
+    else:
+        toolbar = page.locator(".editor-toolbar")
+        assert page.locator("#newQuote").inner_text() == "＋ New"
+        assert page.locator("#saveQuotation").inner_text() == "Save"
+        menu = page.locator(".mobile-more-actions")
+        assert menu.is_visible()
+        menu.locator("summary").click()
+        for action in ("saveQuotationAs", "exportCurrentQuotation", "importCurrentQuotation", "manageQuotations"):
+            assert page.locator("#" + action).is_visible()
+    assert toolbar.is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
