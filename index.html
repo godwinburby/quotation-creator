@@ -3332,10 +3332,20 @@ $('mobilePrimaryAction').addEventListener('click', () => {
 $('mobilePrintAction').addEventListener('click', () => $('printQuoteTop').click());
 updateMobileActionBar();
 
-// Close the More menu when the user clicks anywhere outside it.
+// Keep secondary actions permanently expanded on desktop; use the collapsible menu on mobile.
 const mobileMoreActions = document.querySelector('.mobile-more-actions');
+const syncMoreActionsForViewport = () => {
+  if (!mobileMoreActions) return;
+  mobileMoreActions.open = window.matchMedia('(min-width: 651px)').matches;
+};
+syncMoreActionsForViewport();
+window.matchMedia('(min-width: 651px)').addEventListener('change', syncMoreActionsForViewport);
+window.addEventListener('resize', syncMoreActionsForViewport);
+
+// On mobile, close the More menu when the user clicks outside it.
 document.addEventListener('click', event => {
-  if (mobileMoreActions?.open && !mobileMoreActions.contains(event.target)) {
+  if (mobileMoreActions?.open && window.matchMedia('(max-width: 650px)').matches &&
+      !mobileMoreActions.contains(event.target)) {
     mobileMoreActions.open = false;
   }
 });
