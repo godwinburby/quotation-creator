@@ -58,8 +58,18 @@ def test_used_number_is_reserved(page, button):
     first = page.input_value("#number")
     page.evaluate("window.open = () => ({}); navigator.clipboard.writeText = async () => {}")
     click(page, button)
-    page.reload(); page.wait_for_timeout(300)
-    assert page.input_value("#number") != first
+    page.reload(); page.wait_for_timeout(350)
+
+    if button == "saveQuotation":
+        # Saving commits the quotation and clears the working draft.
+        assert page.input_value("#number") != first
+    else:
+        # Sharing/copying reserves the number but must not discard the
+        # unfinished quotation; draft recovery restores that same number.
+        assert page.input_value("#number") == first
+        assert page.input_value("#customer") == "Test Customer"
+        click(page, "newQuote")
+        assert page.input_value("#number") != first
 
 def test_negative_quantity_becomes_zero(page):
     page.fill("[data-field=qty]", "-2")
