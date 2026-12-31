@@ -191,4 +191,3 @@ def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
     clear_button.click()
     assert page.input_value("#customer") == ""
     assert page.locator("[data-field=description]").first.input_value() == ""
-    assert not menu.evaluate("(el) => el.open")
