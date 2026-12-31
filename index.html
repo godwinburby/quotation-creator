@@ -1776,9 +1776,19 @@ button:hover {
   .editor-toolbar-status #folderStatus,
   .editor-toolbar-status #archiveStatus { display: none; }
   .editor-toolbar-status #quotationDirtyState { margin: 3px 0 0; }
+  #document .preview-sticky-header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 100;
+    padding: 6px 8px 7px;
+    margin: -13px -13px 8px;
+    border-bottom: 1px solid #d8e1ea;
+    background: #fff;
+    box-shadow: 0 3px 12px #102a4314;
+  }
   #document .preview-toolbar {
     display: flex !important; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 8px 10px; margin: 0;
+    gap: 8px; padding: 2px 2px 0; margin: 0;
   }
   #document .preview-toolbar strong { display: block !important; font-size: 14px; }
   #document .preview-share-actions {
@@ -1793,7 +1803,15 @@ button:hover {
     padding: 6px 7px !important; font-size: 11px !important;
     white-space: normal !important;
   }
-  #document #shareHelp { display: none !important; }
+  #document #shareHelp {
+    display: block !important;
+    visibility: visible !important;
+    margin: 5px 2px 0 !important;
+    padding: 0;
+    color: #607080;
+    font-size: 11px;
+    line-height: 1.35;
+  }
   #document #printQuoteTop { display: none !important; }
 }
 
@@ -1993,15 +2011,17 @@ Show discount percentage
 </div>
 
 <section id="document" class="document">
-<div class="preview-toolbar">
-  <strong>Quotation preview</strong>
-  <div class="action-buttons preview-share-actions">
-    <button type="button" class="success" id="shareWhatsapp">Share via WhatsApp</button>
-    <button type="button" class="secondary" id="copyQuotationMessage">Copy message</button>
+<div class="preview-sticky-header">
+  <div class="preview-toolbar">
+    <strong>Quotation preview</strong>
+    <div class="action-buttons preview-share-actions">
+      <button type="button" class="success" id="shareWhatsapp">Share via WhatsApp</button>
+      <button type="button" class="secondary" id="copyQuotationMessage">Copy message</button>
+    </div>
+    <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
   </div>
-  <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
+  <p class="muted" id="shareHelp" data-screen-only>Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 </div>
-<p class="muted" id="shareHelp" style="margin:7px 28px 4px" data-screen-only>Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <dialog id="copyMessageDialog" aria-labelledby="copyMessageTitle" style="width:min(560px,calc(100vw - 28px));max-width:none;padding:18px;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)">
   <h2 id="copyMessageTitle" style="margin:0 0 8px;color:var(--navy);font-size:17px">Copy quotation message</h2>
