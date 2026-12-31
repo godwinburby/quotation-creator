@@ -252,3 +252,24 @@ def test_existing_quotation_changes_autosave_to_saved_record(page):
     assert len(records) == 1
     assert records[0]["customer"] == "Updated Customer"
     assert page.locator("#quotationDirtyState").get_attribute("data-state") == "clean"
+
+
+def test_mobile_editor_toolbar_sticks_with_compact_help_text(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    toolbar = page.locator(".editor-toolbar")
+    help_text = page.locator("#mobileToolbarHelp")
+
+    assert toolbar.is_visible()
+    assert help_text.is_visible()
+    assert "New" in help_text.inner_text()
+    assert "Save" in help_text.inner_text()
+    assert "More" in help_text.inner_text()
+    assert toolbar.evaluate("(el) => getComputedStyle(el).position") == "sticky"
+    assert toolbar.bounding_box()["height"] <= 115
+
+    page.evaluate("window.scrollTo(0, 500)")
+    page.wait_for_timeout(150)
+    assert abs(toolbar.bounding_box()["y"]) <= 2
+
+    page.set_viewport_size({"width": 1400, "height": 900})
+    assert help_text.is_hidden()
