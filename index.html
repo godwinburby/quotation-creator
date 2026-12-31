@@ -1509,7 +1509,7 @@ button:hover {
     bottom: env(safe-area-inset-bottom, 0px);
     z-index: 100;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     padding: 7px;
     border: 1px solid #d7e0e9;
@@ -1540,11 +1540,6 @@ button:hover {
     border-color: #123b66;
     color: #fff;
     box-shadow: none;
-  }
-  #mobileActionBar #mobilePrimaryAction {
-    background: #18794e;
-    border-color: #18794e;
-    color: #fff;
   }
   #mobileActionBar #mobilePrintAction {
     background: #123b66;
@@ -2090,7 +2085,6 @@ Show discount percentage
 
 <nav id="mobileActionBar" aria-label="Quotation actions">
   <button type="button" id="viewToggle">Preview</button>
-  <button type="button" class="success" id="mobilePrimaryAction">Save</button>
   <button type="button" class="primary" id="mobilePrintAction">Print</button>
 </nav>
 
@@ -3429,8 +3423,6 @@ window.addEventListener('beforeunload', event => {
 function updateMobileActionBar() {
   const preview = document.body.classList.contains('show-preview');
   $('viewToggle').textContent = preview ? 'Edit' : 'Preview';
-  $('mobilePrimaryAction').textContent = preview ? 'Share' : 'Save';
-  $('mobilePrimaryAction').setAttribute('aria-label', preview ? 'Share quotation via WhatsApp' : 'Save quotation');
   const help = $('mobileToolbarHelp');
   if (help) help.textContent = preview
     ? 'Share your quotation through WhatsApp or use Print to create a copy.'
@@ -3443,10 +3435,6 @@ $('viewToggle').addEventListener('click', () => {
   updateMobileActionBar();
   window.scrollTo(0, otherViewScroll);
   otherViewScroll = leaving;
-});
-$('mobilePrimaryAction').addEventListener('click', () => {
-  if (document.body.classList.contains('show-preview')) $('shareWhatsapp').click();
-  else $('saveQuotation').click();
 });
 $('mobilePrintAction').addEventListener('click', () => $('printQuoteTop').click());
 updateMobileActionBar();
