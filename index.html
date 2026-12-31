@@ -2103,7 +2103,10 @@ try {
 } catch (_) {}
 const TERMS_KEY = 'quotationTermsV1';
 const SEQUENCE_KEY = 'quotationSequenceV1';
+const WORKING_DRAFT_KEY = 'quotationWorkingDraftV1';
 let activeQuotationId = null;
+let autosaveTimer = null;
+let autosaveInProgress = false;
 
 const BROWSER_DB_NAME = 'QuotationCreatorBrowserDB';
 const BROWSER_DB_STORE = 'quotations';
@@ -2186,7 +2189,7 @@ async function openBrowserQuotation(id) {
   const record=await browserQuoteRequest('readonly',store=>store.get(id));
   if(!record)throw new Error('Saved quotation not found.');
   if(!confirm(`Open ${record.number||'this quotation'}? Unsaved changes currently on screen will be replaced.`))return;
-  loadQuotation(record);activeQuotationId=record.id;$('archiveStatus').textContent='Quotation opened from browser storage.';
+  loadQuotation(record);activeQuotationId=record.id;localStorage.removeItem(WORKING_DRAFT_KEY);$('archiveStatus').textContent='Quotation opened from browser storage.';
   $('quotationManager').close();
  } catch(error) {$('archiveStatus').textContent='Could not open quotation: '+(error.message||error);}
 }
@@ -2876,17 +2879,75 @@ function updateDirtyState() {
   const status = $('quotationDirtyState');
   if (!status) return;
   const dirty = isDirty();
-  status.textContent = dirty ? 'Unsaved quotation changes' : 'All quotation changes saved';
-  status.dataset.state = dirty ? 'dirty' : 'clean';
+  if (!dirty) {
+    status.textContent = 'All quotation changes saved';
+    status.dataset.state = 'clean';
+  } else if (!activeQuotationId) {
+    status.textContent = 'Unsaved draft changes';
+    status.dataset.state = 'dirty';
+  } else {
+    status.textContent = 'Saving changes automatically';
+    status.dataset.state = 'dirty';
+  }
+}
+function scheduleQuotationAutosave() {
+  clearTimeout(autosaveTimer);
+  if (!isDirty()) return;
+  const status = $('quotationDirtyState');
+  if (status && activeQuotationId) status.textContent = 'Saving changes…';
+  autosaveTimer = setTimeout(performQuotationAutosave, 900);
+}
+async function performQuotationAutosave() {
+  if (!isDirty() || autosaveInProgress) return;
+  autosaveInProgress = true;
+  const status = $('quotationDirtyState');
+  try {
+    const record = currentQuotationData();
+    if (activeQuotationId) {
+      record.id = activeQuotationId;
+      await saveBrowserQuotation(record);
+      markClean();
+    } else {
+      record.id = null;
+      localStorage.setItem(WORKING_DRAFT_KEY, JSON.stringify({ ...record, draftSavedAt: new Date().toISOString() }));
+      if (status) {
+        status.textContent = 'Draft saved on this device';
+        status.dataset.state = 'draft';
+      }
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent = 'Autosave failed — changes are still on screen';
+      status.dataset.state = 'dirty';
+    }
+    $('archiveStatus').textContent = 'Autosave failed: ' + (error.message || error);
+  } finally {
+    autosaveInProgress = false;
+  }
+}
+async function initializeQuotationWorkspace() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(WORKING_DRAFT_KEY) || 'null'); } catch (_) {}
+  if (draft && Array.isArray(draft.products) && draft.draftSavedAt) {
+    loadQuotation(draft, { asDraft: true });
+    const status = $('quotationDirtyState');
+    if (status) {
+      status.textContent = 'Unfinished draft restored automatically';
+      status.dataset.state = 'draft';
+    }
+    $('archiveStatus').textContent = 'Your unfinished quotation draft has been restored.';
+    return;
+  }
+  await newQuotation();
 }
 function markClean() {
   cleanSnapshot = snapshot();
   updateDirtyState();
 }
 function isDirty() { return cleanSnapshot !== '' && snapshot() !== cleanSnapshot; }
-function loadQuotation(record) {
+function loadQuotation(record, options = {}) {
   fieldsNotFromProfile = true;
-  activeQuotationId = record.id || `quotation-${Date.now()}`;
+  activeQuotationId = options.asDraft ? null : (record.id || `quotation-${Date.now()}`);
   quotationNumber = record.number || '';
   $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
   $('number').value = quotationNumber;
@@ -2950,6 +3011,7 @@ async function saveQuotation(){
   const record=currentQuotationData();
   if(!record.id)record.id=`quotation-${Date.now()}`;
   await saveBrowserQuotation(record);
+  localStorage.removeItem(WORKING_DRAFT_KEY);
   markClean();
   $('archiveStatus').textContent='Quotation saved in this browser. Export JSON to keep a portable copy.';
   flashButton($('saveQuotation'),'Saved ✓');
@@ -2969,6 +3031,7 @@ async function saveQuotationAs(){
   record.valid=addDays(record.date,15);
   $('number').value=record.number;$('date').value=record.date;$('valid').value=record.valid;
   await saveBrowserQuotation(record);
+  localStorage.removeItem(WORKING_DRAFT_KEY);
   renderDocument();markClean();
   $('archiveStatus').textContent='Saved as a new quotation in browser storage.';
   flashButton($('saveQuotationAs'),'Created ✓');
@@ -3134,6 +3197,7 @@ $('restoreCompany').addEventListener('click', () => {
 });
 $('clearQuote').addEventListener('click', () => {
   if (!confirm('Clear the current quotation and start a fresh one? Unsaved changes will be lost.')) return;
+  localStorage.removeItem(WORKING_DRAFT_KEY);
   newQuotation();
   $('archiveStatus').textContent = 'Quotation cleared. A fresh quotation is ready.';
   notify('Quotation cleared. A fresh quotation is ready.', 'info');
@@ -3141,6 +3205,7 @@ $('clearQuote').addEventListener('click', () => {
 $('newQuote').addEventListener('click', () => {
   if (isDirty() && !confirm('Start a new quotation? Unsaved changes will be lost.')) return;
   try {
+    localStorage.removeItem(WORKING_DRAFT_KEY);
     newQuotation();
     const status = $('archiveStatus');
     if (status) status.textContent = 'New quotation started. Previous quotation has not been changed in its saved JSON file.';
@@ -3299,16 +3364,25 @@ $('quotationFile').addEventListener('change', event => {
 });
 
 document.addEventListener('input', event => {
-  if (event.target.closest('.editor-workspace')) updateDirtyState();
+  if (event.target.closest('.editor-workspace')) { updateDirtyState(); scheduleQuotationAutosave(); }
 });
 document.addEventListener('change', event => {
-  if (event.target.closest('.editor-workspace')) updateDirtyState();
+  if (event.target.closest('.editor-workspace')) { updateDirtyState(); scheduleQuotationAutosave(); }
 });
 document.addEventListener('click', event => {
-  if (event.target.closest('.editor-workspace')) setTimeout(updateDirtyState, 0);
+  if (event.target.closest('.editor-workspace')) setTimeout(() => { updateDirtyState(); scheduleQuotationAutosave(); }, 0);
+});
+window.addEventListener('pagehide', () => {
+  if (!activeQuotationId && isDirty()) {
+    try {
+      const record = currentQuotationData();
+      record.id = null;
+      localStorage.setItem(WORKING_DRAFT_KEY, JSON.stringify({ ...record, draftSavedAt: new Date().toISOString() }));
+    } catch (_) {}
+  }
 });
 window.addEventListener('beforeunload', event => {
-  if (isDirty()) { event.preventDefault(); event.returnValue = ''; }
+  if (activeQuotationId && isDirty()) { event.preventDefault(); event.returnValue = ''; }
 });
 
 function updateMobileActionBar() {
@@ -3482,7 +3556,7 @@ window.addEventListener('beforeprint', () => commitNumber($('number').value));
 refreshBrowserQuotations();
 renderPrices();
 renderProductEditors();
-newQuotation();
+initializeQuotationWorkspace();
 })();
 </script>
 </body>

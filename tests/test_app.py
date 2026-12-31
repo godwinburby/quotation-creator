@@ -58,8 +58,18 @@ def test_used_number_is_reserved(page, button):
     first = page.input_value("#number")
     page.evaluate("window.open = () => ({}); navigator.clipboard.writeText = async () => {}")
     click(page, button)
-    page.reload(); page.wait_for_timeout(300)
-    assert page.input_value("#number") != first
+    page.reload(); page.wait_for_timeout(350)
+
+    if button == "saveQuotation":
+        # Saving commits the quotation and clears the working draft.
+        assert page.input_value("#number") != first
+    else:
+        # Sharing/copying reserves the number but must not discard the
+        # unfinished quotation; draft recovery restores that same number.
+        assert page.input_value("#number") == first
+        assert page.input_value("#customer") == "Test Customer"
+        click(page, "newQuote")
+        assert page.input_value("#number") != first
 
 def test_negative_quantity_becomes_zero(page):
     page.fill("[data-field=qty]", "-2")
@@ -200,3 +210,45 @@ def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
     clear_button.click()
     assert page.input_value("#customer") == ""
     assert page.locator("[data-field=description]").first.input_value() == ""
+
+def test_new_quotation_draft_autosaves_and_restores_without_confirmation(page):
+    page.fill("#customer", "Draft Customer")
+    page.wait_for_timeout(1200)
+    draft = page.evaluate("JSON.parse(localStorage.getItem('quotationWorkingDraftV1'))")
+    assert draft["customer"] == "Draft Customer"
+    assert draft["id"] is None
+
+    dialogs = []
+    page.on("dialog", lambda dialog: dialogs.append(dialog.message))
+    page.reload()
+    page.wait_for_timeout(350)
+    assert page.input_value("#customer") == "Draft Customer"
+    assert page.locator("#quotationDirtyState").get_attribute("data-state") == "draft"
+    assert "restored automatically" in page.inner_text("#quotationDirtyState")
+    assert dialogs == []
+
+
+def test_existing_quotation_changes_autosave_to_saved_record(page):
+    page.fill("#customer", "Original Customer")
+    click(page, "saveQuotation")
+    page.wait_for_timeout(350)
+    page.fill("#customer", "Updated Customer")
+    page.wait_for_timeout(1200)
+
+    records = page.evaluate("""async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('QuotationCreatorBrowserDB', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const values = await new Promise((resolve, reject) => {
+        const request = db.transaction('quotations', 'readonly').objectStore('quotations').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return values;
+    }""")
+    assert len(records) == 1
+    assert records[0]["customer"] == "Updated Customer"
+    assert page.locator("#quotationDirtyState").get_attribute("data-state") == "clean"
