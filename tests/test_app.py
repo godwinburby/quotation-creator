@@ -90,25 +90,27 @@ def test_mobile_context_action_bar_stays_available_and_switches_actions(page, pr
     if preview_mode:
         click(page, "viewToggle")
         assert page.locator("body").evaluate("(el) => el.classList.contains('show-preview')")
-        assert page.inner_text("#mobilePrimaryAction") == "Share"
-    else:
-        assert page.inner_text("#mobilePrimaryAction") == "Save"
     bar = page.locator("#mobileActionBar")
     assert bar.is_visible()
     assert bar.evaluate("(el) => getComputedStyle(el).position") == "fixed"
     assert bar.evaluate("(el) => Math.abs(el.getBoundingClientRect().bottom - window.innerHeight) < 2")
     assert page.locator("#viewToggle").is_visible()
     assert page.locator("#mobilePrintAction").is_visible()
+    assert page.locator("#mobilePrimaryAction").count() == 0
+    assert bar.locator("button").count() == 2
+    assert bar.evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 2
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
-def test_mobile_primary_action_uses_existing_save_and_share_handlers(page):
+def test_mobile_top_toolbar_retains_save_and_share_actions(page):
     page.set_viewport_size({"width": 390, "height": 844})
     fill_item(page)
-    click(page, "mobilePrimaryAction")
+    assert page.locator("#saveQuotation").is_visible()
+    click(page, "saveQuotation")
     assert page.locator("#quotationDirtyState").get_attribute("data-state") == "clean"
     page.evaluate("window.open = () => ({})")
     click(page, "viewToggle")
-    click(page, "mobilePrimaryAction")
+    assert page.locator("#shareWhatsapp").is_visible()
+    click(page, "shareWhatsapp")
     assert page.locator("#shareStatus").inner_text().startswith("WhatsApp opened")
 
 def test_mobile_product_suggestions_flow_without_covering_next_field(page):
