@@ -1776,6 +1776,7 @@ button:hover {
   .editor-toolbar-status #folderStatus,
   .editor-toolbar-status #archiveStatus { display: none; }
   .editor-toolbar-status #quotationDirtyState { margin: 3px 0 0; }
+  #document { overflow: visible !important; }
   #document .preview-sticky-header {
     position: sticky;
     top: env(safe-area-inset-top, 0px);
@@ -1803,10 +1804,11 @@ button:hover {
     padding: 6px 7px !important; font-size: 11px !important;
     white-space: normal !important;
   }
-  #document #shareHelp {
+  #document #shareHelp { display: none !important; }
+  #document .preview-toolbar-help {
     display: block !important;
     visibility: visible !important;
-    margin: 5px 2px 0 !important;
+    margin: 5px 2px 0;
     padding: 0;
     color: #607080;
     font-size: 11px;
@@ -2021,6 +2023,7 @@ Show discount percentage
     <button type="button" class="primary" id="printQuoteTop">Print / Save as PDF</button>
   </div>
   <p class="muted" id="shareHelp" data-screen-only>Share opens WhatsApp with your quotation message. Copy lets you paste it into WhatsApp or another app.</p>
+  <p class="preview-toolbar-help" id="previewToolbarHelp" data-screen-only>Share your quotation through WhatsApp or copy the message to send it yourself.</p>
 </div>
 <p class="muted" id="shareStatus" role="status" aria-live="polite" style="margin:0 28px 10px"></p>
 <dialog id="copyMessageDialog" aria-labelledby="copyMessageTitle" style="width:min(560px,calc(100vw - 28px));max-width:none;padding:18px;border:1px solid #cbd7e3;border-radius:12px;box-shadow:0 18px 60px #102a4380;color:var(--ink)">
