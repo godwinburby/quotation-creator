@@ -175,6 +175,15 @@ def test_mobile_more_menu_closes_when_clicking_outside(page):
     menu.locator("summary").click()
     assert menu.evaluate("(el) => el.open")
     page.locator("#customer").click()
+    assert not menu.evaluate("(el) => el.open")
+
+def test_desktop_editor_actions_are_visible_without_more_menu(page):
+    page.set_viewport_size({"width": 1400, "height": 900})
+    menu = page.locator(".mobile-more-actions")
+    assert menu.locator("summary").is_hidden()
+    for action in ("saveQuotationAs", "exportCurrentQuotation", "importCurrentQuotation", "manageQuotations", "clearQuote"):
+        assert page.locator("#" + action).is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 1400
 
 def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
     fill_item(page, "15500")
