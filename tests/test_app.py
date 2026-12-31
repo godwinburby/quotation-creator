@@ -61,6 +61,19 @@ def test_used_number_is_reserved(page, button):
     page.reload(); page.wait_for_timeout(300)
     assert page.input_value("#number") != first
 
+def test_clear_quote_is_in_toolbar_and_resets_current_quote(page):
+    fill_item(page, "15500")
+    page.fill("#customer", "Test Customer")
+    toolbar = page.locator(".editor-toolbar-main")
+    clear_button = toolbar.locator("#clearQuote")
+    assert clear_button.is_visible()
+    assert clear_button.inner_text() == "Clear quote"
+    assert page.locator("#clearQuote").count() == 1
+    assert page.locator("#clearQuote").evaluate("(el) => el.closest('.editor-toolbar-main') !== null")
+    click(page, "clearQuote")
+    assert page.input_value("#customer") == ""
+    assert page.locator("[data-field=description]").first.input_value() == ""
+
 def test_negative_quantity_becomes_zero(page):
     page.fill("[data-field=qty]", "-2")
     assert page.input_value("[data-field=qty]") == "0"
