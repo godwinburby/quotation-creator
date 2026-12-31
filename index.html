@@ -3408,6 +3408,10 @@ function updateMobileActionBar() {
   $('viewToggle').textContent = preview ? 'Edit' : 'Preview';
   $('mobilePrimaryAction').textContent = preview ? 'Share' : 'Save';
   $('mobilePrimaryAction').setAttribute('aria-label', preview ? 'Share quotation via WhatsApp' : 'Save quotation');
+  const help = $('mobileToolbarHelp');
+  if (help) help.textContent = preview
+    ? 'Share your quotation through WhatsApp or use Print to create a copy.'
+    : 'Create a quotation with New, save your work with Save, or find more options under More.';
 }
 let otherViewScroll = 0;
 $('viewToggle').addEventListener('click', () => {
