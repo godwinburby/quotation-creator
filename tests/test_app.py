@@ -200,3 +200,45 @@ def test_clear_quote_is_in_toolbar_menu_and_resets_current_quote(page):
     clear_button.click()
     assert page.input_value("#customer") == ""
     assert page.locator("[data-field=description]").first.input_value() == ""
+
+def test_new_quotation_draft_autosaves_and_restores_without_confirmation(page):
+    page.fill("#customer", "Draft Customer")
+    page.wait_for_timeout(1200)
+    draft = page.evaluate("JSON.parse(localStorage.getItem('quotationWorkingDraftV1'))")
+    assert draft["customer"] == "Draft Customer"
+    assert draft["id"] is None
+
+    dialogs = []
+    page.on("dialog", lambda dialog: dialogs.append(dialog.message))
+    page.reload()
+    page.wait_for_timeout(350)
+    assert page.input_value("#customer") == "Draft Customer"
+    assert page.locator("#quotationDirtyState").get_attribute("data-state") == "draft"
+    assert "restored automatically" in page.inner_text("#quotationDirtyState")
+    assert dialogs == []
+
+
+def test_existing_quotation_changes_autosave_to_saved_record(page):
+    page.fill("#customer", "Original Customer")
+    click(page, "saveQuotation")
+    page.wait_for_timeout(350)
+    page.fill("#customer", "Updated Customer")
+    page.wait_for_timeout(1200)
+
+    records = page.evaluate("""async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('QuotationCreatorBrowserDB', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const values = await new Promise((resolve, reject) => {
+        const request = db.transaction('quotations', 'readonly').objectStore('quotations').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return values;
+    }""")
+    assert len(records) == 1
+    assert records[0]["customer"] == "Updated Customer"
+    assert page.locator("#quotationDirtyState").get_attribute("data-state") == "clean"
