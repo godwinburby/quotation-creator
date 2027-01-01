@@ -716,6 +716,32 @@ button:hover {
 }
 #pricePicker[open] {display:flex}
 #pricePicker::backdrop {background:#14283dcc;backdrop-filter:blur(2px)}
+#pricePicker {width:min(1180px,calc(100vw - 28px));}
+#pricePicker .manager-head {background:#123b66;color:#fff;border:0;padding:15px 18px}
+#pricePicker .manager-head h2 {color:#fff}
+#pricePicker .manager-body {gap:10px;padding:14px 16px 0}
+.price-picker-toolbar {display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;gap:9px;align-items:center;flex:none}
+.price-picker-toggle {display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:12px}
+.price-picker-toggle input,.price-picker-columns input {width:auto}
+.price-picker-columns {position:relative}
+.price-picker-columns summary {cursor:pointer;list-style:none;padding:8px 12px;border:1px solid #cbd2dc;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.price-picker-columns>div {position:absolute;z-index:5;right:0;top:calc(100% + 5px);min-width:190px;max-height:260px;overflow:auto;padding:9px;background:#fff;border:1px solid #cbd7e3;border-radius:8px;box-shadow:0 8px 24px #102a4325}
+.price-picker-columns label {display:flex;align-items:center;gap:7px;padding:5px 2px;margin:0;font-weight:500}
+.price-picker-tools {flex:none;justify-content:space-between;margin:0 0 2px}
+.price-picker-tools .row,.price-picker-actions .row {gap:7px}
+.price-picker-list {flex:1;min-height:180px;overflow:auto;border:1px solid #d5e0e9;border-radius:8px}
+.price-picker-table {border-collapse:separate;border-spacing:0;width:100%;min-width:620px;font-size:12px}
+.price-picker-table th {position:sticky;top:0;z-index:1;text-align:left;background:#eaf1f8;color:#183b60;padding:10px 11px;border-bottom:1px solid #cbd8e5;white-space:nowrap}
+.price-picker-table td {padding:9px 11px;border-bottom:1px solid #e7edf3;vertical-align:middle}
+.price-picker-table tbody tr:nth-child(even) {background:#f8fafc}
+.price-picker-table tbody tr.is-selected {background:#eaf3ff}
+.price-picker-table .price-select-cell {width:38px;text-align:center}
+.price-picker-table input[type=checkbox] {width:auto}
+.price-picker-table .price-number {text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price-picker-table .price-actions {white-space:nowrap}
+.price-picker-table .price-actions button {padding:5px 8px;margin-right:3px;font-size:11px}
+.price-picker-actions {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0;padding:11px 0 calc(10px + env(safe-area-inset-bottom));background:#fff}
+@media(max-width:700px){#pricePicker .manager-body{padding:12px 10px 0}.price-picker-toolbar{grid-template-columns:minmax(0,1fr) auto}.price-picker-toolbar #pricePickerCount{grid-column:1/-1}.price-picker-tools{align-items:flex-start}.price-picker-tools .row{flex-wrap:wrap;justify-content:flex-end}.price-picker-actions{align-items:stretch;flex-direction:column}.price-picker-actions>.row{display:grid;grid-template-columns:1fr 1fr}.price-picker-actions button{white-space:normal}}
 #pricePicker .manager-head {flex:none}
 #pricePicker .manager-body {
   display:flex;
@@ -1852,12 +1878,12 @@ button:hover {
 <p class="muted" id="archiveStatus" aria-live="polite">Save quotation updates the saved copy in this browser.</p></div>
 </div>
 <dialog id="pricePicker" aria-labelledby="pricePickerTitle">
-  <div class="manager-head"><h2 id="pricePickerTitle">Product price list</h2><button type="button" class="secondary" id="closePricePicker">Close</button></div>
+  <div class="manager-head"><h2 id="pricePickerTitle">Browse Price List</h2><button type="button" class="secondary" id="closePricePicker">Close</button></div>
   <div class="manager-body">
-    <div class="manager-search-row"><input id="pricePickerSearch" type="search" placeholder="Search products (* and ? supported)…" aria-label="Search product price list"><span class="muted" id="pricePickerCount" aria-live="polite"></span></div>
-    <div class="row" style="justify-content:space-between;gap:8px;margin:8px 0;flex-wrap:wrap"><button type="button" class="primary" id="addNewPrice">＋ Add product</button><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" id="selectFilteredPrices">Select all filtered</button><button type="button" class="secondary" id="clearPriceSelection">Clear selection</button></div></div>
+    <div class="price-picker-toolbar"><input id="pricePickerSearch" type="search" placeholder="Search every column (* and ? supported)…" aria-label="Search product price list"><label class="price-picker-toggle"><input type="checkbox" id="showSelectedPricesOnly"> Selected only</label><details class="price-picker-columns"><summary>Columns ▾</summary><div id="pricePickerColumnOptions"></div></details><span class="muted" id="pricePickerCount" aria-live="polite"></span></div>
+    <div class="row price-picker-tools"><button type="button" class="primary" id="addNewPrice">＋ Add product</button><div class="row"><button type="button" class="secondary" id="selectFilteredPrices">Select filtered</button><button type="button" class="secondary" id="clearPriceSelection">Clear selection</button></div></div>
     <div class="price-picker-list" id="pricePickerResults" aria-live="polite"></div>
-    <div class="price-picker-actions"><span class="muted" id="pricePickerSelectionHelp">Select products to add to the quotation or delete from the price list.</span><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="danger" id="deleteSelectedPrices">Delete selected (0)</button><button type="button" class="secondary" id="addFilteredPrices">Add filtered</button><button type="button" class="secondary" id="addAllPrices">Add all</button><button type="button" class="primary" id="addSelectedPrices">Add selected (0)</button></div></div>
+    <div class="price-picker-actions"><span class="muted" id="pricePickerSelectionHelp">Select products to add to the quotation or delete from the price list.</span><div class="row"><button type="button" class="danger" id="deleteSelectedPrices">Delete selected (0)</button><button type="button" class="secondary" id="addFilteredPrices">Add filtered</button><button type="button" class="secondary" id="addAllPrices">Add all</button><button type="button" class="primary" id="addSelectedPrices">Add selected (0)</button></div></div>
   </div>
 </dialog>
 <dialog id="editPriceDialog" aria-labelledby="editPriceTitle">
@@ -2468,15 +2494,34 @@ function renderPrices() {
   if ($('pricePicker').open) renderPricePicker();
 }
 const selectedPriceIndices = new Set();
+let pricePickerHiddenColumns = new Set();
+function getPricePickerColumns(list) {
+  const columns=[];
+  list.forEach(item=>Object.keys(item.sourceFields||{}).forEach(header=>{if(header&&!columns.includes(header))columns.push(header);}));
+  return columns.length?columns:['Product Name','Brand','Product Type','Unit Price'];
+}
+function pricePickerCell(item,header) {
+  const source=item.sourceFields||{};
+  if(Object.prototype.hasOwnProperty.call(source,header))return source[header]??'';
+  const key=String(header).trim().toLowerCase().replace(/[\\s-]+/g,'_');
+  if(['product_name','name','product'].includes(key))return item.name||'';
+  if(['unit_price','price','mrp','unit_mrp'].includes(key))return item.price??'';
+  if(['brand','manufacturer'].includes(key))return item.brand||'';
+  if(['product_type','type','category'].includes(key))return item.productType||item.product_type||'';
+  return '';
+}
 function renderPricePicker() {
-  const list = loadPrices();
-  const query = $('pricePickerSearch').value.trim();
-  const matches = list.map((item,index)=>({...item,index}))
-    .filter(item=>managerSearchMatches(item.searchText||[item.name,item.brand,item.productType||item.product_type||''].filter(Boolean).join(' '),query));
-  $('pricePickerCount').textContent = matches.length+' of '+list.length+' products';
-  $('pricePickerResults').innerHTML = matches.length ? matches.map(item =>
-    '<div class="price-picker-row"><input type="checkbox" data-price-select value="'+item.index+'" id="price-pick-'+item.index+'" '+(selectedPriceIndices.has(item.index)?'checked':'')+' aria-label="Select '+escapeHtml(item.name)+'"><label for="price-pick-'+item.index+'"><strong>'+escapeHtml(item.name)+'</strong><small class="price-meta">'+escapeHtml([item.brand,item.productType||item.product_type].filter(Boolean).join(' · '))+'</small></label><strong>'+escapeHtml(money(item.price))+'</strong><div class="price-row-actions"><button type="button" class="secondary" data-add-one="'+item.index+'">Add</button><button type="button" class="secondary" data-edit-price="'+item.index+'">Edit</button><button type="button" class="danger" data-delete-price="'+item.index+'">Delete</button></div></div>'
-  ).join('') : '<div class="manager-empty">'+(list.length?'No products match this search.':'Your price list is empty. Import a CSV price list below or add a product.')+'</div>';
+  const list=loadPrices(), query=$('pricePickerSearch').value.trim(), columns=getPricePickerColumns(list);
+  const selectedOnly=$('showSelectedPricesOnly').checked;
+  const matches=list.map((item,index)=>({...item,index}))
+    .filter(item=>managerSearchMatches(item.searchText||columns.map(header=>pricePickerCell(item,header)).join(' '),query))
+    .filter(item=>!selectedOnly||selectedPriceIndices.has(item.index));
+  $('pricePickerCount').textContent=matches.length+' of '+list.length+' products';
+  const visible=columns.filter(header=>!pricePickerHiddenColumns.has(header));
+  $('pricePickerColumnOptions').innerHTML=columns.map(header=>'<label><input type="checkbox" data-price-column="'+escapeHtml(header)+'" '+(!pricePickerHiddenColumns.has(header)?'checked':'')+'> '+escapeHtml(header)+'</label>').join('');
+  const head=visible.map(header=>'<th>'+escapeHtml(header)+'</th>').join('');
+  const body=matches.map(item=>'<tr class="'+(selectedPriceIndices.has(item.index)?'is-selected':'')+'"><td class="price-select-cell"><input type="checkbox" data-price-select value="'+item.index+'" id="price-pick-'+item.index+'" '+(selectedPriceIndices.has(item.index)?'checked':'')+' aria-label="Select '+escapeHtml(item.name)+'"></td>'+visible.map(header=>'<td class="'+(/^(unit_price|price|mrp|unit_mrp)$/i.test(header.trim().replace(/[\\s-]+/g,'_'))?'price-number':'')+'">'+escapeHtml(pricePickerCell(item,header))+'</td>').join('')+'<td class="price-actions"><button type="button" class="secondary" data-add-one="'+item.index+'">Add</button><button type="button" class="secondary" data-edit-price="'+item.index+'">Edit</button><button type="button" class="danger" data-delete-price="'+item.index+'">Delete</button></td></tr>').join('');
+  $('pricePickerResults').innerHTML=matches.length?'<table class="price-picker-table"><thead><tr><th class="price-select-cell"><input type="checkbox" id="selectVisiblePriceRows" aria-label="Select all visible products"></th>'+head+'<th>Actions</th></tr></thead><tbody>'+body+'</tbody></table>':'<div class="manager-empty">'+(list.length?'No products match this search.':'Your price list is empty. Import products or add a product.')+'</div>';
   $('pricePickerSelectionHelp').textContent=selectedPriceIndices.size+' selected · '+matches.length+' filtered · '+list.length+' total';
   updatePricePickerSelectionCount();
 }
@@ -2657,7 +2702,11 @@ async function importPriceFile(file) {
     rows.forEach(r => {
       const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
       const name=String(r[n]||'').trim();
-      if(name && /^\d+(\.\d+)?$/.test(raw)) good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',searchText:r.filter((_,index)=>index!==p).map(value=>String(value||'').trim()).filter(Boolean).join(' ')});
+      if(name && /^\\d+(\\.\\d+)?$/.test(raw)) {
+        const sourceFields={};
+        head.forEach((header,index)=>{const label=String(header||'').trim();if(label)sourceFields[label]=String(r[index]||'').trim();});
+        good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',sourceFields,searchText:r.filter((_,index)=>index!==p).map(value=>String(value||'').trim()).filter(Boolean).join(' ')});
+      }
       else skipped++;
     });
     if (!good.length) throw new Error('No valid products found. Check product names and non-negative prices.');
@@ -3523,11 +3572,20 @@ $('browsePriceList').addEventListener('click',openPricePicker);
 $('browsePriceListFromPriceList').addEventListener('click',openPricePicker);
 $('closePricePicker').addEventListener('click',()=>$('pricePicker').close());
 $('pricePickerSearch').addEventListener('input',renderPricePicker);
+$('showSelectedPricesOnly').addEventListener('change',renderPricePicker);
+$('pricePickerColumnOptions').addEventListener('change',event=>{
+  const input=event.target.closest('[data-price-column]');if(!input)return;
+  if(input.checked)pricePickerHiddenColumns.delete(input.dataset.priceColumn);else pricePickerHiddenColumns.add(input.dataset.priceColumn);
+  renderPricePicker();
+});
 $('pricePickerResults').addEventListener('change',event=>{
   if(event.target.matches('[data-price-select]')){
     const index=Number(event.target.value);
     if(event.target.checked)selectedPriceIndices.add(index);else selectedPriceIndices.delete(index);
-    updatePricePickerSelectionCount();
+    renderPricePicker();
+  } else if(event.target.matches('#selectVisiblePriceRows')){
+    $('pricePickerResults').querySelectorAll('[data-price-select]').forEach(el=>{const index=Number(el.value);if(event.target.checked)selectedPriceIndices.add(index);else selectedPriceIndices.delete(index);});
+    renderPricePicker();
   }
 });
 $('selectFilteredPrices').addEventListener('click',()=>{
