@@ -2477,6 +2477,7 @@ async function importBusinessSettings(file) {
 }
 
 const PRICE_KEY = 'quotationPriceListV1';
+const PRICE_COLUMNS_KEY = 'quotationPriceListColumnsV1';
 const nameKey = name => String(name || '').trim().replace(/\s+/g,' ').toLowerCase();
 function loadPrices() {
   try { const list = JSON.parse(localStorage.getItem(PRICE_KEY) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; }
@@ -2496,7 +2497,8 @@ function renderPrices() {
 const selectedPriceIndices = new Set();
 let pricePickerHiddenColumns = new Set();
 function getPricePickerColumns(list) {
-  const columns=[];
+  let columns=[];
+  try { const saved=JSON.parse(localStorage.getItem(PRICE_COLUMNS_KEY)||'[]'); if(Array.isArray(saved))columns=saved.filter(Boolean); } catch (_) {}
   list.forEach(item=>Object.keys(item.sourceFields||{}).forEach(header=>{if(header&&!columns.includes(header))columns.push(header);}));
   return columns.length?columns:['Product Name','Brand','Product Type','Unit Price'];
 }
@@ -2703,15 +2705,17 @@ async function importPriceFile(file) {
       const raw = String(r[p] || '').trim().replace(/^(₹|rs\.?|inr)\s*/i,'').replace(/,/g,'');
       const name=String(r[n]||'').trim();
       if(name && /^\\d+(\\.\\d+)?$/.test(raw)) {
+        const hasExtraColumns=headings.some(header=>!['product_name','name','product','unit_price','price','mrp','unit_mrp','brand','manufacturer','product_type','type','category'].includes(header));
         const sourceFields={};
-        head.forEach((header,index)=>{const label=String(header||'').trim();if(label)sourceFields[label]=String(r[index]||'').trim();});
-        good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',sourceFields,searchText:r.filter((_,index)=>index!==p).map(value=>String(value||'').trim()).filter(Boolean).join(' ')});
+        if(hasExtraColumns)head.forEach((header,index)=>{const label=String(header||'').trim();if(label)sourceFields[label]=String(r[index]||'').trim();});
+        good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',...(hasExtraColumns?{sourceFields}:{}),searchText:r.filter((_,index)=>index!==p).map(value=>String(value||'').trim()).filter(Boolean).join(' ')});
       }
       else skipped++;
     });
     if (!good.length) throw new Error('No valid products found. Check product names and non-negative prices.');
     const result = mergePrices(good);
     if (result) {
+      localStorage.setItem(PRICE_COLUMNS_KEY,JSON.stringify(head.map(value=>String(value||'').trim()).filter(Boolean)));
       $('priceStatus').textContent = `Import complete: ${result.added} added · ${result.updated} updated · ${result.unchanged} unchanged · ${skipped} skipped · ${result.duplicates} duplicate row(s) consolidated.`;
       notify('Price list imported: ' + result.added + ' added, ' + result.updated + ' updated, ' + result.unchanged + ' unchanged.');
     } else $('priceStatus').textContent = 'Import cancelled. Your existing price list was kept unchanged.';
