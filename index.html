@@ -2901,7 +2901,7 @@ async function newQuotation() {
   ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
-  $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value='0';
+  $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
   products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))}];
   renderProductEditors();
   renderDocument();
