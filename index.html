@@ -2902,7 +2902,7 @@ async function newQuotation() {
     $(id).value = '';
   });
   $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value='0';
-  products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:0}];
+  products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))}];
   renderProductEditors();
   renderDocument();
   markClean();
@@ -3168,7 +3168,7 @@ function loadQuotation(record, options = {}) {
         price: Number(p.price) || 0,
         mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
         discount: p.discount === null ? null : Number(p.discount) || 0,
-        taxRate:Math.max(0,Number(p.taxRate)||0)
+        taxRate:Object.prototype.hasOwnProperty.call(p,'taxRate')&&Number.isFinite(Number(p.taxRate))?Math.max(0,Math.min(100,Number(p.taxRate))):Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))
       }))
     : [{description:'', qty:1, price:0, mode:'amount', discount:0}];
   renderProductEditors();
@@ -3408,7 +3408,7 @@ $('newQuote').addEventListener('click', () => {
   }
 });
 $('addProduct').addEventListener('click', () => {
-  products.push({description:'', qty:1, price:0, mode:'amount', discount:0});
+  products.push({description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))});
   renderProductEditors();
   renderDocument();
 });
@@ -3628,7 +3628,7 @@ function addPriceItemsToQuotation(indices) {
       products[blankIndex].price=Number(item.price)||0;
       if(firstFilledIndex===null)firstFilledIndex=blankIndex;
     } else {
-      products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0});
+      products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0,taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))});
       if(firstFilledIndex===null)firstFilledIndex=products.length-1;
     }
   });
