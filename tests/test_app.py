@@ -294,3 +294,208 @@ def test_mobile_preview_toolbar_sticks_with_compact_help_text(page):
     page.evaluate("window.scrollTo(0, 500)")
     page.wait_for_timeout(150)
     assert abs(toolbar.bounding_box()["y"]) <= 2
+
+
+def test_import_supports_brand_product_type_and_mrp_headers(page):
+    csv = (
+        "Brand,Product Name,Product Type,MRP\n"
+        "Phonak,Audéo Lumity L50,Hearing Aid,125000\n"
+        "Phonak,Charger Case,Charger,18000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert records == [
+        {"name": "Audéo Lumity L50", "price": 125000, "brand": "Phonak", "productType": "Hearing Aid"},
+        {"name": "Charger Case", "price": 18000, "brand": "Phonak", "productType": "Charger"},
+    ]
+    assert "2 added" in page.locator("#priceStatus").text_content()
+
+
+def test_import_updates_matching_product_and_preserves_optional_metadata(page):
+    csv = (
+        "Brand,Product Name,Product Type,Unit Price\n"
+        "Oticon,Real 1,MiniRITE,90000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "first.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(300)
+    update = "Product Name,Unit Price\nReal 1,95000\nNew Product,1200\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "update.csv", "mimeType": "text/csv", "buffer": update
+    }])
+    page.wait_for_timeout(350)
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    real = next(item for item in records if item["name"] == "Real 1")
+    assert real["price"] == 95000
+    assert real["brand"] == "Oticon"
+    assert real["productType"] == "MiniRITE"
+    assert len(records) == 2
+    assert "1 added" in page.locator("#priceStatus").text_content()
+    assert "1 updated" in page.locator("#priceStatus").text_content()
+
+
+def test_price_list_manual_add_and_search_by_brand_or_type(page):
+    click(page, "browsePriceList")
+    click(page, "addNewPrice")
+    page.fill("#editPriceBrand", "Signia")
+    page.fill("#editPriceName", "Pure Charge&Go")
+    page.fill("#editPriceType", "RIC Hearing Aid")
+    page.fill("#editPriceValue", "78000")
+    page.locator("#editPriceForm button[type=submit]").click()
+    assert page.locator("#pricePickerResults").inner_text().count("Pure Charge&Go") == 1
+    page.fill("#pricePickerSearch", "Signia")
+    assert "Pure Charge&Go" in page.inner_text("#pricePickerResults")
+    page.fill("#pricePickerSearch", "RIC Hearing Aid")
+    assert "Pure Charge&Go" in page.inner_text("#pricePickerResults")
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert records[0]["brand"] == "Signia"
+    assert records[0]["productType"] == "RIC Hearing Aid"
+
+
+def test_price_picker_glob_search_matches_brand_before_model_name(page):
+    csv = (
+        "Product Name,Product Type,Brand,Unit Price\n"
+        "HearLink 3000,RIC,Philips,85000\n"
+        "Pure Charge&Go,RIC,Signia,78000\n"
+    ).encode()
+    click(page, "importPrices")
+    page.set_input_files("#priceFile", files=[{
+        "name": "brand-model.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    click(page, "browsePriceList")
+    page.fill("#pricePickerSearch", "HearLink 3000*Philips")
+    results = page.locator("#pricePickerResults").inner_text()
+    assert "HearLink 3000" in results
+    assert "Pure Charge&Go" not in results
+
+def test_price_list_export_includes_extended_catalogue_columns(page):
+    csv = "Brand,Product Name,Product Type,Unit Price\nWidex,Moment 440,RIC,88000\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(300)
+    with page.expect_download() as download_info:
+        click(page, "exportPrices")
+    download = download_info.value
+    path = download.path()
+    content = pathlib.Path(path).read_text(encoding="utf-8-sig")
+    assert content.splitlines()[0] == '"Brand","Product Name","Product Type","Unit Price"'
+    assert '"Widex","Moment 440","RIC","88000"' in content
+
+
+def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(page):
+    import_csv(page, "Alpha,100\nBeta,200\nGamma,300\n")
+    click(page, "browsePriceList")
+    page.fill("#pricePickerSearch", "Beta")
+    click(page, "addFilteredPrices")
+    assert page.locator("[data-field=description]").count() == 1
+    assert page.input_value("[data-field=description]") == "Beta"
+    click(page, "browsePriceList")
+    page.fill("#pricePickerSearch", "")
+    click(page, "addAllPrices")
+    descriptions = page.locator("[data-field=description]").evaluate_all("els => els.map(el => el.value.trim()).filter(Boolean).sort()")
+    assert descriptions == ["Alpha", "Beta", "Beta", "Gamma"]
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert len(records) == 3
+
+def test_price_picker_displays_all_imported_columns_in_source_order_and_searches_them(page):
+    csv = (
+        "Product Name,Product Type,Brand,Model,Warranty,Unit Price\n"
+        "HearLink 3000,RIC,Philips,HL3000,2 Years,85000\n"
+        "Pure Charge&Go,RIC,Signia,AX,2 Years,78000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "extended-catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    headers = page.locator("#pricePickerResults thead th").all_text_contents()
+    assert headers == ["", "Product Name", "Unit Price", "Product Type", "Brand", "Model", "Warranty", "Actions"]
+    assert "HL3000" in page.locator("#pricePickerResults").inner_text()
+    page.fill("#pricePickerSearch", "HearLink 3000*Philips")
+    assert page.locator("#pricePickerResults tbody tr").count() == 1
+    assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
+    assert "Pure Charge&Go" not in page.locator("#pricePickerResults").inner_text()
+    page.locator(".price-picker-columns summary").click()
+    page.locator('[data-price-column="Warranty"]').uncheck()
+    assert "Warranty" not in page.locator("#pricePickerResults thead").inner_text()
+    assert "2 Years" not in page.locator("#pricePickerResults").inner_text()
+
+
+def test_price_picker_can_sort_by_any_imported_column(page):
+    csv = (
+        "Product Name,Product Type,Brand,Model,Unit Price\n"
+        "Zeta HearLink,RIC,Philips,HL3000,85000\n"
+        "Alpha Pure,RIC,Signia,AX,78000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "sortable-catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    sort = page.locator("#pricePickerSort")
+    assert sort.locator("option").all_text_contents() == [
+        "Default order", "Product Name", "Unit Price", "Product Type", "Brand", "Model"
+    ]
+    sort.select_option(label="Brand")
+    rows = page.locator("#pricePickerResults tbody tr").all_text_contents()
+    assert "Philips" in rows[0]
+    assert "Signia" in rows[1]
+
+def test_price_picker_price_header_aligns_with_amounts(page):
+    csv = "Product Name,Brand,Unit Price\nHearLink 3000,Philips,85000\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "price-alignment.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    header = page.locator("#pricePickerResults thead th.price-number")
+    amount = page.locator("#pricePickerResults tbody td.price-number")
+    assert header.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
+    assert amount.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
+
+def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
+    csv = (
+        "Product Type,Brand,Unit Price,Product Name,Model\n"
+        "RIC,Philips,85000,HearLink 3000,HL3000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "mandatory-columns.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    headers = page.locator("#pricePickerResults thead th").all_text_contents()
+    assert headers[1:3] == ["Product Name", "Unit Price"]
+    page.locator(".price-picker-columns summary").click()
+    name_option = page.locator('[data-price-column="Product Name"]')
+    price_option = page.locator('[data-price-column="Unit Price"]')
+    assert name_option.is_checked()
+    assert price_option.is_checked()
+    brand_option = page.locator('[data-price-column="Brand"]')
+    assert brand_option.is_enabled()
+    brand_option.uncheck()
+    assert "Brand" not in page.locator("#pricePickerResults thead").inner_text()
+    assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
+    assert "85000" in page.locator("#pricePickerResults").inner_text()
+
+def test_price_picker_product_name_column_is_content_sized(page):
+    csv = (
+        "Product Name,Brand,Unit Price\n"
+        "A very long product name that should wrap instead of stretching the table,Philips,85000\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "column-sizing.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    name_cell = page.locator("#pricePickerResults thead th:nth-child(2)")
+    table = page.locator("#pricePickerResults table")
+    listing = page.locator(".price-picker-list")
+    assert name_cell.evaluate("(el) => el.getBoundingClientRect().width") <= 374
+    assert table.evaluate("(el) => el.getBoundingClientRect().width") >= listing.evaluate("(el) => el.clientWidth") - 2
+    actions = page.locator("#pricePickerResults thead th:last-child")
+    assert actions.evaluate("(el) => el.getBoundingClientRect().width") < 200
