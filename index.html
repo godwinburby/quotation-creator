@@ -1868,7 +1868,7 @@ button:hover {
 .qc-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border:1px solid #d6e0ea;border-radius:10px}
 .qc-header h2{margin:0;color:var(--navy);font-size:20px}
 .qc-header p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.qc-layout{display:grid;grid-template-columns:minmax(245px,.82fr) minmax(0,2fr);gap:14px;align-items:start;flex:1}
+ .qc-layout{display:block;width:100%;min-width:0}
 .qc-panel{background:#fff;border:1px solid #d6e0ea;border-radius:10px;min-width:0;overflow:hidden}
 .qc-panel-head{padding:13px 15px;border-bottom:1px solid #e1e8ef;background:#f8fafc}
 .qc-panel-head h3{margin:0;color:var(--navy);font-size:15px}
@@ -1900,27 +1900,21 @@ button:hover {
 .qc-terms-cell{white-space:pre-wrap;min-width:150px;max-width:260px}
 .qc-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
 .qc-actions .row{display:flex;gap:8px;flex-wrap:wrap}
-.qc-mobile-selection{display:none}
 .qc-product-meta{font-size:10px;color:#64748b;margin-top:3px}
-@media(max-width:900px){#quoteComparisonView{padding:10px}.qc-layout{grid-template-columns:minmax(0,1fr)}.qc-list{max-height:240px}}
+@media(max-width:900px){#quoteComparisonView{padding:10px}}
 @media(max-width:650px){
  #quoteComparisonView{padding:0 0 calc(76px + env(safe-area-inset-bottom,0px))}
  #quoteComparisonView .qc-shell{gap:8px}
  .qc-header{position:sticky;top:0;z-index:5;border-radius:0;padding:10px 12px;box-shadow:0 3px 12px #102a4314}
  .qc-header h2{font-size:17px}
  .qc-header .secondary{padding:7px 9px;font-size:12px}
- .qc-layout{display:flex;flex-direction:column;gap:9px;padding:0 9px}
- .qc-selection-panel{width:100%}
- .qc-selection-panel .qc-panel-head{padding:10px 12px}
- .qc-selection-panel .qc-panel-body{padding:10px 12px}
- .qc-list{max-height:190px}
+ .qc-layout{display:block;padding:0 9px}
  .qc-results{width:100%}
  .qc-panel-head{padding:10px 12px}
  .qc-panel-body{padding:10px 12px}
  .qc-actions{position:fixed;left:8px;right:8px;bottom:env(safe-area-inset-bottom,0px);z-index:8;background:#fff;border:1px solid #d6e0ea;border-radius:12px 12px 0 0;padding:7px;box-shadow:0 -5px 22px #102a4320}
  .qc-actions button{min-height:42px;flex:1}
  .qc-actions .row{display:flex;flex:1}
- .qc-mobile-selection{display:block}
 }
 @media print{
  @page qcLandscape{size:A4 landscape;margin:10mm}
@@ -1930,7 +1924,7 @@ button:hover {
  body.qc-printing #quoteComparisonView *{visibility:visible!important}
  body.qc-printing #quoteComparisonView .qc-shell{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important}
  body.qc-printing .qc-header{border:0;padding:0 0 12px;box-shadow:none}
- body.qc-printing .qc-selection-panel,body.qc-printing .qc-actions,body.qc-printing .qc-mobile-selection{display:none!important}
+ body.qc-printing .qc-actions{display:none!important}
  body.qc-printing .qc-layout{display:block!important;margin:0!important;padding:0!important}
  body.qc-printing .qc-results{display:block!important;width:100%!important;overflow:visible!important}
  body.qc-printing .qc-panel{display:block!important;border:0;overflow:visible!important}
@@ -2220,21 +2214,13 @@ Show discount percentage
    <button type="button" class="secondary" id="qcBack">← Back to quotation</button>
   </header>
   <div class="qc-layout">
-   <aside class="qc-panel qc-selection-panel">
-    <div class="qc-panel-head"><h3>Select quotations</h3></div>
-    <div class="qc-panel-body">
-     <input class="qc-search" id="qcSearch" type="search" placeholder="Search quotation number or customer…" aria-label="Search saved quotations">
-     <div class="qc-list" id="qcQuotationList"><div class="qc-empty">Loading saved quotations…</div></div>
-     <p class="qc-selection-note" id="qcSelectionCount">Select at least two quotations.</p>
-    </div>
-   </aside>
    <main class="qc-results">
-    <div class="qc-panel" id="qcReport"><div class="qc-empty"><strong>Choose at least two quotations</strong>Select quotations from the panel to build a comparison.</div></div>
+    <div class="qc-panel" id="qcReport"><div class="qc-empty"><strong>Preparing comparison</strong>Loading the selected quotations…</div></div>
    </main>
   </div>
   <footer class="qc-actions">
    <span class="qc-muted" id="qcActionHint">Original quotations will not be modified.</span>
-   <div class="row"><button type="button" class="secondary" id="qcClear">Clear selection</button><button type="button" class="primary" id="qcPrint">Print / Save PDF</button></div>
+   <div class="row"><button type="button" class="primary" id="qcPrint">Print / Save PDF</button></div>
   </footer>
  </div>
 </section>
@@ -3680,15 +3666,6 @@ function qcTotals(record){
  const gross=lines.reduce((n,p)=>n+p.gross,0),discount=lines.reduce((n,p)=>n+p.discount,0),taxable=lines.reduce((n,p)=>n+p.net,0),tax=lines.reduce((n,p)=>n+p.tax,0);
  return {lines,gross,discount,discountPct:gross?discount/gross*100:0,taxable,tax,final:taxable+tax};
 }
-function qcRenderList(){
- const query=String($('qcSearch').value||'').trim().toLowerCase();
- const list=qcRecords.filter(r=>[r.number,r.customer].some(v=>String(v||'').toLowerCase().includes(query)));
- $('qcQuotationList').innerHTML=list.length?list.map(r=>{
-  const id=escapeHtml(String(r.id||'')),checked=qcSelected.has(String(r.id))?'checked':'';
-  return '<label class="qc-choice"><input type="checkbox" data-qc-id="'+id+'" '+checked+'><span class="qc-choice-main"><strong>'+escapeHtml(r.number||'Untitled quotation')+'</strong><small>'+escapeHtml(r.customer||'No customer name')+' · '+escapeHtml(formatQuotationDate(r.date)||'Date not set')+'</small></span></label>';
- }).join(''):'<div class="qc-empty">No matching saved quotations.</div>';
- $('qcSelectionCount').textContent=qcSelected.size+' quotation(s) selected. Select at least two.';
-}
 function qcBuildTable(title,headers,rows,finalRow=false){
  return '<section class="qc-section"><h3>'+title+'</h3><div class="qc-table-wrap"><table class="qc-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(finalRow&&i===rows.length-1?'qc-final':'')+'">'+row.map((cell,j)=>'<td class="'+(j===0?'qc-metric':'')+'">'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
 }
@@ -3731,14 +3708,13 @@ function qcRenderReport(){
  ];
  $('qcReport').innerHTML='<div class="qc-panel-head"><h3>Comparison report</h3><div class="qc-muted">Generated from saved quotation data · '+summaries.length+' quotations</div></div><div class="qc-panel-body">'+(currencyMismatch?'<div class="qc-warning">Currency mismatch: '+currencies.join(', ')+'. Amounts are shown in each quotation’s own currency and should not be treated as directly comparable.</div>':'')+qcBuildTable('Overall pricing',heads,pricing,true)+qcBuildTable('Product comparison',heads,productRows)+qcBuildTable('Terms and conditions',heads,termsRows)+'</div>';
 }
-function qcRefresh(){qcRenderList();qcRenderReport();}
+function qcRefresh(){qcRenderReport();}
 async function openQuoteComparison(initialIds=[]){
  try{
   qcRecords=await allQuotations();
   qcRecords.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
   const validIds=new Set(qcRecords.map(r=>String(r.id)));
   qcSelected=new Set(initialIds.map(String).filter(id=>validIds.has(id)));
-  $('qcSearch').value='';
   $('quoteComparisonView').classList.add('active');
   document.body.classList.add('quote-comparison-open');
   qcRefresh();
@@ -3749,13 +3725,6 @@ function closeQuoteComparison(){
  document.body.classList.remove('quote-comparison-open','qc-printing');
 }
 $('qcBack').addEventListener('click',closeQuoteComparison);
-$('qcSearch').addEventListener('input',qcRenderList);
-$('qcQuotationList').addEventListener('change',event=>{
- const input=event.target.closest('[data-qc-id]');if(!input)return;
- if(input.checked)qcSelected.add(input.dataset.qcId);else qcSelected.delete(input.dataset.qcId);
- qcRefresh();
-});
-$('qcClear').addEventListener('click',()=>{qcSelected.clear();qcRefresh();});
 $('qcPrint').addEventListener('click',()=>{
  if(qcSelected.size<2)return;
  document.body.classList.add('qc-printing');
