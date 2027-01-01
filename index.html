@@ -2378,10 +2378,6 @@ function renderQuotationManager(records) {
   const checked=managerSelected.has(String(record.id))?'checked':'';
   return '<div class="manager-item" data-quotation-id="'+id+'"><label class="manager-compare-check"><input type="checkbox" data-manager-select="'+id+'" '+checked+' aria-label="Select quotation '+number+' for comparison"></label><div class="manager-item-main"><div class="manager-item-title">'+number+' — '+customer+'</div><div class="manager-item-meta">Quotation date: '+date+'</div></div><div class="manager-item-actions"><button type="button" class="primary" data-manager-action="open">Open</button><button type="button" class="danger" data-manager-action="delete">Delete</button></div></div>';
  }).join('');
- const count=managerSelected.size;
- $('managerSelectionCount').textContent=count+' selected · Choose at least 2';
- $('managerCompareSelected').textContent='Compare selected ('+count+')';
- $('managerCompareSelected').disabled=count<2;
 }
 function escapeManagerText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
