@@ -2353,6 +2353,19 @@ function saveCompany() {
     terms:$('termsText').value, author:$('author').value, role:$('role').value
   };
   try {
+    // Refresh only rates that still match the previous profile default; preserve deliberate overrides.
+    let previousDefault = details.defaultTaxRate;
+    try {
+      const previousProfile = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
+      if (previousProfile && Number.isFinite(Number(previousProfile.defaultTaxRate))) previousDefault = Math.max(0,Math.min(100,Number(previousProfile.defaultTaxRate)));
+    } catch (_) {}
+    const isNewQuotation = !activeQuotationId;
+    if (isNewQuotation) {
+      if (Number($('globalTaxRate').value) === previousDefault) $('globalTaxRate').value = String(details.defaultTaxRate);
+      products.forEach(product => {
+        if (!String(product.description || '').trim() || !Number.isFinite(Number(product.taxRate)) || Number(product.taxRate) === previousDefault) product.taxRate = details.defaultTaxRate;
+      });
+    }
     localStorage.setItem(COMPANY_KEY, JSON.stringify(details));
     localStorage.setItem(TERMS_KEY, details.terms);
     localStorage.setItem('quotationCurrencyV1', details.currency);
@@ -3626,6 +3639,7 @@ function addPriceItemsToQuotation(indices) {
     if(blankIndex!==-1){
       products[blankIndex].description=item.name;
       products[blankIndex].price=Number(item.price)||0;
+      if(!Number.isFinite(Number(products[blankIndex].taxRate))) products[blankIndex].taxRate=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
       if(firstFilledIndex===null)firstFilledIndex=blankIndex;
     } else {
       products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0,taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))});
