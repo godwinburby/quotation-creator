@@ -356,6 +356,20 @@ def test_price_list_manual_add_and_search_by_brand_or_type(page):
     assert records[0]["productType"] == "RIC Hearing Aid"
 
 
+def test_price_picker_glob_search_matches_brand_before_model_name(page):
+    import_csv(
+        page,
+        "Brand,Product Name,Product Type,Unit Price\n"
+        "Philips,HearLink 3000,RIC,85000\n"
+        "Signia,Pure Charge&Go,RIC,78000\n"
+    )
+    click(page, "browsePriceList")
+    page.fill("#pricePickerSearch", "Philips*HearLink 3000")
+    results = page.locator("#pricePickerResults").inner_text()
+    assert "HearLink 3000" in results
+    assert "Pure Charge&Go" not in results
+
+
 def test_price_list_export_includes_extended_catalogue_columns(page):
     csv = "Brand,Product Name,Product Type,Unit Price\nWidex,Moment 440,RIC,88000\n".encode()
     page.set_input_files("#priceFile", files=[{
