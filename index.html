@@ -791,7 +791,7 @@ button:hover {
  .manager-compare-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #e1e8ef}
 .manager-compare-check{display:flex;align-items:center;justify-content:center;flex:none;padding:4px}
 .manager-compare-check input{width:18px;height:18px}
-@media(max-width:650px){.manager-compare-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:2}.manager-compare-actions button{white-space:normal}.manager-item{gap:8px}}
+@media(max-width:650px){.manager-compare-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:2}.manager-compare-actions button{white-space:normal}.manager-item{gap:8px;flex-direction:row!important;align-items:center!important}.manager-item-main{flex:1;min-width:0}.manager-item-actions{width:auto!important;flex:none;display:flex;flex-direction:column;gap:5px}.manager-item-actions button{font-size:11px;padding:6px 8px}}
 #quotationManager {
   width: min(760px,calc(100vw - 28px));
   max-width: none;
@@ -2365,6 +2365,10 @@ function renderQuotationManager(records) {
  const filtered=records.filter(record=>[record.number,record.customer].some(value=>managerSearchMatches(value,query)));
  $('quotationCount').textContent=filtered.length+' of '+records.length;
  const host=$('quotationManagerResults');
+ const count=managerSelected.size;
+ $('managerSelectionCount').textContent=count+' selected · Choose at least 2';
+ $('managerCompareSelected').textContent='Compare selected ('+count+')';
+ $('managerCompareSelected').disabled=count<2;
  if(!filtered.length){host.innerHTML='<div class="manager-empty">'+(records.length?'No quotations match your search.':'No saved quotations yet.')+'</div>';return;}
  host.innerHTML=filtered.map(record=>{
   const id=String(record.id||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
