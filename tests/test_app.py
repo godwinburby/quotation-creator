@@ -460,8 +460,8 @@ def test_price_picker_price_header_aligns_with_amounts(page):
 
 def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
     csv = (
-        "Product Type,Brand,Unit Price,Product Name,Model\\n"
-        "RIC,Philips,85000,HearLink 3000,HL3000\\n"
+        "Product Type,Brand,Unit Price,Product Name,Model\n"
+        "RIC,Philips,85000,HearLink 3000,HL3000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "mandatory-columns.csv", "mimeType": "text/csv", "buffer": csv
