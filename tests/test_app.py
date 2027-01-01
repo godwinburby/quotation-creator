@@ -481,3 +481,16 @@ def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
     assert "Brand" not in page.locator("#pricePickerResults thead").inner_text()
     assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
     assert "85000" in page.locator("#pricePickerResults").inner_text()
+
+def test_price_picker_product_name_column_is_content_sized(page):
+    csv = (
+        "Product Name,Brand,Unit Price\\n"
+        "A very long product name that should wrap instead of stretching the table,Philips,85000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "column-sizing.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    name_cell = page.locator("#pricePickerResults thead th:nth-child(2)")
+    assert name_cell.evaluate("(el) => el.getBoundingClientRect().width") <= 374
