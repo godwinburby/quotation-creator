@@ -721,6 +721,7 @@ button:hover {
 #pricePicker .manager-head h2 {color:#fff}
 #pricePicker .manager-body {gap:10px;padding:14px 16px 0}
 .price-picker-toolbar {display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;gap:9px;align-items:center;flex:none}
+.price-picker-sort-label {display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:12px}.price-picker-sort-label select {width:auto;max-width:150px;padding:7px 8px;font-size:12px}
 .price-picker-toggle {display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:12px}
 .price-picker-toggle input,.price-picker-columns input {width:auto}
 .price-picker-columns {position:relative}
@@ -1880,7 +1881,7 @@ button:hover {
 <dialog id="pricePicker" aria-labelledby="pricePickerTitle">
   <div class="manager-head"><h2 id="pricePickerTitle">Browse Price List</h2><button type="button" class="secondary" id="closePricePicker">Close</button></div>
   <div class="manager-body">
-    <div class="price-picker-toolbar"><input id="pricePickerSearch" type="search" placeholder="Search every column (* and ? supported)…" aria-label="Search product price list"><label class="price-picker-toggle"><input type="checkbox" id="showSelectedPricesOnly"> Selected only</label><details class="price-picker-columns"><summary>Columns ▾</summary><div id="pricePickerColumnOptions"></div></details><span class="muted" id="pricePickerCount" aria-live="polite"></span></div>
+    <div class="price-picker-toolbar"><input id="pricePickerSearch" type="search" placeholder="Search every column (* and ? supported)…" aria-label="Search product price list"><label class="price-picker-toggle"><input type="checkbox" id="showSelectedPricesOnly"> Selected only</label><details class="price-picker-columns"><summary>Columns ▾</summary><div id="pricePickerColumnOptions"></div></details><label class="price-picker-sort-label">Sort <select id="pricePickerSort" aria-label="Sort products"><option value="">Default order</option></select></label><span class="muted" id="pricePickerCount" aria-live="polite"></span></div>
     <div class="row price-picker-tools"><button type="button" class="primary" id="addNewPrice">＋ Add product</button><div class="row"><button type="button" class="secondary" id="selectFilteredPrices">Select filtered</button><button type="button" class="secondary" id="clearPriceSelection">Clear selection</button></div></div>
     <div class="price-picker-list" id="pricePickerResults" aria-live="polite"></div>
     <div class="price-picker-actions"><span class="muted" id="pricePickerSelectionHelp">Select products to add to the quotation or delete from the price list.</span><div class="row"><button type="button" class="danger" id="deleteSelectedPrices">Delete selected (0)</button><button type="button" class="secondary" id="addFilteredPrices">Add filtered</button><button type="button" class="secondary" id="addAllPrices">Add all</button><button type="button" class="primary" id="addSelectedPrices">Add selected (0)</button></div></div>
@@ -2516,12 +2517,19 @@ function pricePickerSearchText(item,columns) {
   if(item.searchText)return item.searchText;
   return columns.map(header=>pricePickerCell(item,header)).map(value=>String(value??'').trim()).filter(Boolean).join(' ');
 }
+let pricePickerSortColumn='';
+let pricePickerSortDirection=1;
 function renderPricePicker() {
   const list=loadPrices(), query=$('pricePickerSearch').value.trim(), columns=getPricePickerColumns(list);
+  const sort=$('pricePickerSort');
+  const currentSort=pricePickerSortColumn;
+  sort.innerHTML='<option value="">Default order</option>'+columns.map(header=>'<option value="'+escapeHtml(header)+'">'+escapeHtml(header)+'</option>').join('');
+  sort.value=columns.includes(currentSort)?currentSort:'';
   const selectedOnly=$('showSelectedPricesOnly').checked;
   const matches=list.map((item,index)=>({...item,index}))
     .filter(item=>managerSearchMatches(pricePickerSearchText(item,columns),query))
     .filter(item=>!selectedOnly||selectedPriceIndices.has(item.index));
+  if(pricePickerSortColumn&&columns.includes(pricePickerSortColumn))matches.sort((a,b)=>{const av=String(pricePickerCell(a,pricePickerSortColumn)??'').trim(),bv=String(pricePickerCell(b,pricePickerSortColumn)??'').trim();const an=Number(av.replace(/,/g,'')),bn=Number(bv.replace(/,/g,''));const cmp=av!==''&&bv!==''&&Number.isFinite(an)&&Number.isFinite(bn)?an-bn:av.localeCompare(bv,undefined,{numeric:true,sensitivity:'base'});return cmp*pricePickerSortDirection;});
   $('pricePickerCount').textContent=matches.length+' of '+list.length+' products';
   const visible=columns.filter(header=>!pricePickerHiddenColumns.has(header));
   $('pricePickerColumnOptions').innerHTML=columns.map(header=>'<label><input type="checkbox" data-price-column="'+escapeHtml(header)+'" '+(!pricePickerHiddenColumns.has(header)?'checked':'')+'> '+escapeHtml(header)+'</label>').join('');
@@ -3580,6 +3588,7 @@ $('browsePriceList').addEventListener('click',openPricePicker);
 $('browsePriceListFromPriceList').addEventListener('click',openPricePicker);
 $('closePricePicker').addEventListener('click',()=>$('pricePicker').close());
 $('pricePickerSearch').addEventListener('input',renderPricePicker);
+$('pricePickerSort').addEventListener('change',event=>{pricePickerSortColumn=event.target.value;pricePickerSortDirection=1;renderPricePicker();});
 $('showSelectedPricesOnly').addEventListener('change',renderPricePicker);
 $('pricePickerColumnOptions').addEventListener('change',event=>{
   const input=event.target.closest('[data-price-column]');if(!input)return;
