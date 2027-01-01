@@ -1920,6 +1920,7 @@ button:hover {
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
 <div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="muted" id="logoStatus" aria-live="polite" style="margin-top:5px">No logo selected.</div><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button></div></div>
 <div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
+<div class="field" style="margin-top:12px"><label for="defaultTaxRate">Default GST rate (%)</label><input id="defaultTaxRate" type="number" min="0" max="100" step="0.01" value="0"><p class="muted" style="margin:5px 0 0">Applied automatically to new quotations. You can change the rate on an individual quotation without changing this default.</p></div>
 <div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
 <h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
 <div class="field"><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
@@ -1993,7 +1994,11 @@ Show discount percentage
 </div>
 <p class="muted" style="margin:5px 0 0">These settings affect only the customer-facing quotation. Discount amount, gross amount and net amount are always shown. Calculations and the WhatsApp message are unchanged.</p>
 </div>
-<div id="productEditors"></div>
+<div class="action-group" id="taxSettings"><h3>GST / Tax settings</h3>
+<div class="grid2"><div class="field"><label for="taxMode">Tax application</label><select id="taxMode"><option value="global">One rate for the quotation</option><option value="product">Individual product rates</option></select></div>
+<div class="field"><label for="taxStructure">GST structure</label><select id="taxStructure"><option value="intra">CGST + SGST</option><option value="inter">IGST</option></select></div></div>
+<div class="field" id="globalTaxRateWrap" style="margin-top:9px"><label for="globalTaxRate">Global GST rate (%)</label><input id="globalTaxRate" type="number" min="0" max="100" step="0.01" value="0"></div>
+<p class="muted">Prices are entered before tax. Discounts are applied first, then GST.</p></div><div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
 <strong style="color:var(--navy)">Quotation summary display</strong>
 <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:9px">
@@ -2099,7 +2104,7 @@ Show discount percentage
 <div class="total-line" id="docGrossRow"><span>Gross amount</span><strong id="docGross"></strong></div>
 <div class="total-line" id="docDiscountPercentRow"><span>Total discount percentage</span><strong id="docDiscountPercent"></strong></div>
 <div class="total-line" id="docDiscountRow"><span>Total discount value</span><strong id="docDiscount"></strong></div>
-<div class="total-line final-line"><strong>NET QUOTATION VALUE</strong><strong id="docTotal"></strong></div>
+<div id="docTaxRows"></div><div class="total-line final-line"><strong>FINAL PAYABLE</strong><strong id="docTotal"></strong></div>
 </div>
 <section class="terms"><strong>TERMS &amp; CONDITIONS</strong><p id="docTermsText"></p></section>
 <div class="thanks">Thank you for your consideration.</div>
@@ -2309,6 +2314,14 @@ function calculate(p) {
   discount = Math.max(0, Math.min(gross, discount));
   return {gross, discount, net:gross-discount};
 }
+function taxForProduct(p) {
+  const rate=Math.max(0,Math.min(100,Number($("taxMode").value==="product"?p.taxRate:$("globalTaxRate").value)||0));
+  const taxable=calculate(p).net, tax=Math.round(taxable*rate)/100;
+  const cgst=$("taxStructure").value==="intra"?Math.round(tax/2*100)/100:0;
+  const sgst=$("taxStructure").value==="intra"?Math.round((tax-cgst)*100)/100:0;
+  const igst=$("taxStructure").value==="inter"?tax:0;
+  return {rate,taxable,cgst,sgst,igst,total:taxable+cgst+sgst+igst};
+}
 function storedSequence() {
   try { return JSON.parse(localStorage.getItem(SEQUENCE_KEY) || '{}') || {}; } catch (_) { return {}; }
 }
@@ -2336,9 +2349,25 @@ function saveCompany() {
   const details = {
     name:$('company').value, address:$('address').value, phone:$('phone').value,
     logo:companyLogoData, currency:$('currency').value || 'INR',
+    defaultTaxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
     terms:$('termsText').value, author:$('author').value, role:$('role').value
   };
   try {
+    // Refresh only rates that still match the previous profile default; preserve deliberate overrides.
+    let previousDefault = details.defaultTaxRate;
+    try {
+      const previousProfile = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
+      if (previousProfile && Number.isFinite(Number(previousProfile.defaultTaxRate))) previousDefault = Math.max(0,Math.min(100,Number(previousProfile.defaultTaxRate)));
+    } catch (_) {}
+    const isNewQuotation = !activeQuotationId;
+    if (isNewQuotation) {
+      // The profile is authoritative for an unsaved quotation when the profile is saved.
+      // This also repairs a blank/new quotation that was opened before the profile rate changed.
+      $('globalTaxRate').value = String(details.defaultTaxRate);
+      products.forEach(product => {
+        if (!String(product.description || '').trim() || !Number.isFinite(Number(product.taxRate)) || Number(product.taxRate) === previousDefault) product.taxRate = details.defaultTaxRate;
+      });
+    }
     localStorage.setItem(COMPANY_KEY, JSON.stringify(details));
     localStorage.setItem(TERMS_KEY, details.terms);
     localStorage.setItem('quotationCurrencyV1', details.currency);
@@ -2362,6 +2391,7 @@ function loadCompany() {
       companyLogoData = typeof saved.logo === 'string' ? saved.logo : '';
       $('logoStatus').textContent = companyLogoData ? 'A saved logo is active. Choose another file to replace it.' : 'No logo selected.';
       if (typeof saved.currency === 'string') $('currency').value = saved.currency;
+      $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(saved.defaultTaxRate)||0));
       if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
       if (typeof saved.author === 'string') $('author').value = saved.author;
       if (typeof saved.role === 'string') $('role').value = saved.role;
@@ -2382,6 +2412,10 @@ function applyProfile() {
   $('logoStatus').textContent = 'No logo selected.';
   loadCompany();
   loadTerms();
+  // New quotations inherit the saved Business Profile tax percentage.
+  $('taxMode').value = 'global';
+  $('globalTaxRate').value = $('defaultTaxRate').value || '0';
+  $('taxStructure').value = 'intra';
   $('termsText').value = $('termsText').value.replace('1. This quotation is valid for 15 days from the quotation date, unless stated otherwise.', '1. This quotation is valid until the date shown above, unless stated otherwise.');
 }
 function saveProfileLogo() {
@@ -2435,6 +2469,7 @@ function exportBusinessSettings() {
     exportedAt: new Date().toISOString(),
     company: { name: $('company').value, address: $('address').value, phone: $('phone').value, logo: companyLogoData },
     currency: $('currency').value || 'INR',
+    defaultTaxRate: Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
     terms: $('termsText').value,
     author: $('author').value,
     role: $('role').value
@@ -2465,6 +2500,7 @@ async function importBusinessSettings(file) {
     companyLogoData = typeof payload.company.logo === 'string' ? payload.company.logo : '';
     $('logoStatus').textContent = companyLogoData ? 'Logo restored from Business Profile JSON.' : 'No logo selected.';
     $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
+    $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(payload.defaultTaxRate)||0));
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
@@ -2776,12 +2812,12 @@ function renderProductEditors() {
           <div class="effective-percent">Effective discount: 0.00%</div>
         </div>
       </div>
-      <div class="calc">
-        <div>Gross<strong class="gross-value">₹0.00</strong></div>
-        <div>Discount<strong class="discount-value">₹0.00</strong></div>
-        <div>Final amount<strong class="net-value">₹0.00</strong></div>
-      </div>
+      <div class="field product-tax-rate" style="margin-top:9px" hidden><label>GST rate (%)</label><input data-field="taxRate" type="number" min="0" max="100" step="0.01" value="${Number(p.taxRate)||0}"></div>
+      <div class="calc"><div>Gross<strong class="gross-value">₹0.00</strong></div><div>Discount<strong class="discount-value">₹0.00</strong></div><div>Taxable<strong class="net-value">₹0.00</strong></div></div>
+      <div class="muted product-tax-preview" style="margin-top:6px">GST: ₹0.00 · Total: ₹0.00</div>
     </div>`).join('');
+  $('productEditors').querySelectorAll('.product-tax-rate').forEach(el=>el.hidden=$('taxMode').value!=='product');
+  $('globalTaxRateWrap').hidden=$('taxMode').value!=='global';
 }
 function renderDocument() {
   const showQty = $('showQty').checked;
@@ -2825,17 +2861,19 @@ function renderDocument() {
   $('docSignName').textContent = $('author').value;
   $('docSignRole').textContent = $('role').value;
 
-  let grossTotal = 0, discountTotal = 0, netTotal = 0;
+  let grossTotal = 0, discountTotal = 0, netTotal = 0, cgstTotal=0, sgstTotal=0, igstTotal=0;
   $('quotationLines').innerHTML = products.map((p, index) => {
     const result = calculate(p);
     grossTotal += result.gross;
     discountTotal += result.discount;
     netTotal += result.net;
+    const tax=taxForProduct(p); cgstTotal+=tax.cgst; sgstTotal+=tax.sgst; igstTotal+=tax.igst;
     const card = $('productEditors').querySelector(`[data-index="${index}"]`);
     if (card) {
       card.querySelector('.gross-value').textContent = money(result.gross);
       card.querySelector('.discount-value').textContent = money(result.discount);
       card.querySelector('.net-value').textContent = money(result.net);
+      card.querySelector('.product-tax-preview').textContent = tax.rate.toFixed(2)+'% GST · '+(tax.igst?'IGST '+money(tax.igst):'CGST '+money(tax.cgst)+' + SGST '+money(tax.sgst))+' · Total '+money(tax.total);
       const percentageHint = card.querySelector('.effective-percent');
       if (percentageHint) {
         const effectivePercent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
@@ -2859,11 +2897,12 @@ function renderDocument() {
   $('docGross').textContent = money(grossTotal);
   $('docDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('docDiscount').textContent = money(discountTotal);
-  $('docTotal').textContent = money(netTotal);
+  $('docTaxRows').innerHTML='<div class="total-line"><span>Taxable amount</span><strong>'+money(netTotal)+'</strong></div>' + ($('taxStructure').value==='intra'?'<div class="total-line"><span>CGST</span><strong>'+money(cgstTotal)+'</strong></div><div class="total-line"><span>SGST</span><strong>'+money(sgstTotal)+'</strong></div>':'<div class="total-line"><span>IGST</span><strong>'+money(igstTotal)+'</strong></div>');
+  $('docTotal').textContent = money(netTotal+cgstTotal+sgstTotal+igstTotal);
   $('editGross').textContent = money(grossTotal);
   $('editDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('editDiscount').textContent = money(discountTotal);
-  $('editTotal').textContent = money(netTotal);
+  $('editTotal').textContent = money(netTotal+cgstTotal+sgstTotal+igstTotal);
 }
 async function newQuotation() {
   applyProfile();
@@ -2877,7 +2916,8 @@ async function newQuotation() {
   ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
-  products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
+  $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
+  products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))}];
   renderProductEditors();
   renderDocument();
   markClean();
@@ -2894,7 +2934,7 @@ async function newQuotation() {
 function quotationWhatsappMessage() {
   const data = currentQuotationData();
   const visibleProducts = data.products.filter(p => String(p.description || '').trim());
-  let grossTotal = 0, discountTotal = 0, netTotal = 0;
+  let grossTotal = 0, discountTotal = 0, netTotal = 0, cgstTotal=0, sgstTotal=0, igstTotal=0;
   const lines = [];
   const alignedLines = items => {
     if (!items.length) return '';
@@ -2925,6 +2965,7 @@ function quotationWhatsappMessage() {
     grossTotal += result.gross;
     discountTotal += result.discount;
     netTotal += result.net;
+    const tax=taxForProduct(p); cgstTotal+=tax.cgst; sgstTotal+=tax.sgst; igstTotal+=tax.igst;
     const percent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
     lines.push('');
     lines.push('*' + (index + 1) + '. ' + p.description.trim() + '*');
@@ -2933,7 +2974,10 @@ function quotationWhatsappMessage() {
     if (data.showUnitPrice) productDetails.push(['Unit Price', money(p.price)]);
     productDetails.push(['Gross Amount', money(result.gross)]);
     productDetails.push(['Discount', money(result.discount) + (data.showDiscountPercent ? ' (' + percent.toFixed(2) + '%)' : '')]);
-    productDetails.push(['Net Amount', money(result.net)]);
+    productDetails.push(['Taxable Amount', money(result.net)]);
+    productDetails.push([data.taxStructure==='inter'?'IGST':'CGST', money(tax.igst||tax.cgst)]);
+    if(data.taxStructure!=='inter') productDetails.push(['SGST', money(tax.sgst)]);
+    productDetails.push(['Total with Tax', money(tax.total)]);
     lines.push(alignedLines(productDetails));
   });
   lines.push('');
@@ -2944,7 +2988,10 @@ function quotationWhatsappMessage() {
     summaryDetails.push(['Total Discount %', grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%']);
   }
   if (data.showTotalDiscountValue) summaryDetails.push(['Total Discount', money(discountTotal)]);
-  summaryDetails.push(['Net Quotation Value', money(netTotal)]);
+  summaryDetails.push(['Taxable Amount', money(netTotal)]);
+  if(data.taxStructure==='inter') summaryDetails.push(['IGST',money(igstTotal)]);
+  else { summaryDetails.push(['CGST',money(cgstTotal)]); summaryDetails.push(['SGST',money(sgstTotal)]); }
+  summaryDetails.push(['Final Payable',money(netTotal+cgstTotal+sgstTotal+igstTotal)]);
   lines.push(alignedLines(summaryDetails));
   lines.push('');
   lines.push('We hope this quotation meets your requirements. Please contact us if you need any clarification.');
@@ -3008,12 +3055,14 @@ function currentQuotationData() {
     showTotalDiscountPercent: $('showTotalDiscountPercent').checked,
     showTotalDiscountValue: $('showTotalDiscountValue').checked,
     currency: $('currency').value || 'INR',
+    taxMode:$('taxMode').value, taxStructure:$('taxStructure').value, globalTaxRate:Number($('globalTaxRate').value)||0,
     products: products.map(p => ({
       description: String(p.description || ''),
       qty: Number(p.qty) || 0,
       price: Number(p.price) || 0,
       mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-      discount: p.discount === null ? null : Number(p.discount) || 0
+      discount: p.discount === null ? null : Number(p.discount) || 0,
+      taxRate:Number(p.taxRate)||0
     }))
   };
 }
@@ -3102,6 +3151,9 @@ function loadQuotation(record, options = {}) {
   activeQuotationId = options.asDraft ? null : (record.id || `quotation-${Date.now()}`);
   quotationNumber = record.number || '';
   $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
+  $('taxMode').value=record.taxMode==='product'?'product':'global';
+  $('taxStructure').value=record.taxStructure==='inter'?'inter':'intra';
+  $('globalTaxRate').value=Math.max(0,Number(record.globalTaxRate)||0);
   $('number').value = quotationNumber;
   $('date').value = record.date || localDate();
   $('valid').value = record.valid || addDays($('date').value, 15);
@@ -3130,7 +3182,8 @@ function loadQuotation(record, options = {}) {
         qty: Math.max(0, Number(p.qty) || 1),
         price: Number(p.price) || 0,
         mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-        discount: p.discount === null ? null : Number(p.discount) || 0
+        discount: p.discount === null ? null : Number(p.discount) || 0,
+        taxRate:Object.prototype.hasOwnProperty.call(p,'taxRate')&&Number.isFinite(Number(p.taxRate))?Math.max(0,Math.min(100,Number(p.taxRate))):Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))
       }))
     : [{description:'', qty:1, price:0, mode:'amount', discount:0}];
   renderProductEditors();
@@ -3338,6 +3391,7 @@ $('restoreCompany').addEventListener('click', () => {
   $('address').value = defaults.address;
   $('phone').value = defaults.phone;
   $('currency').value = 'INR';
+  $('defaultTaxRate').value = '0';
   $('termsText').value = getDefaultTerms();
   $('author').value = '';
   $('role').value = '';
@@ -3369,17 +3423,20 @@ $('newQuote').addEventListener('click', () => {
   }
 });
 $('addProduct').addEventListener('click', () => {
-  products.push({description:'', qty:1, price:0, mode:'amount', discount:0});
+  products.push({description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))});
   renderProductEditors();
   renderDocument();
 });
+$('taxMode').addEventListener('change',()=>{ $('globalTaxRateWrap').hidden=$('taxMode').value!=='global'; $('productEditors').querySelectorAll('.product-tax-rate').forEach(el=>el.hidden=$('taxMode').value!=='product'); renderDocument(); });
+$('taxStructure').addEventListener('change',renderDocument);
+$('globalTaxRate').addEventListener('input',renderDocument);
 $('productEditors').addEventListener('input', event => {
   const card = event.target.closest('[data-index]');
   const field = event.target.dataset.field;
   if (!card || !field) return;
   const product = products[Number(card.dataset.index)];
   blockNegative(event.target);
-  product[field] = fieldValue(field, event.target.value);
+  product[field] = field==='taxRate'?Math.min(100,fieldValue(field,event.target.value)):fieldValue(field, event.target.value);
   if (field === 'description') showPriceSuggestions(card, event.target.value);
   renderDocument(); // Updates values only; does not rebuild the input controls.
 });
@@ -3584,9 +3641,10 @@ function addPriceItemsToQuotation(indices) {
     if(blankIndex!==-1){
       products[blankIndex].description=item.name;
       products[blankIndex].price=Number(item.price)||0;
+      if(!Number.isFinite(Number(products[blankIndex].taxRate))) products[blankIndex].taxRate=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
       if(firstFilledIndex===null)firstFilledIndex=blankIndex;
     } else {
-      products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0});
+      products.push({description:item.name,qty:1,price:Number(item.price)||0,mode:'amount',discount:0,taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))});
       if(firstFilledIndex===null)firstFilledIndex=products.length-1;
     }
   });
