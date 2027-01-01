@@ -1920,6 +1920,7 @@ button:hover {
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
 <div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="muted" id="logoStatus" aria-live="polite" style="margin-top:5px">No logo selected.</div><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button></div></div>
 <div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
+<div class="field" style="margin-top:12px"><label for="defaultTaxRate">Default GST rate (%)</label><input id="defaultTaxRate" type="number" min="0" max="100" step="0.01" value="0"><p class="muted" style="margin:5px 0 0">Applied automatically to new quotations. You can change the rate on an individual quotation without changing this default.</p></div>
 <div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
 <h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
 <div class="field"><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
@@ -2348,6 +2349,7 @@ function saveCompany() {
   const details = {
     name:$('company').value, address:$('address').value, phone:$('phone').value,
     logo:companyLogoData, currency:$('currency').value || 'INR',
+    defaultTaxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
     terms:$('termsText').value, author:$('author').value, role:$('role').value
   };
   try {
@@ -2374,6 +2376,7 @@ function loadCompany() {
       companyLogoData = typeof saved.logo === 'string' ? saved.logo : '';
       $('logoStatus').textContent = companyLogoData ? 'A saved logo is active. Choose another file to replace it.' : 'No logo selected.';
       if (typeof saved.currency === 'string') $('currency').value = saved.currency;
+      $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(saved.defaultTaxRate)||0));
       if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
       if (typeof saved.author === 'string') $('author').value = saved.author;
       if (typeof saved.role === 'string') $('role').value = saved.role;
@@ -2394,6 +2397,10 @@ function applyProfile() {
   $('logoStatus').textContent = 'No logo selected.';
   loadCompany();
   loadTerms();
+  // New quotations inherit the saved Business Profile tax percentage.
+  $('taxMode').value = 'global';
+  $('globalTaxRate').value = $('defaultTaxRate').value || '0';
+  $('taxStructure').value = 'intra';
   $('termsText').value = $('termsText').value.replace('1. This quotation is valid for 15 days from the quotation date, unless stated otherwise.', '1. This quotation is valid until the date shown above, unless stated otherwise.');
 }
 function saveProfileLogo() {
@@ -2447,6 +2454,7 @@ function exportBusinessSettings() {
     exportedAt: new Date().toISOString(),
     company: { name: $('company').value, address: $('address').value, phone: $('phone').value, logo: companyLogoData },
     currency: $('currency').value || 'INR',
+    defaultTaxRate: Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
     terms: $('termsText').value,
     author: $('author').value,
     role: $('role').value
@@ -2477,6 +2485,7 @@ async function importBusinessSettings(file) {
     companyLogoData = typeof payload.company.logo === 'string' ? payload.company.logo : '';
     $('logoStatus').textContent = companyLogoData ? 'Logo restored from Business Profile JSON.' : 'No logo selected.';
     $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
+    $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(payload.defaultTaxRate)||0));
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
@@ -3367,6 +3376,7 @@ $('restoreCompany').addEventListener('click', () => {
   $('address').value = defaults.address;
   $('phone').value = defaults.phone;
   $('currency').value = 'INR';
+  $('defaultTaxRate').value = '0';
   $('termsText').value = getDefaultTerms();
   $('author').value = '';
   $('role').value = '';
