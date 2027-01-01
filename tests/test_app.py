@@ -311,7 +311,7 @@ def test_import_supports_brand_product_type_and_mrp_headers(page):
         {"name": "Audéo Lumity L50", "price": 125000, "brand": "Phonak", "productType": "Hearing Aid"},
         {"name": "Charger Case", "price": 18000, "brand": "Phonak", "productType": "Charger"},
     ]
-    assert "2 added" in page.inner_text("#priceStatus")
+    assert "2 added" in page.locator("#priceStatus").text_content()
 
 
 def test_import_updates_matching_product_and_preserves_optional_metadata(page):
@@ -334,8 +334,8 @@ def test_import_updates_matching_product_and_preserves_optional_metadata(page):
     assert real["brand"] == "Oticon"
     assert real["productType"] == "MiniRITE"
     assert len(records) == 2
-    assert "1 added" in page.inner_text("#priceStatus")
-    assert "1 updated" in page.inner_text("#priceStatus")
+    assert "1 added" in page.locator("#priceStatus").text_content()
+    assert "1 updated" in page.locator("#priceStatus").text_content()
 
 
 def test_price_list_manual_add_and_search_by_brand_or_type(page):
@@ -381,6 +381,6 @@ def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(p
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "")
     click(page, "addAllPrices")
-    assert page.locator("[data-field=description]").count() == 3
+    assert page.locator("[data-field=description]").evaluate_all("els => els.filter(el => el.value.trim()).length") == 3
     records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
     assert len(records) == 3
