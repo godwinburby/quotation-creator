@@ -294,3 +294,92 @@ def test_mobile_preview_toolbar_sticks_with_compact_help_text(page):
     page.evaluate("window.scrollTo(0, 500)")
     page.wait_for_timeout(150)
     assert abs(toolbar.bounding_box()["y"]) <= 2
+
+
+def test_import_supports_brand_product_type_and_mrp_headers(page):
+    csv = (
+        "Brand,Product Name,Product Type,MRP\\n"
+        "Phonak,Audéo Lumity L50,Hearing Aid,125000\\n"
+        "Phonak,Charger Case,Charger,18000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert records == [
+        {"name": "Audéo Lumity L50", "price": 125000, "brand": "Phonak", "productType": "Hearing Aid"},
+        {"name": "Charger Case", "price": 18000, "brand": "Phonak", "productType": "Charger"},
+    ]
+    assert "2 added" in page.inner_text("#priceStatus")
+
+
+def test_import_updates_matching_product_and_preserves_optional_metadata(page):
+    csv = (
+        "Brand,Product Name,Product Type,Unit Price\\n"
+        "Oticon,Real 1,MiniRITE,90000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "first.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(300)
+    update = "Product Name,Unit Price\\nReal 1,95000\\nNew Product,1200\\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "update.csv", "mimeType": "text/csv", "buffer": update
+    }])
+    page.wait_for_timeout(350)
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    real = next(item for item in records if item["name"] == "Real 1")
+    assert real["price"] == 95000
+    assert real["brand"] == "Oticon"
+    assert real["productType"] == "MiniRITE"
+    assert len(records) == 2
+    assert "1 added" in page.inner_text("#priceStatus")
+    assert "1 updated" in page.inner_text("#priceStatus")
+
+
+def test_price_list_manual_add_and_search_by_brand_or_type(page):
+    click(page, "browsePriceList")
+    click(page, "addNewPrice")
+    page.fill("#editPriceBrand", "Signia")
+    page.fill("#editPriceName", "Pure Charge&Go")
+    page.fill("#editPriceType", "RIC Hearing Aid")
+    page.fill("#editPriceValue", "78000")
+    page.locator("#editPriceForm button[type=submit]").click()
+    assert page.locator("#pricePickerResults").inner_text().count("Pure Charge&Go") == 1
+    page.fill("#pricePickerSearch", "Signia")
+    assert "Pure Charge&Go" in page.inner_text("#pricePickerResults")
+    page.fill("#pricePickerSearch", "RIC Hearing Aid")
+    assert "Pure Charge&Go" in page.inner_text("#pricePickerResults")
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert records[0]["brand"] == "Signia"
+    assert records[0]["productType"] == "RIC Hearing Aid"
+
+
+def test_price_list_export_includes_extended_catalogue_columns(page):
+    csv = "Brand,Product Name,Product Type,Unit Price\\nWidex,Moment 440,RIC,88000\\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(300)
+    with page.expect_download() as download_info:
+        click(page, "exportPrices")
+    download = download_info.value
+    path = download.path()
+    content = pathlib.Path(path).read_text(encoding="utf-8-sig")
+    assert content.splitlines()[0] == '"Brand","Product Name","Product Type","Unit Price"'
+    assert '"Widex","Moment 440","RIC","88000"' in content
+
+
+def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(page):
+    import_csv(page, "Alpha,100\\nBeta,200\\nGamma,300\\n")
+    click(page, "browsePriceList")
+    page.fill("#pricePickerSearch", "Beta")
+    click(page, "addFilteredPrices")
+    assert page.locator("[data-field=description]").count() == 1
+    assert page.input_value("[data-field=description]") == "Beta"
+    page.fill("#pricePickerSearch", "")
+    click(page, "addAllPrices")
+    assert page.locator("[data-field=description]").count() == 3
+    records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
+    assert len(records) == 3
