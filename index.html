@@ -2316,8 +2316,8 @@ function calculate(p) {
 function taxForProduct(p) {
   const rate=Math.max(0,Math.min(100,Number($("taxMode").value==="product"?p.taxRate:$("globalTaxRate").value)||0));
   const taxable=calculate(p).net, tax=Math.round(taxable*rate)/100;
-  const cgst=$("taxStructure").value==="intra"?Math.round(tax*50)/100:0;
-  const sgst=$("taxStructure").value==="intra"?Math.round(tax*50)/100:0;
+  const cgst=$("taxStructure").value==="intra"?Math.round(tax/2*100)/100:0;
+  const sgst=$("taxStructure").value==="intra"?Math.round((tax-cgst)*100)/100:0;
   const igst=$("taxStructure").value==="inter"?tax:0;
   return {rate,taxable,cgst,sgst,igst,total:taxable+cgst+sgst+igst};
 }
