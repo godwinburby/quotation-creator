@@ -378,6 +378,7 @@ def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(p
     click(page, "addFilteredPrices")
     assert page.locator("[data-field=description]").count() == 1
     assert page.input_value("[data-field=description]") == "Beta"
+    click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "")
     click(page, "addAllPrices")
     assert page.locator("[data-field=description]").count() == 3
