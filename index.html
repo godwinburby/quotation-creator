@@ -2361,7 +2361,9 @@ function saveCompany() {
     } catch (_) {}
     const isNewQuotation = !activeQuotationId;
     if (isNewQuotation) {
-      if (Number($('globalTaxRate').value) === previousDefault) $('globalTaxRate').value = String(details.defaultTaxRate);
+      // The profile is authoritative for an unsaved quotation when the profile is saved.
+      // This also repairs a blank/new quotation that was opened before the profile rate changed.
+      $('globalTaxRate').value = String(details.defaultTaxRate);
       products.forEach(product => {
         if (!String(product.description || '').trim() || !Number.isFinite(Number(product.taxRate)) || Number(product.taxRate) === previousDefault) product.taxRate = details.defaultTaxRate;
       });
