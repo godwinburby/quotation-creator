@@ -381,6 +381,7 @@ def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(p
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "")
     click(page, "addAllPrices")
-    assert page.locator("[data-field=description]").evaluate_all("els => els.filter(el => el.value.trim()).length") == 3
+    descriptions = page.locator("[data-field=description]").evaluate_all("els => els.map(el => el.value.trim()).filter(Boolean).sort()")
+    assert descriptions == ["Alpha", "Beta", "Beta", "Gamma"]
     records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
     assert len(records) == 3
