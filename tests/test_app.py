@@ -357,18 +357,20 @@ def test_price_list_manual_add_and_search_by_brand_or_type(page):
 
 
 def test_price_picker_glob_search_matches_brand_before_model_name(page):
-    import_csv(
-        page,
-        "Product Name,Product Type,Brand,Unit Price\n"
-        "HearLink 3000,RIC,Philips,85000\n"
-        "Pure Charge&Go,RIC,Signia,78000\n"
-    )
+    csv = (
+        "Product Name,Product Type,Brand,Unit Price\\n"
+        "HearLink 3000,RIC,Philips,85000\\n"
+        "Pure Charge&Go,RIC,Signia,78000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "brand-model.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "HearLink 3000*Philips")
     results = page.locator("#pricePickerResults").inner_text()
     assert "HearLink 3000" in results
     assert "Pure Charge&Go" not in results
-
 
 def test_price_list_export_includes_extended_catalogue_columns(page):
     csv = "Brand,Product Name,Product Type,Unit Price\nWidex,Moment 440,RIC,88000\n".encode()
@@ -418,6 +420,7 @@ def test_price_picker_displays_all_imported_columns_in_source_order_and_searches
     assert page.locator("#pricePickerResults tbody tr").count() == 1
     assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
     assert "Pure Charge&Go" not in page.locator("#pricePickerResults").inner_text()
+    page.locator(".price-picker-columns summary").click()
     page.locator('[data-price-column="Warranty"]').uncheck()
     assert "Warranty" not in page.locator("#pricePickerResults thead").inner_text()
     assert "2 Years" not in page.locator("#pricePickerResults").inner_text()
