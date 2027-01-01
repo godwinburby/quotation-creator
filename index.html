@@ -1856,6 +1856,87 @@ button:hover {
 /* App help text must never reach the customer's copy */
 @media print { [data-screen-only], #document .preview-toolbar, #document .preview-toolbar ~ p, #shareStatus, .share-help { display: none !important; } }
 @media print { #document .total-line { padding-top: 2px !important; padding-bottom: 2px !important; } #document .qtable td { padding-top: 4px !important; padding-bottom: 4px !important; } }
+
+/* Quote comparison workspace */
+#quoteComparisonView{position:fixed;inset:0;z-index:500;background:#f3f6fa;color:var(--ink);overflow:auto;padding:18px;display:none}
+#quoteComparisonView.active{display:block}
+#quoteComparisonView .qc-shell{max-width:1500px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px}
+.qc-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border:1px solid #d6e0ea;border-radius:10px}
+.qc-header h2{margin:0;color:var(--navy);font-size:20px}
+.qc-header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.qc-layout{display:grid;grid-template-columns:minmax(245px,.82fr) minmax(0,2fr);gap:14px;align-items:start;flex:1}
+.qc-panel{background:#fff;border:1px solid #d6e0ea;border-radius:10px;min-width:0;overflow:hidden}
+.qc-panel-head{padding:13px 15px;border-bottom:1px solid #e1e8ef;background:#f8fafc}
+.qc-panel-head h3{margin:0;color:var(--navy);font-size:15px}
+.qc-panel-body{padding:13px 15px}
+.qc-search{width:100%;margin-bottom:10px}
+.qc-list{max-height:calc(100vh - 260px);overflow:auto}
+.qc-choice{display:flex;align-items:flex-start;gap:9px;padding:10px 8px;border-bottom:1px solid #edf1f5;cursor:pointer}
+.qc-choice input{width:17px;height:17px;flex:none;margin:2px 0 0}
+.qc-choice-main{min-width:0}
+.qc-choice strong{display:block;font-size:13px;color:#1e3550;overflow-wrap:anywhere}
+.qc-choice small{display:block;color:#667789;font-size:11px;margin-top:3px}
+.qc-selection-note{font-size:11px;color:#667789;margin:10px 0 0}
+.qc-results{min-width:0}
+.qc-empty{padding:34px 18px;text-align:center;color:#617286}
+.qc-empty strong{display:block;color:#29445f;margin-bottom:6px}
+.qc-warning{padding:10px 12px;margin-bottom:12px;border:1px solid #f0d59a;background:#fff9e9;color:#775313;border-radius:7px;font-size:12px}
+.qc-section{margin-bottom:14px}
+.qc-section h3{margin:0 0 9px;color:var(--navy);font-size:15px}
+.qc-table-wrap{overflow-x:auto;border:1px solid #dce5ed;border-radius:8px;background:#fff}
+.qc-table{border-collapse:collapse;width:100%;min-width:520px;font-size:12px}
+.qc-table th{background:#123b66;color:#fff;text-align:left;padding:10px 9px;white-space:nowrap}
+.qc-table td{padding:9px;border-bottom:1px solid #e5ebf0;vertical-align:top}
+.qc-table tbody tr:nth-child(even){background:#f5f8fb}
+.qc-table .qc-metric{font-weight:700;position:sticky;left:0;background:#f0f5f9;z-index:1;min-width:125px}
+.qc-table .qc-final td{font-weight:800;background:#eaf2f8;color:#123b66}
+.qc-quote-head{min-width:145px}
+.qc-product-name{font-weight:700;min-width:160px}
+.qc-muted{font-size:11px;color:#667789}
+.qc-terms-cell{white-space:pre-wrap;min-width:150px;max-width:260px}
+.qc-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+.qc-actions .row{display:flex;gap:8px;flex-wrap:wrap}
+.qc-mobile-selection{display:none}
+.qc-product-meta{font-size:10px;color:#64748b;margin-top:3px}
+@media(max-width:900px){#quoteComparisonView{padding:10px}.qc-layout{grid-template-columns:minmax(0,1fr)}.qc-list{max-height:240px}}
+@media(max-width:650px){
+ #quoteComparisonView{padding:0 0 calc(76px + env(safe-area-inset-bottom,0px))}
+ #quoteComparisonView .qc-shell{gap:8px}
+ .qc-header{position:sticky;top:0;z-index:5;border-radius:0;padding:10px 12px;box-shadow:0 3px 12px #102a4314}
+ .qc-header h2{font-size:17px}
+ .qc-header .secondary{padding:7px 9px;font-size:12px}
+ .qc-layout{display:flex;flex-direction:column;gap:9px;padding:0 9px}
+ .qc-selection-panel{width:100%}
+ .qc-selection-panel .qc-panel-head{padding:10px 12px}
+ .qc-selection-panel .qc-panel-body{padding:10px 12px}
+ .qc-list{max-height:190px}
+ .qc-results{width:100%}
+ .qc-panel-head{padding:10px 12px}
+ .qc-panel-body{padding:10px 12px}
+ .qc-actions{position:fixed;left:8px;right:8px;bottom:env(safe-area-inset-bottom,0px);z-index:8;background:#fff;border:1px solid #d6e0ea;border-radius:12px 12px 0 0;padding:7px;box-shadow:0 -5px 22px #102a4320}
+ .qc-actions button{min-height:42px;flex:1}
+ .qc-actions .row{display:flex;flex:1}
+ .qc-mobile-selection{display:block}
+}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ body.qc-printing>*{display:none!important}
+ body.qc-printing #quoteComparisonView{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important}
+ body.qc-printing #quoteComparisonView .qc-shell{max-width:none}
+ body.qc-printing .qc-header{border:0;padding:0 0 12px;box-shadow:none}
+ body.qc-printing .qc-selection-panel,body.qc-printing .qc-actions,body.qc-printing .qc-mobile-selection{display:none!important}
+ body.qc-printing .qc-layout{display:block}
+ body.qc-printing .qc-results{display:block}
+ body.qc-printing .qc-panel{border:0}
+ body.qc-printing .qc-panel-head{padding:0 0 8px;background:#fff;border:0}
+ body.qc-printing .qc-table-wrap{overflow:visible;border:1px solid #ccd6df}
+ body.qc-printing .qc-table{min-width:0;font-size:9px;table-layout:auto}
+ body.qc-printing .qc-table th,body.qc-printing .qc-table td{padding:6px 5px;overflow-wrap:anywhere}
+ body.qc-printing .qc-table .qc-metric{position:static}
+ body.qc-printing .qc-warning{break-inside:avoid}
+ body.qc-printing .qc-section{break-inside:avoid}
+}
+
 </style>
 </head>
 <body>
@@ -1874,6 +1955,7 @@ button:hover {
         <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
         <button type="button" class="secondary" id="importCurrentQuotation">Import quote</button>
         <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
+        <button type="button" class="secondary" id="compareQuotes">Compare quotations</button>
         <button type="button" class="danger" id="clearQuote">Clear quote</button>
       </div>
     </details>
@@ -2123,6 +2205,33 @@ Show discount percentage
 
 </section>
 </div>
+
+
+<section id="quoteComparisonView" aria-label="Quote comparison workspace">
+ <div class="qc-shell">
+  <header class="qc-header">
+   <div><h2>Quote Comparison</h2><p>Compare any saved quotations without changing the originals.</p></div>
+   <button type="button" class="secondary" id="qcBack">← Back to quotation</button>
+  </header>
+  <div class="qc-layout">
+   <aside class="qc-panel qc-selection-panel">
+    <div class="qc-panel-head"><h3>Select quotations</h3></div>
+    <div class="qc-panel-body">
+     <input class="qc-search" id="qcSearch" type="search" placeholder="Search quotation number or customer…" aria-label="Search saved quotations">
+     <div class="qc-list" id="qcQuotationList"><div class="qc-empty">Loading saved quotations…</div></div>
+     <p class="qc-selection-note" id="qcSelectionCount">Select at least two quotations.</p>
+    </div>
+   </aside>
+   <main class="qc-results">
+    <div class="qc-panel" id="qcReport"><div class="qc-empty"><strong>Choose at least two quotations</strong>Select quotations from the panel to build a comparison.</div></div>
+   </main>
+  </div>
+  <footer class="qc-actions">
+   <span class="qc-muted" id="qcActionHint">Original quotations will not be modified.</span>
+   <div class="row"><button type="button" class="secondary" id="qcClear">Clear selection</button><button type="button" class="primary" id="qcPrint">Print / Save PDF</button></div>
+  </footer>
+ </div>
+</section>
 
 <nav id="mobileActionBar" aria-label="Quotation actions">
   <button type="button" id="viewToggle">Preview</button>
@@ -3537,6 +3646,110 @@ $('currency').addEventListener('change', () => { try { localStorage.setItem('quo
   });
 });
 
+
+
+/* Quote comparison uses immutable saved quotation snapshots. */
+let qcRecords=[];
+let qcSelected=new Set();
+function qcMoney(value,currency){
+ try{return new Intl.NumberFormat(CURRENCY_LOCALES[currency]||'en-IN',{style:'currency',currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)}
+ catch(_){return (Number(value)||0).toFixed(2)+' '+currency}
+}
+function qcTotals(record){
+ const lines=(Array.isArray(record.products)?record.products:[]).map(p=>{
+  const calc=calculate(p);
+  const rate=Math.max(0,Math.min(100,Number(record.taxMode==='product'?p.taxRate:record.globalTaxRate)||0));
+  const tax=Math.round(calc.net*rate)/100;
+  const cgst=record.taxStructure==='inter'?0:Math.round(tax/2*100)/100;
+  const sgst=record.taxStructure==='inter'?0:Math.round((tax-cgst)*100)/100;
+  const igst=record.taxStructure==='inter'?tax:0;
+  return {...p,...calc,rate,tax:cgst+sgst+igst,total:calc.net+cgst+sgst+igst};
+ });
+ const gross=lines.reduce((n,p)=>n+p.gross,0),discount=lines.reduce((n,p)=>n+p.discount,0),taxable=lines.reduce((n,p)=>n+p.net,0),tax=lines.reduce((n,p)=>n+p.tax,0);
+ return {lines,gross,discount,discountPct:gross?discount/gross*100:0,taxable,tax,final:taxable+tax};
+}
+function qcRenderList(){
+ const query=String($('qcSearch').value||'').trim().toLowerCase();
+ const list=qcRecords.filter(r=>[r.number,r.customer].some(v=>String(v||'').toLowerCase().includes(query)));
+ $('qcQuotationList').innerHTML=list.length?list.map(r=>{
+  const id=escapeHtml(String(r.id||'')),checked=qcSelected.has(String(r.id))?'checked':'';
+  return '<label class="qc-choice"><input type="checkbox" data-qc-id="'+id+'" '+checked+'><span class="qc-choice-main"><strong>'+escapeHtml(r.number||'Untitled quotation')+'</strong><small>'+escapeHtml(r.customer||'No customer name')+' · '+escapeHtml(formatQuotationDate(r.date)||'Date not set')+'</small></span></label>';
+ }).join(''):'<div class="qc-empty">No matching saved quotations.</div>';
+ $('qcSelectionCount').textContent=qcSelected.size+' quotation(s) selected. Select at least two.';
+}
+function qcBuildTable(title,headers,rows,finalRow=false){
+ return '<section class="qc-section"><h3>'+title+'</h3><div class="qc-table-wrap"><table class="qc-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(finalRow&&i===rows.length-1?'qc-final':'')+'">'+row.map((cell,j)=>'<td class="'+(j===0?'qc-metric':'')+'">'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+}
+function qcRenderReport(){
+ const selected=qcRecords.filter(r=>qcSelected.has(String(r.id)));
+ if(selected.length<2){
+  $('qcReport').innerHTML='<div class="qc-empty"><strong>Choose at least two quotations</strong>Select quotations from the panel to build a comparison.</div>';
+  $('qcPrint').disabled=true;return;
+ }
+ $('qcPrint').disabled=false;
+ const currencies=[...new Set(selected.map(r=>r.currency||'INR'))];
+ const currencyMismatch=currencies.length>1;
+ const summaries=selected.map(r=>({r,t:qcTotals(r)}));
+ const heads=['<span>Comparison</span>',...summaries.map(({r})=>'<span class="qc-quote-head">'+escapeHtml(r.number||'Untitled')+'<br><small>'+escapeHtml(r.customer||'No customer')+'</small></span>')];
+ const moneyRow=(label,key)=>[label,...summaries.map(({r,t})=>qcMoney(t[key],r.currency||'INR'))];
+ const pctRow=(label,key)=>[label,...summaries.map(({t})=>t[key].toFixed(2)+'%')];
+ const pricing=[
+  moneyRow('Gross amount','gross'),
+  moneyRow('Discount amount','discount'),
+  pctRow('Effective discount %','discountPct'),
+  moneyRow('Taxable amount','taxable'),
+  moneyRow('GST total','tax'),
+  moneyRow('Final payable','final')
+ ];
+ const productsByKey=new Map();
+ summaries.forEach(({r,t},qi)=>t.lines.forEach((p,pi)=>{
+  const name=String(p.description||'Unnamed product').trim()||'Unnamed product';
+  const key=name.toLocaleLowerCase().replace(/\s+/g,' ');
+  if(!productsByKey.has(key))productsByKey.set(key,{name,values:Array(summaries.length).fill(null)});
+  productsByKey.get(key).values[qi]={...p,currency:r.currency||'INR'};
+ }));
+ const productRows=[...productsByKey.values()].map(item=>[
+  '<span class="qc-product-name">'+escapeHtml(item.name)+'</span>',
+  ...item.values.map(v=>v?'<strong>'+qcMoney(v.net,v.currency)+'</strong><div class="qc-product-meta">Qty '+(Number(v.qty)||0)+' · Gross '+qcMoney(v.gross,v.currency)+' · Discount '+qcMoney(v.discount,v.currency)+' ('+(v.gross?v.discount/v.gross*100:0).toFixed(2)+'%) · GST '+qcMoney(v.tax,v.currency)+'</div>':'<span class="qc-muted">Not included</span>')
+ ]);
+ const termsRows=[
+  ['Validity',...summaries.map(({r})=>escapeHtml(r.valid?formatQuotationDate(r.valid):'Not specified'))],
+  ['Tax treatment',...summaries.map(({r})=>escapeHtml((r.taxMode==='product'?'Product-wise':'Global')+' · '+(r.taxStructure==='inter'?'IGST':'CGST + SGST'))],
+  ['Terms & conditions',...summaries.map(({r})=>'<div class="qc-terms-cell">'+escapeHtml(r.terms||'Not specified')+'</div>')]
+ ];
+ $('qcReport').innerHTML='<div class="qc-panel-head"><h3>Comparison report</h3><div class="qc-muted">Generated from saved quotation data · '+summaries.length+' quotations</div></div><div class="qc-panel-body">'+(currencyMismatch?'<div class="qc-warning">Currency mismatch: '+currencies.join(', ')+'. Amounts are shown in each quotation’s own currency and should not be treated as directly comparable.</div>':'')+qcBuildTable('Overall pricing',heads,pricing,true)+qcBuildTable('Product comparison',heads,productRows)+qcBuildTable('Terms and conditions',heads,termsRows)+'</div>';
+}
+function qcRefresh(){qcRenderList();qcRenderReport();}
+async function openQuoteComparison(){
+ try{
+  qcRecords=await allQuotations();
+  qcRecords.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
+  qcSelected=new Set();
+  $('qcSearch').value='';
+  $('quoteComparisonView').classList.add('active');
+  document.body.classList.add('quote-comparison-open');
+  qcRefresh();
+ }catch(error){notify('Could not load saved quotations: '+(error.message||error),'error');}
+}
+function closeQuoteComparison(){
+ $('quoteComparisonView').classList.remove('active');
+ document.body.classList.remove('quote-comparison-open','qc-printing');
+}
+$('compareQuotes').addEventListener('click',openQuoteComparison);
+$('qcBack').addEventListener('click',closeQuoteComparison);
+$('qcSearch').addEventListener('input',qcRenderList);
+$('qcQuotationList').addEventListener('change',event=>{
+ const input=event.target.closest('[data-qc-id]');if(!input)return;
+ if(input.checked)qcSelected.add(input.dataset.qcId);else qcSelected.delete(input.dataset.qcId);
+ qcRefresh();
+});
+$('qcClear').addEventListener('click',()=>{qcSelected.clear();qcRefresh();});
+$('qcPrint').addEventListener('click',()=>{
+ if(qcSelected.size<2)return;
+ document.body.classList.add('qc-printing');
+ window.print();
+});
+window.addEventListener('afterprint',()=>document.body.classList.remove('qc-printing'));
 
 $('manageQuotations').addEventListener('click', async () => { $('quotationSearch').value=''; $('quotationManager').showModal(); await refreshBrowserQuotations(); $('quotationSearch').focus(); });
 $('closeQuotationManager').addEventListener('click', () => $('quotationManager').close());
