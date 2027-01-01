@@ -365,7 +365,7 @@ def test_price_picker_glob_search_matches_brand_before_model_name(page):
     page.set_input_files("#priceFile", files=[{
         "name": "brand-model.csv", "mimeType": "text/csv", "buffer": csv
     }])
-    page.wait_for_timeout(350)
+    click(page, "importPrices")
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "HearLink 3000*Philips")
     results = page.locator("#pricePickerResults").inner_text()
