@@ -362,10 +362,10 @@ def test_price_picker_glob_search_matches_brand_before_model_name(page):
         "HearLink 3000,RIC,Philips,85000\\n"
         "Pure Charge&Go,RIC,Signia,78000\\n"
     ).encode()
+    click(page, "importPrices")
     page.set_input_files("#priceFile", files=[{
         "name": "brand-model.csv", "mimeType": "text/csv", "buffer": csv
     }])
-    click(page, "importPrices")
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "HearLink 3000*Philips")
     results = page.locator("#pricePickerResults").inner_text()
