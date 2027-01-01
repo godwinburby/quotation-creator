@@ -445,3 +445,16 @@ def test_price_picker_can_sort_by_any_imported_column(page):
     rows = page.locator("#pricePickerResults tbody tr").all_text_contents()
     assert "Philips" in rows[0]
     assert "Signia" in rows[1]
+
+def test_price_picker_price_header_aligns_with_amounts(page):
+    csv = "Product Name,Brand,Unit Price\\nHearLink 3000,Philips,85000\\n".encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "price-alignment.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    header = page.locator("#pricePickerResults thead th").filter(has_text="Unit Price")
+    amount = page.locator("#pricePickerResults tbody td.price-number")
+    assert header.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
+    assert amount.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
+
