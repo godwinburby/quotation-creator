@@ -399,3 +399,25 @@ def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(p
     assert descriptions == ["Alpha", "Beta", "Beta", "Gamma"]
     records = page.evaluate("JSON.parse(localStorage.getItem('quotationPriceListV1'))")
     assert len(records) == 3
+
+def test_price_picker_displays_all_imported_columns_in_source_order_and_searches_them(page):
+    csv = (
+        "Product Name,Product Type,Brand,Model,Warranty,Unit Price\\n"
+        "HearLink 3000,RIC,Philips,HL3000,2 Years,85000\\n"
+        "Pure Charge&Go,RIC,Signia,AX,2 Years,78000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "extended-catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    headers = page.locator("#pricePickerResults thead th").all_text_contents()
+    assert headers == ["", "Product Name", "Product Type", "Brand", "Model", "Warranty", "Unit Price", "Actions"]
+    assert "HL3000" in page.locator("#pricePickerResults").inner_text()
+    page.fill("#pricePickerSearch", "HearLink 3000*Philips")
+    assert page.locator("#pricePickerResults tbody tr").count() == 1
+    assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
+    assert "Pure Charge&Go" not in page.locator("#pricePickerResults").inner_text()
+    page.locator('[data-price-column="Warranty"]').uncheck()
+    assert "Warranty" not in page.locator("#pricePickerResults thead").inner_text()
+    assert "2 Years" not in page.locator("#pricePickerResults").inner_text()
