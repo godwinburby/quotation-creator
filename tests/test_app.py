@@ -402,9 +402,9 @@ def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(p
 
 def test_price_picker_displays_all_imported_columns_in_source_order_and_searches_them(page):
     csv = (
-        "Product Name,Product Type,Brand,Model,Warranty,Unit Price\\n"
-        "HearLink 3000,RIC,Philips,HL3000,2 Years,85000\\n"
-        "Pure Charge&Go,RIC,Signia,AX,2 Years,78000\\n"
+        "Product Name,Product Type,Brand,Model,Warranty,Unit Price\n"
+        "HearLink 3000,RIC,Philips,HL3000,2 Years,85000\n"
+        "Pure Charge&Go,RIC,Signia,AX,2 Years,78000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "extended-catalogue.csv", "mimeType": "text/csv", "buffer": csv
@@ -421,3 +421,24 @@ def test_price_picker_displays_all_imported_columns_in_source_order_and_searches
     page.locator('[data-price-column="Warranty"]').uncheck()
     assert "Warranty" not in page.locator("#pricePickerResults thead").inner_text()
     assert "2 Years" not in page.locator("#pricePickerResults").inner_text()
+
+
+def test_price_picker_can_sort_by_any_imported_column(page):
+    csv = (
+        "Product Name,Product Type,Brand,Model,Unit Price\\n"
+        "HearLink 3000,RIC,Philips,HL3000,85000\\n"
+        "Pure Charge&Go,RIC,Signia,AX,78000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "sortable-catalogue.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    sort = page.locator("#pricePickerSort")
+    assert sort.locator("option").all_text_contents() == [
+        "Default order", "Product Name", "Product Type", "Brand", "Model", "Unit Price"
+    ]
+    sort.select_option(label="Brand")
+    rows = page.locator("#pricePickerResults tbody tr").all_text_contents()
+    assert "Philips" in rows[1]
+    assert "Signia" in rows[0]
