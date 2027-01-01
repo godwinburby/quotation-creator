@@ -2788,11 +2788,9 @@ function renderProductEditors() {
           <div class="effective-percent">Effective discount: 0.00%</div>
         </div>
       </div>
-      <div class="calc">
-        <div>Gross<strong class="gross-value">₹0.00</strong></div>
-        <div>Discount<strong class="discount-value">₹0.00</strong></div>
-        <div>Final amount<strong class="net-value">₹0.00</strong></div>
-      </div>
+      <div class="field product-tax-rate" style="margin-top:9px" hidden><label>GST rate (%)</label><input data-field="taxRate" type="number" min="0" max="100" step="0.01" value="${Number(p.taxRate)||0}"></div>
+      <div class="calc"><div>Gross<strong class="gross-value">₹0.00</strong></div><div>Discount<strong class="discount-value">₹0.00</strong></div><div>Taxable<strong class="net-value">₹0.00</strong></div></div>
+      <div class="muted product-tax-preview" style="margin-top:6px">GST: ₹0.00 · Total: ₹0.00</div>
     </div>`).join('');
 }
 function renderDocument() {
