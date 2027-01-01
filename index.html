@@ -3714,7 +3714,7 @@ function qcRenderReport(){
  ]);
  const termsRows=[
   ['Validity',...summaries.map(({r})=>escapeHtml(r.valid?formatQuotationDate(r.valid):'Not specified'))],
-  ['Tax treatment',...summaries.map(({r})=>escapeHtml((r.taxMode==='product'?'Product-wise':'Global')+' · '+(r.taxStructure==='inter'?'IGST':'CGST + SGST'))],
+  ['Tax treatment',...summaries.map(({r})=>escapeHtml((r.taxMode==='product'?'Product-wise':'Global')+' · '+(r.taxStructure==='inter'?'IGST':'CGST + SGST')))],
   ['Terms & conditions',...summaries.map(({r})=>'<div class="qc-terms-cell">'+escapeHtml(r.terms||'Not specified')+'</div>')]
  ];
  $('qcReport').innerHTML='<div class="qc-panel-head"><h3>Comparison report</h3><div class="qc-muted">Generated from saved quotation data · '+summaries.length+' quotations</div></div><div class="qc-panel-body">'+(currencyMismatch?'<div class="qc-warning">Currency mismatch: '+currencies.join(', ')+'. Amounts are shown in each quotation’s own currency and should not be treated as directly comparable.</div>':'')+qcBuildTable('Overall pricing',heads,pricing,true)+qcBuildTable('Product comparison',heads,productRows)+qcBuildTable('Terms and conditions',heads,termsRows)+'</div>';
