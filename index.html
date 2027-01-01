@@ -788,6 +788,10 @@ button:hover {
   .price-picker-actions > .row{width:100%;display:grid;grid-template-columns:1fr 1fr}
   .price-picker-actions > .row button{width:100%;white-space:normal}
 }
+ .manager-compare-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #e1e8ef}
+.manager-compare-check{display:flex;align-items:center;justify-content:center;flex:none;padding:4px}
+.manager-compare-check input{width:18px;height:18px}
+@media(max-width:650px){.manager-compare-actions{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:2}.manager-compare-actions button{white-space:normal}.manager-item{gap:8px}}
 #quotationManager {
   width: min(760px,calc(100vw - 28px));
   max-width: none;
@@ -1957,7 +1961,6 @@ button:hover {
         <button type="button" class="secondary" id="exportCurrentQuotation">Download quote</button>
         <button type="button" class="secondary" id="importCurrentQuotation">Import quote</button>
         <button type="button" class="secondary" id="manageQuotations">Manage quotations (0)</button>
-        <button type="button" class="secondary" id="compareQuotes">Compare quotations</button>
         <button type="button" class="danger" id="clearQuote">Clear quote</button>
       </div>
     </details>
@@ -1992,6 +1995,7 @@ button:hover {
   <div class="manager-body">
     <div class="manager-search-row"><input id="quotationSearch" type="search" placeholder="Search number or customer name (* and ? supported)…" aria-label="Search quotations"><span class="muted" id="quotationCount" aria-live="polite"></span></div>
     <div class="manager-results" id="quotationManagerResults" aria-live="polite"><div class="manager-empty">Loading saved quotations…</div></div>
+    <div class="manager-compare-actions"><span class="muted" id="managerSelectionCount">0 selected · Choose at least 2</span><button type="button" class="primary" id="managerCompareSelected" disabled>Compare selected (0)</button></div>
   </div>
   <div class="manager-foot"><span class="muted">Saved quotations are stored locally in this browser. Create a full backup regularly to protect your collection.</span></div>
 </dialog>
@@ -2355,6 +2359,7 @@ function managerSearchMatches(value, query) {
  }
  return new RegExp('.*'+pattern+'.*','u').test(text);
 }
+let managerSelected=new Set();
 function renderQuotationManager(records) {
  const query=String($('quotationSearch')?.value||'').trim();
  const filtered=records.filter(record=>[record.number,record.customer].some(value=>managerSearchMatches(value,query)));
@@ -2366,8 +2371,13 @@ function renderQuotationManager(records) {
   const number=escapeManagerText(record.number||'Untitled quotation');
   const customer=escapeManagerText(record.customer||'No customer name');
   const date=escapeManagerText(record.date||'Date not set');
-  return '<div class="manager-item" data-quotation-id="'+id+'"><div class="manager-item-main"><div class="manager-item-title">'+number+' — '+customer+'</div><div class="manager-item-meta">Quotation date: '+date+'</div></div><div class="manager-item-actions"><button type="button" class="primary" data-manager-action="open">Open</button><button type="button" class="danger" data-manager-action="delete">Delete</button></div></div>';
+  const checked=managerSelected.has(String(record.id))?'checked':'';
+  return '<div class="manager-item" data-quotation-id="'+id+'"><label class="manager-compare-check"><input type="checkbox" data-manager-select="'+id+'" '+checked+' aria-label="Select quotation '+number+' for comparison"></label><div class="manager-item-main"><div class="manager-item-title">'+number+' — '+customer+'</div><div class="manager-item-meta">Quotation date: '+date+'</div></div><div class="manager-item-actions"><button type="button" class="primary" data-manager-action="open">Open</button><button type="button" class="danger" data-manager-action="delete">Delete</button></div></div>';
  }).join('');
+ const count=managerSelected.size;
+ $('managerSelectionCount').textContent=count+' selected · Choose at least 2';
+ $('managerCompareSelected').textContent='Compare selected ('+count+')';
+ $('managerCompareSelected').disabled=count<2;
 }
 function escapeManagerText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
@@ -3722,11 +3732,12 @@ function qcRenderReport(){
  $('qcReport').innerHTML='<div class="qc-panel-head"><h3>Comparison report</h3><div class="qc-muted">Generated from saved quotation data · '+summaries.length+' quotations</div></div><div class="qc-panel-body">'+(currencyMismatch?'<div class="qc-warning">Currency mismatch: '+currencies.join(', ')+'. Amounts are shown in each quotation’s own currency and should not be treated as directly comparable.</div>':'')+qcBuildTable('Overall pricing',heads,pricing,true)+qcBuildTable('Product comparison',heads,productRows)+qcBuildTable('Terms and conditions',heads,termsRows)+'</div>';
 }
 function qcRefresh(){qcRenderList();qcRenderReport();}
-async function openQuoteComparison(){
+async function openQuoteComparison(initialIds=[]){
  try{
   qcRecords=await allQuotations();
   qcRecords.sort((a,b)=>String(b.browserSavedAt||'').localeCompare(String(a.browserSavedAt||'')));
-  qcSelected=new Set();
+  const validIds=new Set(qcRecords.map(r=>String(r.id)));
+  qcSelected=new Set(initialIds.map(String).filter(id=>validIds.has(id)));
   $('qcSearch').value='';
   $('quoteComparisonView').classList.add('active');
   document.body.classList.add('quote-comparison-open');
@@ -3737,7 +3748,6 @@ function closeQuoteComparison(){
  $('quoteComparisonView').classList.remove('active');
  document.body.classList.remove('quote-comparison-open','qc-printing');
 }
-$('compareQuotes').addEventListener('click',openQuoteComparison);
 $('qcBack').addEventListener('click',closeQuoteComparison);
 $('qcSearch').addEventListener('input',qcRenderList);
 $('qcQuotationList').addEventListener('change',event=>{
@@ -3758,6 +3768,21 @@ window.addEventListener('focus',()=>document.body.classList.remove('qc-printing'
 $('manageQuotations').addEventListener('click', async () => { $('quotationSearch').value=''; $('quotationManager').showModal(); await refreshBrowserQuotations(); $('quotationSearch').focus(); });
 $('closeQuotationManager').addEventListener('click', () => $('quotationManager').close());
 $('quotationSearch').addEventListener('input', async () => { const records=await browserQuoteRequest('readonly',store=>store.getAll()); renderQuotationManager(records); });
+$('quotationManagerResults').addEventListener('change',event=>{
+ const input=event.target.closest('[data-manager-select]');
+ if(!input)return;
+ if(input.checked)managerSelected.add(input.dataset.managerSelect);else managerSelected.delete(input.dataset.managerSelect);
+ const count=managerSelected.size;
+ $('managerSelectionCount').textContent=count+' selected · Choose at least 2';
+ $('managerCompareSelected').textContent='Compare selected ('+count+')';
+ $('managerCompareSelected').disabled=count<2;
+});
+$('managerCompareSelected').addEventListener('click',()=>{
+ if(managerSelected.size<2)return;
+ const ids=[...managerSelected];
+ $('quotationManager').close();
+ openQuoteComparison(ids);
+});
 $('quotationManagerResults').addEventListener('click', event => {
  const button=event.target.closest('[data-manager-action]');
  const item=event.target.closest('[data-quotation-id]');
