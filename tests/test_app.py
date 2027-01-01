@@ -298,9 +298,9 @@ def test_mobile_preview_toolbar_sticks_with_compact_help_text(page):
 
 def test_import_supports_brand_product_type_and_mrp_headers(page):
     csv = (
-        "Brand,Product Name,Product Type,MRP\\n"
-        "Phonak,Audéo Lumity L50,Hearing Aid,125000\\n"
-        "Phonak,Charger Case,Charger,18000\\n"
+        "Brand,Product Name,Product Type,MRP\n"
+        "Phonak,Audéo Lumity L50,Hearing Aid,125000\n"
+        "Phonak,Charger Case,Charger,18000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
@@ -316,14 +316,14 @@ def test_import_supports_brand_product_type_and_mrp_headers(page):
 
 def test_import_updates_matching_product_and_preserves_optional_metadata(page):
     csv = (
-        "Brand,Product Name,Product Type,Unit Price\\n"
-        "Oticon,Real 1,MiniRITE,90000\\n"
+        "Brand,Product Name,Product Type,Unit Price\n"
+        "Oticon,Real 1,MiniRITE,90000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "first.csv", "mimeType": "text/csv", "buffer": csv
     }])
     page.wait_for_timeout(300)
-    update = "Product Name,Unit Price\\nReal 1,95000\\nNew Product,1200\\n".encode()
+    update = "Product Name,Unit Price\nReal 1,95000\nNew Product,1200\n".encode()
     page.set_input_files("#priceFile", files=[{
         "name": "update.csv", "mimeType": "text/csv", "buffer": update
     }])
@@ -357,7 +357,7 @@ def test_price_list_manual_add_and_search_by_brand_or_type(page):
 
 
 def test_price_list_export_includes_extended_catalogue_columns(page):
-    csv = "Brand,Product Name,Product Type,Unit Price\\nWidex,Moment 440,RIC,88000\\n".encode()
+    csv = "Brand,Product Name,Product Type,Unit Price\nWidex,Moment 440,RIC,88000\n".encode()
     page.set_input_files("#priceFile", files=[{
         "name": "catalogue.csv", "mimeType": "text/csv", "buffer": csv
     }])
@@ -372,7 +372,7 @@ def test_price_list_export_includes_extended_catalogue_columns(page):
 
 
 def test_add_filtered_and_all_products_use_existing_catalogue_without_deleting(page):
-    import_csv(page, "Alpha,100\\nBeta,200\\nGamma,300\\n")
+    import_csv(page, "Alpha,100\nBeta,200\nGamma,300\n")
     click(page, "browsePriceList")
     page.fill("#pricePickerSearch", "Beta")
     click(page, "addFilteredPrices")
