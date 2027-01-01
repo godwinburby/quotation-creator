@@ -2601,7 +2601,7 @@ function mergePrices(incoming) {
     const key=nameKey(item.name);
     const clean={...item,name:String(item.name).trim().replace(/\s+/g,' ')};
     const prior=seen.get(key);
-    if(prior) seen.set(key,{...prior,...clean});
+    if(prior) seen.set(key,{...prior,...clean,brand:clean.brand||prior.brand||'',productType:clean.productType||prior.productType||''});
     else seen.set(key,clean);
   });
   for(const [key,item] of seen) {
