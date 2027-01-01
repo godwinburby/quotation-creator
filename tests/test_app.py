@@ -414,7 +414,7 @@ def test_price_picker_displays_all_imported_columns_in_source_order_and_searches
     page.wait_for_timeout(350)
     click(page, "browsePriceList")
     headers = page.locator("#pricePickerResults thead th").all_text_contents()
-    assert headers == ["", "Product Name", "Product Type", "Brand", "Model", "Warranty", "Unit Price", "Actions"]
+    assert headers == ["", "Product Name", "Unit Price", "Product Type", "Brand", "Model", "Warranty", "Actions"]
     assert "HL3000" in page.locator("#pricePickerResults").inner_text()
     page.fill("#pricePickerSearch", "HearLink 3000*Philips")
     assert page.locator("#pricePickerResults tbody tr").count() == 1
@@ -458,3 +458,27 @@ def test_price_picker_price_header_aligns_with_amounts(page):
     assert header.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
     assert amount.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
 
+def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
+    csv = (
+        "Product Type,Brand,Unit Price,Product Name,Model\\n"
+        "RIC,Philips,85000,HearLink 3000,HL3000\\n"
+    ).encode()
+    page.set_input_files("#priceFile", files=[{
+        "name": "mandatory-columns.csv", "mimeType": "text/csv", "buffer": csv
+    }])
+    page.wait_for_timeout(350)
+    click(page, "browsePriceList")
+    headers = page.locator("#pricePickerResults thead th").all_text_contents()
+    assert headers[1:3] == ["Product Name", "Unit Price"]
+    page.locator(".price-picker-columns summary").click()
+    name_option = page.locator('[data-price-column="Product Name"]')
+    price_option = page.locator('[data-price-column="Unit Price"]')
+    assert name_option.is_checked() and name_option.is_disabled()
+    assert price_option.is_checked() and price_option.is_disabled()
+    brand_option = page.locator('[data-price-column="Brand"]')
+    assert brand_option.is_enabled()
+    brand_option.uncheck()
+    assert "Brand" not in page.locator("#pricePickerResults thead").inner_text()
+    assert "HearLink 3000" in page.locator("#pricePickerResults").inner_text()
+    assert "85000" in page.locator("#pricePickerResults").inner_text()
+\n
