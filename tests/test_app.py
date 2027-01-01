@@ -497,3 +497,5 @@ def test_price_picker_product_name_column_is_content_sized(page):
     listing = page.locator(".price-picker-list")
     assert name_cell.evaluate("(el) => el.getBoundingClientRect().width") <= 374
     assert table.evaluate("(el) => el.getBoundingClientRect().width") >= listing.evaluate("(el) => el.clientWidth") - 2
+    actions = page.locator("#pricePickerResults thead th:last-child")
+    assert actions.evaluate("(el) => el.getBoundingClientRect().width") < 200
