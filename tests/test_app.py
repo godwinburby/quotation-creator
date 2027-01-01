@@ -425,9 +425,9 @@ def test_price_picker_displays_all_imported_columns_in_source_order_and_searches
 
 def test_price_picker_can_sort_by_any_imported_column(page):
     csv = (
-        "Product Name,Product Type,Brand,Model,Unit Price\\n"
-        "HearLink 3000,RIC,Philips,HL3000,85000\\n"
-        "Pure Charge&Go,RIC,Signia,AX,78000\\n"
+        "Product Name,Product Type,Brand,Model,Unit Price\n"
+        "HearLink 3000,RIC,Philips,HL3000,85000\n"
+        "Pure Charge&Go,RIC,Signia,AX,78000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "sortable-catalogue.csv", "mimeType": "text/csv", "buffer": csv
@@ -440,5 +440,5 @@ def test_price_picker_can_sort_by_any_imported_column(page):
     ]
     sort.select_option(label="Brand")
     rows = page.locator("#pricePickerResults tbody tr").all_text_contents()
-    assert "Philips" in rows[1]
-    assert "Signia" in rows[0]
+    assert "Philips" in rows[0]
+    assert "Signia" in rows[1]
