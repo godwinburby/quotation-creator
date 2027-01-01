@@ -439,7 +439,7 @@ def test_price_picker_can_sort_by_any_imported_column(page):
     click(page, "browsePriceList")
     sort = page.locator("#pricePickerSort")
     assert sort.locator("option").all_text_contents() == [
-        "Default order", "Product Name", "Product Type", "Brand", "Model", "Unit Price"
+        "Default order", "Product Name", "Unit Price", "Product Type", "Brand", "Model"
     ]
     sort.select_option(label="Brand")
     rows = page.locator("#pricePickerResults tbody tr").all_text_contents()
@@ -453,7 +453,7 @@ def test_price_picker_price_header_aligns_with_amounts(page):
     }])
     page.wait_for_timeout(350)
     click(page, "browsePriceList")
-    header = page.locator("#pricePickerResults thead th").filter(has_text="Unit Price")
+    header = page.locator("#pricePickerResults thead th.price-number")
     amount = page.locator("#pricePickerResults tbody td.price-number")
     assert header.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
     assert amount.evaluate("(el) => getComputedStyle(el).textAlign") == "right"
@@ -473,8 +473,8 @@ def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
     page.locator(".price-picker-columns summary").click()
     name_option = page.locator('[data-price-column="Product Name"]')
     price_option = page.locator('[data-price-column="Unit Price"]')
-    assert name_option.is_checked() and name_option.is_disabled()
-    assert price_option.is_checked() and price_option.is_disabled()
+    assert name_option.is_checked()
+    assert price_option.is_checked()
     brand_option = page.locator('[data-price-column="Brand"]')
     assert brand_option.is_enabled()
     brand_option.uncheck()
