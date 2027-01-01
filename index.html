@@ -2472,7 +2472,7 @@ function renderPricePicker() {
   const list = loadPrices();
   const query = $('pricePickerSearch').value.trim();
   const matches = list.map((item,index)=>({...item,index}))
-    .filter(item=>managerSearchMatches(item.name+' '+(item.brand||'')+' '+(item.productType||item.product_type||''),query));
+    .filter(item=>managerSearchMatches((item.brand||'')+' '+item.name+' '+(item.productType||item.product_type||''),query));
   $('pricePickerCount').textContent = matches.length+' of '+list.length+' products';
   $('pricePickerResults').innerHTML = matches.length ? matches.map(item =>
     '<div class="price-picker-row"><input type="checkbox" data-price-select value="'+item.index+'" id="price-pick-'+item.index+'" '+(selectedPriceIndices.has(item.index)?'checked':'')+' aria-label="Select '+escapeHtml(item.name)+'"><label for="price-pick-'+item.index+'"><strong>'+escapeHtml(item.name)+'</strong><small class="price-meta">'+escapeHtml([item.brand,item.productType||item.product_type].filter(Boolean).join(' · '))+'</small></label><strong>'+escapeHtml(money(item.price))+'</strong><div class="price-row-actions"><button type="button" class="secondary" data-add-one="'+item.index+'">Add</button><button type="button" class="secondary" data-edit-price="'+item.index+'">Edit</button><button type="button" class="danger" data-delete-price="'+item.index+'">Delete</button></div></div>'
@@ -3571,7 +3571,7 @@ $('addNewPrice').addEventListener('click',openNewPrice);
 $('addFilteredPrices').addEventListener('click',()=>{
   const query=$('pricePickerSearch').value.trim();
   const indices=loadPrices().map((item,index)=>({...item,index}))
-    .filter(item=>managerSearchMatches(item.name+' '+(item.brand||'')+' '+(item.productType||item.product_type||''),query)).map(item=>item.index);
+    .filter(item=>managerSearchMatches((item.brand||'')+' '+item.name+' '+(item.productType||item.product_type||''),query)).map(item=>item.index);
   addPriceItemsToQuotation(indices);
 });
 $('addAllPrices').addEventListener('click',()=>addPriceItemsToQuotation(loadPrices().map((_,index)=>index)));
