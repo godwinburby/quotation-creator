@@ -484,8 +484,8 @@ def test_price_picker_keeps_product_name_and_price_columns_mandatory(page):
 
 def test_price_picker_product_name_column_is_content_sized(page):
     csv = (
-        "Product Name,Brand,Unit Price\\n"
-        "A very long product name that should wrap instead of stretching the table,Philips,85000\\n"
+        "Product Name,Brand,Unit Price\n"
+        "A very long product name that should wrap instead of stretching the table,Philips,85000\n"
     ).encode()
     page.set_input_files("#priceFile", files=[{
         "name": "column-sizing.csv", "mimeType": "text/csv", "buffer": csv
