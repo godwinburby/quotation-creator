@@ -2512,11 +2512,15 @@ function pricePickerCell(item,header) {
   if(['product_type','type','category'].includes(key))return item.productType||item.product_type||'';
   return '';
 }
+function pricePickerSearchText(item,columns) {
+  if(item.searchText)return item.searchText;
+  return columns.map(header=>pricePickerCell(item,header)).map(value=>String(value??'').trim()).filter(Boolean).join(' ');
+}
 function renderPricePicker() {
   const list=loadPrices(), query=$('pricePickerSearch').value.trim(), columns=getPricePickerColumns(list);
   const selectedOnly=$('showSelectedPricesOnly').checked;
   const matches=list.map((item,index)=>({...item,index}))
-    .filter(item=>managerSearchMatches(item.searchText||columns.map(header=>pricePickerCell(item,header)).join(' '),query))
+    .filter(item=>managerSearchMatches(pricePickerSearchText(item,columns),query))
     .filter(item=>!selectedOnly||selectedPriceIndices.has(item.index));
   $('pricePickerCount').textContent=matches.length+' of '+list.length+' products';
   const visible=columns.filter(header=>!pricePickerHiddenColumns.has(header));
@@ -2708,7 +2712,7 @@ async function importPriceFile(file) {
         const hasExtraColumns=headings.some(header=>!['product_name','name','product','unit_price','price','mrp','unit_mrp','brand','manufacturer','product_type','type','category'].includes(header));
         const sourceFields={};
         if(hasExtraColumns)head.forEach((header,index)=>{const label=String(header||'').trim();if(label)sourceFields[label]=String(r[index]||'').trim();});
-        good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',...(hasExtraColumns?{sourceFields}:{}),searchText:r.filter((_,index)=>index!==p).map(value=>String(value||'').trim()).filter(Boolean).join(' ')});
+        good.push({name,price:Number(raw),brand:b>=0?String(r[b]||'').trim():'',productType:ty>=0?String(r[ty]||'').trim():'',...(hasExtraColumns?{sourceFields}:{})});
       }
       else skipped++;
     });
@@ -3632,8 +3636,9 @@ $('addSelectedPrices').addEventListener('click',()=>addPriceItemsToQuotation([..
 $('addNewPrice').addEventListener('click',openNewPrice);
 $('addFilteredPrices').addEventListener('click',()=>{
   const query=$('pricePickerSearch').value.trim();
-  const indices=loadPrices().map((item,index)=>({...item,index}))
-    .filter(item=>managerSearchMatches(item.searchText||[item.name,item.brand,item.productType||item.product_type||''].filter(Boolean).join(' '),query)).map(item=>item.index);
+  const list=loadPrices(), columns=getPricePickerColumns(list);
+  const indices=list.map((item,index)=>({...item,index}))
+    .filter(item=>managerSearchMatches(pricePickerSearchText(item,columns),query)).map(item=>item.index);
   addPriceItemsToQuotation(indices);
 });
 $('addAllPrices').addEventListener('click',()=>addPriceItemsToQuotation(loadPrices().map((_,index)=>index)));
