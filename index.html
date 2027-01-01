@@ -1920,17 +1920,19 @@ button:hover {
 }
 @media print{
  @page qcLandscape{size:A4 landscape;margin:10mm}
+ html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important}
  body.qc-printing>*{display:none!important}
- body.qc-printing #quoteComparisonView{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important;page:qcLandscape}
- body.qc-printing #quoteComparisonView .qc-shell{max-width:none}
+ body.qc-printing>#quoteComparisonView{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;background:#fff!important;page:qcLandscape;visibility:visible!important}
+ body.qc-printing #quoteComparisonView *{visibility:visible!important}
+ body.qc-printing #quoteComparisonView .qc-shell{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important}
  body.qc-printing .qc-header{border:0;padding:0 0 12px;box-shadow:none}
  body.qc-printing .qc-selection-panel,body.qc-printing .qc-actions,body.qc-printing .qc-mobile-selection{display:none!important}
- body.qc-printing .qc-layout{display:block}
- body.qc-printing .qc-results{display:block}
- body.qc-printing .qc-panel{border:0}
+ body.qc-printing .qc-layout{display:block!important;margin:0!important;padding:0!important}
+ body.qc-printing .qc-results{display:block!important;width:100%!important;overflow:visible!important}
+ body.qc-printing .qc-panel{display:block!important;border:0;overflow:visible!important}
  body.qc-printing .qc-panel-head{padding:0 0 8px;background:#fff;border:0}
- body.qc-printing .qc-table-wrap{overflow:visible;border:1px solid #ccd6df}
- body.qc-printing .qc-table{min-width:0;font-size:9px;table-layout:auto}
+ body.qc-printing .qc-table-wrap{display:block!important;width:100%!important;overflow:visible!important;border:1px solid #ccd6df}
+ body.qc-printing .qc-table{display:table!important;width:100%!important;min-width:0!important;font-size:9px;table-layout:auto}
  body.qc-printing .qc-table th,body.qc-printing .qc-table td{padding:6px 5px;overflow-wrap:anywhere}
  body.qc-printing .qc-table .qc-metric{position:static}
  body.qc-printing .qc-warning{break-inside:avoid}
@@ -3747,9 +3749,11 @@ $('qcClear').addEventListener('click',()=>{qcSelected.clear();qcRefresh();});
 $('qcPrint').addEventListener('click',()=>{
  if(qcSelected.size<2)return;
  document.body.classList.add('qc-printing');
- window.print();
+ // Allow mobile browsers to apply the print-only layout before opening the system print sheet.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>window.print(),150)));
 });
 window.addEventListener('afterprint',()=>document.body.classList.remove('qc-printing'));
+window.addEventListener('focus',()=>document.body.classList.remove('qc-printing'));
 
 $('manageQuotations').addEventListener('click', async () => { $('quotationSearch').value=''; $('quotationManager').showModal(); await refreshBrowserQuotations(); $('quotationSearch').focus(); });
 $('closeQuotationManager').addEventListener('click', () => $('quotationManager').close());
