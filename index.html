@@ -1919,9 +1919,9 @@ button:hover {
  .qc-mobile-selection{display:block}
 }
 @media print{
- @page{size:A4 landscape;margin:10mm}
+ @page qcLandscape{size:A4 landscape;margin:10mm}
  body.qc-printing>*{display:none!important}
- body.qc-printing #quoteComparisonView{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important}
+ body.qc-printing #quoteComparisonView{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important;page:qcLandscape}
  body.qc-printing #quoteComparisonView .qc-shell{max-width:none}
  body.qc-printing .qc-header{border:0;padding:0 0 12px;box-shadow:none}
  body.qc-printing .qc-selection-panel,body.qc-printing .qc-actions,body.qc-printing .qc-mobile-selection{display:none!important}
