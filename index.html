@@ -2793,6 +2793,7 @@ function renderProductEditors() {
       <div class="muted product-tax-preview" style="margin-top:6px">GST: ₹0.00 · Total: ₹0.00</div>
     </div>`).join('');
   $('productEditors').querySelectorAll('.product-tax-rate').forEach(el=>el.hidden=$('taxMode').value!=='product');
+  $('globalTaxRateWrap').hidden=$('taxMode').value!=='global';
 }
 function renderDocument() {
   const showQty = $('showQty').checked;
