@@ -447,7 +447,7 @@ def test_price_picker_can_sort_by_any_imported_column(page):
     assert "Signia" in rows[1]
 
 def test_price_picker_price_header_aligns_with_amounts(page):
-    csv = "Product Name,Brand,Unit Price\\nHearLink 3000,Philips,85000\\n".encode()
+    csv = "Product Name,Brand,Unit Price\nHearLink 3000,Philips,85000\n".encode()
     page.set_input_files("#priceFile", files=[{
         "name": "price-alignment.csv", "mimeType": "text/csv", "buffer": csv
     }])
