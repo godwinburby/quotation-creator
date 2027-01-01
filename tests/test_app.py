@@ -358,9 +358,9 @@ def test_price_list_manual_add_and_search_by_brand_or_type(page):
 
 def test_price_picker_glob_search_matches_brand_before_model_name(page):
     csv = (
-        "Product Name,Product Type,Brand,Unit Price\\n"
-        "HearLink 3000,RIC,Philips,85000\\n"
-        "Pure Charge&Go,RIC,Signia,78000\\n"
+        "Product Name,Product Type,Brand,Unit Price\n"
+        "HearLink 3000,RIC,Philips,85000\n"
+        "Pure Charge&Go,RIC,Signia,78000\n"
     ).encode()
     click(page, "importPrices")
     page.set_input_files("#priceFile", files=[{
