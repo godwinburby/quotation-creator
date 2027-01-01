@@ -3690,7 +3690,7 @@ function qcRenderReport(){
  const currencies=[...new Set(selected.map(r=>r.currency||'INR'))];
  const currencyMismatch=currencies.length>1;
  const summaries=selected.map(r=>({r,t:qcTotals(r)}));
- const heads=['<span>Comparison</span>',...summaries.map(({r})=>'<span class="qc-quote-head">'+escapeHtml(r.number||'Untitled')+'<br><small>'+escapeHtml(r.customer||'No customer')+'</small></span>')];
+ const heads=['<span>Comparison</span>',...summaries.map(({r})=>'<span class="qc-quote-head">'+escapeHtml(r.number||'Untitled')+'<br><small>'+escapeHtml(r.customer||'No customer')+'<br>'+escapeHtml(formatQuotationDate(r.date)||'Date not set')+'</small></span>')];
  const moneyRow=(label,key)=>[label,...summaries.map(({r,t})=>qcMoney(t[key],r.currency||'INR'))];
  const pctRow=(label,key)=>[label,...summaries.map(({t})=>t[key].toFixed(2)+'%')];
  const pricing=[
@@ -3710,7 +3710,7 @@ function qcRenderReport(){
  }));
  const productRows=[...productsByKey.values()].map(item=>[
   '<span class="qc-product-name">'+escapeHtml(item.name)+'</span>',
-  ...item.values.map(v=>v?'<strong>'+qcMoney(v.net,v.currency)+'</strong><div class="qc-product-meta">Qty '+(Number(v.qty)||0)+' · Gross '+qcMoney(v.gross,v.currency)+' · Discount '+qcMoney(v.discount,v.currency)+' ('+(v.gross?v.discount/v.gross*100:0).toFixed(2)+'%) · GST '+qcMoney(v.tax,v.currency)+'</div>':'<span class="qc-muted">Not included</span>')
+  ...item.values.map(v=>v?'<strong>'+qcMoney(v.net,v.currency)+'</strong><div class="qc-product-meta">Qty '+(Number(v.qty)||0)+' · Unit '+qcMoney(v.price,v.currency)+' · Gross '+qcMoney(v.gross,v.currency)+' · Discount '+qcMoney(v.discount,v.currency)+' ('+(v.gross?v.discount/v.gross*100:0).toFixed(2)+'%) · GST '+qcMoney(v.tax,v.currency)+'</div>':'<span class="qc-muted">Not included</span>')
  ]);
  const termsRows=[
   ['Validity',...summaries.map(({r})=>escapeHtml(r.valid?formatQuotationDate(r.valid):'Not specified'))],
