@@ -21,7 +21,10 @@ Both options run the same standalone app. Quotations are saved in the browser pr
 - Customer name, address, phone number, and optional age.
 - Multiple product or service lines.
 - Quantity, unit price, fixed-amount discount, percentage discount, and final line amount calculations.
-- Automatic gross amount, discount, and net quotation totals.
+- Configurable GST: one global quotation rate or individual product rates.
+- Select CGST + SGST or IGST manually; the default is CGST + SGST at 0%.
+- Prices are tax-exclusive; discounts are applied before GST. Product tax, taxable subtotal, GST breakdown, and final payable are reflected in the quotation and WhatsApp message.
+- Automatic gross amount, discount, taxable amount, tax, and final payable totals.
 - Option to hide quantity and unit price from the customer-facing quotation while retaining calculations.
 - Customer acceptance area with signature, name, and date fields.
 
