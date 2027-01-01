@@ -2103,7 +2103,7 @@ Show discount percentage
 <div class="total-line" id="docGrossRow"><span>Gross amount</span><strong id="docGross"></strong></div>
 <div class="total-line" id="docDiscountPercentRow"><span>Total discount percentage</span><strong id="docDiscountPercent"></strong></div>
 <div class="total-line" id="docDiscountRow"><span>Total discount value</span><strong id="docDiscount"></strong></div>
-<div class="total-line final-line"><strong>NET QUOTATION VALUE</strong><strong id="docTotal"></strong></div>
+<div id="docTaxRows"></div><div class="total-line final-line"><strong>FINAL PAYABLE</strong><strong id="docTotal"></strong></div>
 </div>
 <section class="terms"><strong>TERMS &amp; CONDITIONS</strong><p id="docTermsText"></p></section>
 <div class="thanks">Thank you for your consideration.</div>
@@ -2835,17 +2835,19 @@ function renderDocument() {
   $('docSignName').textContent = $('author').value;
   $('docSignRole').textContent = $('role').value;
 
-  let grossTotal = 0, discountTotal = 0, netTotal = 0;
+  let grossTotal = 0, discountTotal = 0, netTotal = 0, cgstTotal=0, sgstTotal=0, igstTotal=0;
   $('quotationLines').innerHTML = products.map((p, index) => {
     const result = calculate(p);
     grossTotal += result.gross;
     discountTotal += result.discount;
     netTotal += result.net;
+    const tax=taxForProduct(p); cgstTotal+=tax.cgst; sgstTotal+=tax.sgst; igstTotal+=tax.igst;
     const card = $('productEditors').querySelector(`[data-index="${index}"]`);
     if (card) {
       card.querySelector('.gross-value').textContent = money(result.gross);
       card.querySelector('.discount-value').textContent = money(result.discount);
       card.querySelector('.net-value').textContent = money(result.net);
+      card.querySelector('.product-tax-preview').textContent = tax.rate.toFixed(2)+'% GST · '+(tax.igst?'IGST '+money(tax.igst):'CGST '+money(tax.cgst)+' + SGST '+money(tax.sgst))+' · Total '+money(tax.total);
       const percentageHint = card.querySelector('.effective-percent');
       if (percentageHint) {
         const effectivePercent = result.gross > 0 ? (result.discount / result.gross) * 100 : 0;
@@ -2869,11 +2871,12 @@ function renderDocument() {
   $('docGross').textContent = money(grossTotal);
   $('docDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('docDiscount').textContent = money(discountTotal);
-  $('docTotal').textContent = money(netTotal);
+  $('docTaxRows').innerHTML='<div class="total-line"><span>Taxable amount</span><strong>'+money(netTotal)+'</strong></div>' + ($('taxStructure').value==='intra'?'<div class="total-line"><span>CGST</span><strong>'+money(cgstTotal)+'</strong></div><div class="total-line"><span>SGST</span><strong>'+money(sgstTotal)+'</strong></div>':'<div class="total-line"><span>IGST</span><strong>'+money(igstTotal)+'</strong></div>');
+  $('docTotal').textContent = money(netTotal+cgstTotal+sgstTotal+igstTotal);
   $('editGross').textContent = money(grossTotal);
   $('editDiscountPercent').textContent = grossTotal > 0 ? ((discountTotal / grossTotal) * 100).toFixed(2) + '%' : '0.00%';
   $('editDiscount').textContent = money(discountTotal);
-  $('editTotal').textContent = money(netTotal);
+  $('editTotal').textContent = money(netTotal+cgstTotal+sgstTotal+igstTotal);
 }
 async function newQuotation() {
   applyProfile();
