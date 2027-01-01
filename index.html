@@ -2890,7 +2890,8 @@ async function newQuotation() {
   ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
-  products = [{description:'', qty:1, price:0, mode:'amount', discount:0}];
+  $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value='0';
+  products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:0}];
   renderProductEditors();
   renderDocument();
   markClean();
@@ -3021,12 +3022,14 @@ function currentQuotationData() {
     showTotalDiscountPercent: $('showTotalDiscountPercent').checked,
     showTotalDiscountValue: $('showTotalDiscountValue').checked,
     currency: $('currency').value || 'INR',
+    taxMode:$('taxMode').value, taxStructure:$('taxStructure').value, globalTaxRate:Number($('globalTaxRate').value)||0,
     products: products.map(p => ({
       description: String(p.description || ''),
       qty: Number(p.qty) || 0,
       price: Number(p.price) || 0,
       mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-      discount: p.discount === null ? null : Number(p.discount) || 0
+      discount: p.discount === null ? null : Number(p.discount) || 0,
+      taxRate:Number(p.taxRate)||0
     }))
   };
 }
@@ -3115,6 +3118,9 @@ function loadQuotation(record, options = {}) {
   activeQuotationId = options.asDraft ? null : (record.id || `quotation-${Date.now()}`);
   quotationNumber = record.number || '';
   $('currency').value = record.currency || localStorage.getItem('quotationCurrencyV1') || 'INR';
+  $('taxMode').value=record.taxMode==='product'?'product':'global';
+  $('taxStructure').value=record.taxStructure==='inter'?'inter':'intra';
+  $('globalTaxRate').value=Math.max(0,Number(record.globalTaxRate)||0);
   $('number').value = quotationNumber;
   $('date').value = record.date || localDate();
   $('valid').value = record.valid || addDays($('date').value, 15);
@@ -3143,7 +3149,8 @@ function loadQuotation(record, options = {}) {
         qty: Math.max(0, Number(p.qty) || 1),
         price: Number(p.price) || 0,
         mode: ['amount','percent','final'].includes(p.mode) ? p.mode : 'amount',
-        discount: p.discount === null ? null : Number(p.discount) || 0
+        discount: p.discount === null ? null : Number(p.discount) || 0,
+        taxRate:Math.max(0,Number(p.taxRate)||0)
       }))
     : [{description:'', qty:1, price:0, mode:'amount', discount:0}];
   renderProductEditors();
@@ -3386,13 +3393,16 @@ $('addProduct').addEventListener('click', () => {
   renderProductEditors();
   renderDocument();
 });
+$('taxMode').addEventListener('change',()=>{ $('globalTaxRateWrap').hidden=$('taxMode').value!=='global'; $('productEditors').querySelectorAll('.product-tax-rate').forEach(el=>el.hidden=$('taxMode').value!=='product'); renderDocument(); });
+$('taxStructure').addEventListener('change',renderDocument);
+$('globalTaxRate').addEventListener('input',renderDocument);
 $('productEditors').addEventListener('input', event => {
   const card = event.target.closest('[data-index]');
   const field = event.target.dataset.field;
   if (!card || !field) return;
   const product = products[Number(card.dataset.index)];
   blockNegative(event.target);
-  product[field] = fieldValue(field, event.target.value);
+  product[field] = field==='taxRate'?Math.min(100,fieldValue(field,event.target.value)):fieldValue(field, event.target.value);
   if (field === 'description') showPriceSuggestions(card, event.target.value);
   renderDocument(); // Updates values only; does not rebuild the input controls.
 });
