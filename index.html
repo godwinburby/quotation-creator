@@ -2002,7 +2002,7 @@ button:hover {
 <div class="field" style="margin-top:10px"><label for="phone">Phone</label><input id="phone" placeholder="+91 XXXXX XXXXX"></div>
 <div class="field" style="margin-top:10px"><label for="companyLogoFile">Business logo (PNG, JPG or SVG; up to 2 MB)</label><input id="companyLogoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg"><div class="muted" id="logoStatus" aria-live="polite" style="margin-top:5px">No logo selected.</div><div class="row" style="justify-content:flex-start;margin-top:7px"><button type="button" class="secondary" id="removeCompanyLogo">Remove logo</button></div></div>
 <div class="field" style="margin-top:12px"><label for="currency">Quotation currency</label><select id="currency"><option value="INR">Indian Rupee (INR ₹)</option><option value="USD">US Dollar (USD $)</option><option value="EUR">Euro (EUR €)</option><option value="GBP">British Pound (GBP £)</option><option value="AED">UAE Dirham (AED د.إ)</option><option value="SAR">Saudi Riyal (SAR ر.س)</option><option value="SGD">Singapore Dollar (SGD $)</option><option value="AUD">Australian Dollar (AUD $)</option><option value="CAD">Canadian Dollar (CAD $)</option></select></div>
-<div class="field" style="margin-top:12px"><label for="defaultTaxRate">Default GST rate (%)</label><input id="defaultTaxRate" type="number" min="0" max="100" step="0.01" value="0"><p class="muted" style="margin:5px 0 0">Applied automatically to new quotations. You can change the rate on an individual quotation without changing this default.</p></div>
+<div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px"><h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Default GST settings</h3><div class="grid2"><div class="field"><label for="defaultTaxMode">Tax application</label><select id="defaultTaxMode"><option value="global">One rate for the quotation</option><option value="product">Individual product rates</option></select></div><div class="field"><label for="defaultTaxStructure">GST structure</label><select id="defaultTaxStructure"><option value="intra">CGST + SGST</option><option value="inter">IGST</option></select></div></div><div class="field" style="margin-top:9px"><label for="defaultTaxRate">Default GST rate (%)</label><input id="defaultTaxRate" type="number" min="0" max="100" step="0.01" value="0"></div><p class="muted" style="margin:5px 0 0">These defaults are applied to new quotations. You can override them on an individual quotation without changing this profile.</p></div>
 <div style="border-top:1px solid #e0e5ec;margin-top:14px;padding-top:12px">
 <h3 style="margin:0 0 10px;color:var(--navy);font-size:15px">Terms &amp; conditions</h3>
 <div class="field"><textarea id="termsText" rows="4" placeholder="Enter the terms and conditions to appear on quotations."></textarea></div>
@@ -2076,11 +2076,7 @@ Show discount percentage
 </div>
 <p class="muted" style="margin:5px 0 0">These settings affect only the customer-facing quotation. Discount amount, gross amount and net amount are always shown. Calculations and the WhatsApp message are unchanged.</p>
 </div>
-<div class="action-group" id="taxSettings"><h3>GST / Tax settings</h3>
-<div class="grid2"><div class="field"><label for="taxMode">Tax application</label><select id="taxMode"><option value="global">One rate for the quotation</option><option value="product">Individual product rates</option></select></div>
-<div class="field"><label for="taxStructure">GST structure</label><select id="taxStructure"><option value="intra">CGST + SGST</option><option value="inter">IGST</option></select></div></div>
-<div class="field" id="globalTaxRateWrap" style="margin-top:9px"><label for="globalTaxRate">Global GST rate (%)</label><input id="globalTaxRate" type="number" min="0" max="100" step="0.01" value="0"></div>
-<p class="muted">Prices are entered before tax. Discounts are applied first, then GST.</p></div><div id="productEditors"></div>
+<div id="taxSettings" hidden aria-hidden="true"><input id="taxMode" value="global"><input id="taxStructure" value="intra"><input id="globalTaxRate" type="number" value="0"><div id="globalTaxRateWrap"></div></div><div id="productEditors"></div>
 <div style="border-top:1px solid #dce1e8;margin-top:14px;padding-top:12px">
 <strong style="color:var(--navy)">Quotation summary display</strong>
 <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:9px">
@@ -2457,19 +2453,26 @@ function saveCompany() {
     name:$('company').value, address:$('address').value, phone:$('phone').value,
     logo:companyLogoData, currency:$('currency').value || 'INR',
     defaultTaxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
+    defaultTaxMode:$('defaultTaxMode').value==='product'?'product':'global',
+    defaultTaxStructure:$('defaultTaxStructure').value==='inter'?'inter':'intra',
     terms:$('termsText').value, author:$('author').value, role:$('role').value
   };
   try {
     // Refresh only rates that still match the previous profile default; preserve deliberate overrides.
     let previousDefault = details.defaultTaxRate;
+    let previousMode=details.defaultTaxMode, previousStructure=details.defaultTaxStructure;
     try {
       const previousProfile = JSON.parse(localStorage.getItem(COMPANY_KEY) || 'null');
       if (previousProfile && Number.isFinite(Number(previousProfile.defaultTaxRate))) previousDefault = Math.max(0,Math.min(100,Number(previousProfile.defaultTaxRate)));
+      if(previousProfile?.defaultTaxMode==='product'||previousProfile?.defaultTaxMode==='global')previousMode=previousProfile.defaultTaxMode;
+      if(previousProfile?.defaultTaxStructure==='inter'||previousProfile?.defaultTaxStructure==='intra')previousStructure=previousProfile.defaultTaxStructure;
     } catch (_) {}
     const isNewQuotation = !activeQuotationId;
     if (isNewQuotation) {
       // The profile is authoritative for an unsaved quotation when the profile is saved.
       // This also repairs a blank/new quotation that was opened before the profile rate changed.
+      if($('taxMode').value===previousMode)$('taxMode').value=details.defaultTaxMode;
+      if($('taxStructure').value===previousStructure)$('taxStructure').value=details.defaultTaxStructure;
       $('globalTaxRate').value = String(details.defaultTaxRate);
       products.forEach(product => {
         if (!String(product.description || '').trim() || !Number.isFinite(Number(product.taxRate)) || Number(product.taxRate) === previousDefault) product.taxRate = details.defaultTaxRate;
@@ -2499,6 +2502,8 @@ function loadCompany() {
       $('logoStatus').textContent = companyLogoData ? 'A saved logo is active. Choose another file to replace it.' : 'No logo selected.';
       if (typeof saved.currency === 'string') $('currency').value = saved.currency;
       $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(saved.defaultTaxRate)||0));
+      $('defaultTaxMode').value=saved.defaultTaxMode==='product'?'product':'global';
+      $('defaultTaxStructure').value=saved.defaultTaxStructure==='inter'?'inter':'intra';
       if (typeof saved.terms === 'string') $('termsText').value = saved.terms;
       if (typeof saved.author === 'string') $('author').value = saved.author;
       if (typeof saved.role === 'string') $('role').value = saved.role;
@@ -2520,9 +2525,9 @@ function applyProfile() {
   loadCompany();
   loadTerms();
   // New quotations inherit the saved Business Profile tax percentage.
-  $('taxMode').value = 'global';
+  $('taxMode').value = $('defaultTaxMode').value==='product'?'product':'global';
   $('globalTaxRate').value = $('defaultTaxRate').value || '0';
-  $('taxStructure').value = 'intra';
+  $('taxStructure').value = $('defaultTaxStructure').value==='inter'?'inter':'intra';
   $('termsText').value = $('termsText').value.replace('1. This quotation is valid for 15 days from the quotation date, unless stated otherwise.', '1. This quotation is valid until the date shown above, unless stated otherwise.');
 }
 function saveProfileLogo() {
@@ -2577,6 +2582,8 @@ function exportBusinessSettings() {
     company: { name: $('company').value, address: $('address').value, phone: $('phone').value, logo: companyLogoData },
     currency: $('currency').value || 'INR',
     defaultTaxRate: Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0)),
+    defaultTaxMode:$('defaultTaxMode').value==='product'?'product':'global',
+    defaultTaxStructure:$('defaultTaxStructure').value==='inter'?'inter':'intra',
     terms: $('termsText').value,
     author: $('author').value,
     role: $('role').value
@@ -2608,6 +2615,8 @@ async function importBusinessSettings(file) {
     $('logoStatus').textContent = companyLogoData ? 'Logo restored from Business Profile JSON.' : 'No logo selected.';
     $('currency').value = ['INR','USD','EUR','GBP','AED','SAR','SGD','AUD','CAD'].includes(payload.currency) ? payload.currency : 'INR';
     $('defaultTaxRate').value = Math.max(0,Math.min(100,Number(payload.defaultTaxRate)||0));
+    $('defaultTaxMode').value=payload.defaultTaxMode==='product'?'product':'global';
+    $('defaultTaxStructure').value=payload.defaultTaxStructure==='inter'?'inter':'intra';
     $('termsText').value = payload.terms;
     $('author').value = typeof payload.author === 'string' ? payload.author : '';
     $('role').value = typeof payload.role === 'string' ? payload.role : '';
@@ -3023,7 +3032,7 @@ async function newQuotation() {
   ['customer','age','custAddress','custPhone'].forEach(id => {
     $(id).value = '';
   });
-  $('taxMode').value='global'; $('taxStructure').value='intra'; $('globalTaxRate').value=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
+  $('taxMode').value=$('defaultTaxMode').value==='product'?'product':'global'; $('taxStructure').value=$('defaultTaxStructure').value==='inter'?'inter':'intra'; $('globalTaxRate').value=Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0));
   products = [{description:'', qty:1, price:0, mode:'amount', discount:0, taxRate:Math.max(0,Math.min(100,Number($('defaultTaxRate').value)||0))}];
   renderProductEditors();
   renderDocument();
